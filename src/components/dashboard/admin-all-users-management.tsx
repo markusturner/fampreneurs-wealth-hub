@@ -1722,6 +1722,12 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
                         </button>
                       </div>
                       <div className="flex justify-between items-center gap-2">
+                        <span className="text-muted-foreground shrink-0">Trust Access</span>
+                        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleOpenTrustAccess(detailUser.user_id)}>
+                          <ShieldCheck className="h-3 w-3 mr-1" /> Lock / Unlock
+                        </Button>
+                      </div>
+                      <div className="flex justify-between items-center gap-2">
                         <span className="text-muted-foreground shrink-0">Duration</span>
                         {(() => {
                           const prog = getContractProgress(detailUser);
