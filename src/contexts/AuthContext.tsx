@@ -1,5 +1,5 @@
 // ============= Full file contents =============
-import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react' // auth-context-v4
+import { createContext, useContext, useEffect, useRef, useState, ReactNode, type Context } from 'react' // auth-context-v4
 import { User, Session } from '@supabase/supabase-js'
 import { supabase } from '@/integrations/supabase/client'
 import { initPushNotifications } from '@/lib/push-notifications'
@@ -41,7 +41,9 @@ interface AuthContextType {
   refreshProfile: () => Promise<void>
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
+// Keep one context across hot reloads so an updated module never splits provider and consumers.
+const authContextStore = globalThis as typeof globalThis & { __truheirsAuthContext?: Context<AuthContextType | undefined> }
+const AuthContext = authContextStore.__truheirsAuthContext ?? (authContextStore.__truheirsAuthContext = createContext<AuthContextType | undefined>(undefined))
 
 export function useAuth() {
   const context = useContext(AuthContext)
