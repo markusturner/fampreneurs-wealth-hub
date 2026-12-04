@@ -83,7 +83,8 @@ serve(async (req) => {
     const hasManualTFBA = programName.includes('family business accelerator') ||
       programName.includes('private estate accelerator') || programName.includes('tfba') ||
       programName.includes('pea');
-    const hasManualTFV = programName.includes('family vault') || programName.includes('tfv');
+    const hasManualTFV = programName.includes('family vault') || programName.includes('trust vault') ||
+      programName.includes('tfv') || programName.includes('ttv');
 
     if (hasManualTFFM || hasManualTFBA || hasManualTFV) {
       return new Response(JSON.stringify({
