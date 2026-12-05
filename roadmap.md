@@ -143,3 +143,10 @@
 - [x] Inherited plus member-created skills, ChatGPT-style memories, owner course editing
 - [x] Getting Started checklist pinned to the bottom of the Markus menu; 42 Markus tests pass, build OK
 - [ ] Verify signed-in member view: external unmanaged authentication prevents real-account checks
+
+## Family Office banking prompt
+- [ ] Add Banking with Accounts, Transactions and Reconciliation while preserving the existing Family Office design and records
+- [ ] Add books, asset sections, ownership, holdings, property/heirs, insurance and debt tracking
+- [ ] Add transaction review, rules, imports, bulk actions and monthly balance checks
+- [ ] Use SimpleFIN for new bank connections, preserve existing Teller links, and connect read-only Stripe securely
+- [ ] Update dashboard totals, protect multi-device saves and test financial rules and real-account flows
