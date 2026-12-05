@@ -50,6 +50,11 @@ Brand: #290A52, #2EB2FF, #FFB500, #6215C8, #3031CB
 
     --success: 142 71% 40%;
     --success-foreground: 0 0% 100%;
+    --chart-1: var(--accent);
+    --chart-2: var(--secondary);
+    --chart-3: var(--success);
+    --chart-4: var(--foreground);
+    --chart-5: var(--destructive);
 
     --border: 250 20% 88%;
     --input: 250 20% 88%;

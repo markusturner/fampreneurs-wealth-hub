@@ -25,6 +25,8 @@ import { AssetProtectionSection } from '@/components/dashboard/asset-protection-
 import { OwnershipMap } from '@/components/dashboard/ownership-map'
 import { HandoffPanel } from '@/components/dashboard/handoff-panel'
 import { useDfoUsageTracking } from '@/hooks/useDfoUsageTracking'
+import { OfficeProvider } from '@/components/family-office/OfficeContext'
+import { OfficeDashboard } from '@/components/family-office/OfficeDashboard'
 
 
 const Dashboard = () => {
@@ -42,6 +44,16 @@ const Dashboard = () => {
   )
 
   const [govTab, setGovTab] = useState<'constitution' | 'calendar' | 'members'>('constitution')
+  const [officeView, setOfficeView] = useState('banking')
+  const [officeBankTab, setOfficeBankTab] = useState('accounts')
+  const [officeBankSection, setOfficeBankSection] = useState('Bank & cards')
+  const openOffice = (target: string, tab?: string, section?: string) => {
+    if (target === 'courses') { navigate(location.pathname.startsWith('/markus-ai') ? '/markus-ai/courses' : '/courses'); return }
+    setActiveTab('office')
+    setOfficeView(target)
+    if (tab) setOfficeBankTab(tab)
+    if (section) setOfficeBankSection(section)
+  }
   useDfoUsageTracking(user?.id, activeTab, activeTab === 'governance' ? govTab : null)
 
 
@@ -93,6 +105,7 @@ const Dashboard = () => {
 
   const displayName = profile?.display_name || profile?.first_name || 'Family'
   return (
+    <OfficeProvider open={openOffice}>
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-full overflow-x-clip">
       <EducationalDisclaimer />
       <div className="flex items-center justify-between gap-4">
@@ -115,16 +128,9 @@ const Dashboard = () => {
 
 
       {activeTab === 'dashboard' ? (
-        <>
-          <DashboardStats />
-          <AssetProtectionSection />
-          <div className="grid gap-6 xl:grid-cols-2 items-stretch">
-            <OverviewSection />
-            <OwnershipMap />
-          </div>
-        </>
+        <OfficeDashboard />
       ) : activeTab === 'office' ? (
-        <Community showDemoToggle={false} />
+        <Community showDemoToggle={false} view={officeView} onViewChange={setOfficeView} bankTab={officeBankTab} bankSection={officeBankSection} />
       ) : activeTab === 'governance' ? (
         <LockedPageOverlay locked={successionLocked} programFilter="tffm" title="Legacy InnerCircle Only">
           <div className="space-y-4">
@@ -169,6 +175,7 @@ const Dashboard = () => {
         />
       )}
     </div>
+    </OfficeProvider>
   );
 };
 

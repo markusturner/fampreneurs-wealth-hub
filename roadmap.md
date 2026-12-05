@@ -153,3 +153,16 @@
 - [ ] Verify live SimpleFIN/Stripe imports, PDF AI extraction, ownership proposals and real-account saving: external unmanaged authentication prevents signed-in testing; each member must connect their own service in Banking
 - [ ] Finish combined-account reconciliation and detailed holding positions: group labels and aggregate values exist, but combined monthly calculations and individual positions are not yet implemented
 - [ ] Verify existing investment-portfolio links against new holdings totals: no real-account access to establish linked versus separate portfolio records
+
+## Family Office decision-page prompts
+- [x] Add current-balance Dashboard, Reports, tax education/checklists, Actions, private Family estate and document/access sections inside the current design
+- [x] Add shared book filters, hidden amounts, saved views and exact report drill-down totals
+- [x] Expand company/legal document slots, typed EINs and parent/holding settings while preserving existing local uploads
+- [x] Verify 26 financial-rule tests and sample desktop/phone dashboard, report drill-down, hidden amounts, checklist saves and Carter demo; no page overflow or runtime errors
+- [ ] Secure family totals sharing, page grants, advisor delivery/access logs and PDF cross-page autofill require a separate authenticated server flow; do not simulate permissions or delivery
+- [ ] Verify real-account saving: external unmanaged authentication prevents signed-in checks
+
+- [ ] Historical dashboard/Balance Sheet charts, dated comparisons and investment YTD chips need dated account/portfolio snapshots; current balances are not reconstructed from transactions.
+- [ ] Profit-level tax ladder and trust retained-versus-distributed tax estimates need tax eligibility inputs and validated tax assumptions; no savings or eligibility are fabricated.
+- [ ] Calendar filings/policy-renewal actions, detailed monthly reconciliation counts and shared family widget customization remain incomplete pending source-data integration.
+- [ ] PDF cross-page autofill, online document storage/search, advisor invites/status/access logs and family totals sharing remain incomplete pending authenticated server implementation.
