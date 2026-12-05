@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client"
 import { useAuth } from "@/contexts/AuthContext"
 import { DEMO_DFO_ACCOUNTS, DEMO_OFFICE_MEMBERS, DEMO_FAMILY_MEMBERS, DEMO_DOCUMENTS, useDfoDemo } from '@/lib/dfo-demo'
 import { displayEntityName } from "@/lib/entities"
+import { accountSection, netWorth, type BankingAccount, type BankingRecord } from '@/lib/banking'
 
 const DATE_RANGES = [
   { value: 'mtd', label: 'Month-to-date', compare: 'last month' },
@@ -20,7 +21,8 @@ export function DashboardStats() {
   const [familyOfficeMemberCount, setFamilyOfficeMemberCount] = useState(0)
   const [familyMemberCount, setFamilyMemberCount] = useState(0)
   const [connectedAccountsCount, setConnectedAccountsCount] = useState(0)
-  const [accountsData, setAccountsData] = useState<{ balance: number; account_type?: string; owner_entity?: string | null }[]>([])
+  const [accountsData, setAccountsData] = useState<BankingAccount[]>([])
+  const [bankingRecords, setBankingRecords] = useState<BankingRecord[]>([])
   const [selectedTrust, setSelectedTrust] = useState('all')
   const [selectedRange, setSelectedRange] = useState('qtd')
   const financialAdvisorCount = familyOfficeMemberCount
@@ -78,13 +80,21 @@ export function DashboardStats() {
 
       const { data: accountsDataResult, error: accountsDataError } = await supabase
         .from('connected_accounts')
-        .select('balance, account_type, owner_entity')
+        .select('id,account_name,balance,account_type,asset_class,books,owner_entity,provider,manual_balance_override,manual_balance_amount')
         .eq('user_id', user.id)
 
       if (!accountsDataError && accountsDataResult) {
         // Cash & Bank only: exclude brokerage/investment accounts so they are not counted twice
         setAccountsData(accountsDataResult as any[])
       }
+      const records: BankingRecord[] = []
+      for (let offset=0;;offset+=1000) {
+        const { data, error } = await supabase.from('dfo_records').select('*').eq('user_id',user.id).order('id').range(offset,offset+999)
+        if(error) break
+        records.push(...data as BankingRecord[])
+        if(data.length<1000) break
+      }
+      setBankingRecords(records)
 
       const { data: portfolios, error: portfolioError } = await supabase
         .from('investment_portfolios')
@@ -114,26 +124,31 @@ export function DashboardStats() {
 
   const isInvestmentAccount = (a: any) => {
     const t = (a.account_type || a.type || '').toLowerCase()
-    return t === 'brokerage' || t === 'investment'
+    return accountSection({account_name:a.account_name||a.name||'',account_type:t,asset_class:a.asset_class}) !== 'Bank & cards'
   }
   const entityOf = (a: any) => a.owner_entity ?? 'Personal (No Entity)'
   const matchesTrust = (a: any) => selectedTrust === 'all' || entityOf(a) === selectedTrust
 
   const demoAccounts = DEMO_DFO_ACCOUNTS.filter(matchesTrust)
   const liveAccounts = accountsData.filter(matchesTrust)
+  const accountValue = (a:any) => Number(a.manual_balance_override?a.manual_balance_amount:a.balance||0)
+  const chosenRecords = bankingRecords.filter(r=>selectedTrust==='all'||r.data.owner===selectedTrust)
+  const retirementValue = demoMode ? 0 : liveAccounts.filter(a=>accountSection(a)==='Retirement').reduce((s,a)=>s+accountValue(a),0) + chosenRecords.filter(r=>r.kind==='insurance').reduce((s,r)=>s+Number(r.data.cashValue||0),0)
+  const propertyValue = chosenRecords.filter(r=>r.kind==='property').reduce((s,r)=>s+Number(r.data.value||0),0)
+  const debtValue = chosenRecords.filter(r=>r.kind==='debt'&&!r.data.linkedAccountId).reduce((s,r)=>s+Math.abs(Number(r.data.balance||0)),0) + liveAccounts.filter(a=>a.balance<0).reduce((s,a)=>s+Math.abs(accountValue(a)),0)
   const investmentValue = demoMode
     ? demoAccounts.filter(isInvestmentAccount).reduce((s: number, a: any) => s + Number(a.balance || 0), 0)
-    : selectedTrust === 'all'
-      ? portfolioData.totalValue
-      : liveAccounts.filter(isInvestmentAccount).reduce((s: number, a: any) => s + Number(a.balance || 0), 0)
+    : liveAccounts.some(a=>accountSection(a)==='Investments')
+      ? liveAccounts.filter(a=>accountSection(a)==='Investments').reduce((s,a)=>s+accountValue(a),0)
+      : selectedTrust === 'all' ? portfolioData.totalValue : 0
   const cashAndBank = demoMode
     ? demoAccounts.filter((a) => !isInvestmentAccount(a)).reduce((sum, account) => sum + account.balance, 0)
     : selectedTrust === 'all'
-      ? accountsData.filter((a: any) => !isInvestmentAccount(a)).reduce((s: number, a: any) => s + Number(a.balance || 0), 0)
-      : liveAccounts.filter((a: any) => !isInvestmentAccount(a)).reduce((s: number, a: any) => s + Number(a.balance || 0), 0)
+      ? accountsData.filter((a: any) => !isInvestmentAccount(a)).reduce((s: number, a: any) => s + accountValue(a), 0)
+      : liveAccounts.filter((a: any) => !isInvestmentAccount(a)).reduce((s: number, a: any) => s + accountValue(a), 0)
   // Hero value is always the sum of the two sections, so the numbers never double-count
-  const combinedTotal = investmentValue + cashAndBank
-  const hasFinancialData = combinedTotal > 0
+  const combinedTotal = demoMode ? investmentValue + cashAndBank : netWorth(liveAccounts,chosenRecords) + (liveAccounts.some(isInvestmentAccount)?0:investmentValue)
+  const hasFinancialData = combinedTotal !== 0
 
   const trustOptions = Array.from(
     new Set(
@@ -159,7 +174,7 @@ export function DashboardStats() {
     change: hasFinancialData ? formatCurrency(demoMode ? 12840 : portfolioData.dayChange) : "Connect accounts",
     trend: demoMode || portfolioData.dayChange >= 0 ? "up" : "down",
     icon: DollarSign,
-    description: hasFinancialData ? "Connected accounts & investments" : "Connect accounts to see your value",
+    description: hasFinancialData ? "Accounts, property, and holdings, less debts" : "Connect accounts to see your value",
   }
 
   const stats = [
@@ -290,6 +305,15 @@ export function DashboardStats() {
             </p>
           </div>
         </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[['Retirement & insurance',retirementValue],['Property',propertyValue],['Debts',debtValue]].map(([label,value])=>(
+          <div key={String(label)} className="glass-card rounded-2xl p-5">
+            <p className="text-xs font-semibold text-muted-foreground uppercase">{label}</p>
+            <p className="text-2xl font-bold text-foreground mt-3 tabular-nums">{formatCurrency(Number(value))}</p>
+          </div>
+        ))}
       </div>
 
       {/* Supporting metrics, quiet and compact */}

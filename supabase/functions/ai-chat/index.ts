@@ -597,10 +597,14 @@ serve(async (req) => {
   }
 
   try {
+    const rawBody = await req.json().catch(() => ({}));
+    if (rawBody?.mode === 'banking') {
+      const { handleBanking } = await import('../_shared/banking-api.ts');
+      return await handleBanking(req, rawBody);
+    }
     if (!LOVABLE_API_KEY) {
       throw new Error('LOVABLE_API_KEY is not configured');
     }
-    const rawBody = await req.json().catch(() => ({}));
     // Kickbooks asks for Markus knowledge and Markus AI membership here (it checks its own key).
     if (rawBody?.mode === 'kickbooks-bridge') return await handleKickbooksBridge(req, rawBody);
     // Markus knowledge admin and scheduled imports share this function.

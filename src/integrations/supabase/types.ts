@@ -19,15 +19,19 @@ export type Database = {
           account_id: string
           amount: number
           authorized_date: string | null
+          books: string | null
           category: string | null
           created_at: string
           currency: string | null
           description: string | null
           id: string
           location: Json | null
+          manual_category: boolean
           merchant_name: string | null
           metadata: Json | null
           pending: boolean | null
+          reviewed: boolean
+          sign_override: boolean
           transaction_date: string
           transaction_id: string
           transaction_type: string | null
@@ -39,15 +43,19 @@ export type Database = {
           account_id: string
           amount: number
           authorized_date?: string | null
+          books?: string | null
           category?: string | null
           created_at?: string
           currency?: string | null
           description?: string | null
           id?: string
           location?: Json | null
+          manual_category?: boolean
           merchant_name?: string | null
           metadata?: Json | null
           pending?: boolean | null
+          reviewed?: boolean
+          sign_override?: boolean
           transaction_date: string
           transaction_id: string
           transaction_type?: string | null
@@ -58,15 +66,19 @@ export type Database = {
           account_id?: string
           amount?: number
           authorized_date?: string | null
+          books?: string | null
           category?: string | null
           created_at?: string
           currency?: string | null
           description?: string | null
           id?: string
           location?: Json | null
+          manual_category?: boolean
           merchant_name?: string | null
           metadata?: Json | null
           pending?: boolean | null
+          reviewed?: boolean
+          sign_override?: boolean
           transaction_date?: string
           transaction_id?: string
           transaction_type?: string | null
@@ -313,14 +325,20 @@ export type Database = {
       }
       bank_statement_transactions: {
         Row: {
+          account_id: string | null
           amount: number
           balance_after: number | null
           bank_statement_id: string | null
+          books: string | null
           category: string | null
           created_at: string
           description: string
           id: string
+          is_transfer: boolean
+          manual_category: boolean
           reference_number: string | null
+          reviewed: boolean
+          sign_override: boolean
           transaction_date: string
           transaction_type: string
           updated_at: string
@@ -328,34 +346,53 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          account_id?: string | null
           amount: number
           balance_after?: number | null
           bank_statement_id?: string | null
+          books?: string | null
           category?: string | null
           created_at?: string
           description: string
           id?: string
+          is_transfer?: boolean
+          manual_category?: boolean
           reference_number?: string | null
+          reviewed?: boolean
+          sign_override?: boolean
           transaction_date: string
           transaction_type: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          account_id?: string | null
           amount?: number
           balance_after?: number | null
           bank_statement_id?: string | null
+          books?: string | null
           category?: string | null
           created_at?: string
           description?: string
           id?: string
+          is_transfer?: boolean
+          manual_category?: boolean
           reference_number?: string | null
+          reviewed?: boolean
+          sign_override?: boolean
           transaction_date?: string
           transaction_type?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "bank_statement_transactions_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "connected_accounts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "bank_statement_transactions_bank_statement_id_fkey"
             columns: ["bank_statement_id"]
@@ -1748,8 +1785,11 @@ export type Database = {
           account_name: string
           account_subtype: string | null
           account_type: string
+          asset_class: string | null
           avg_cost_basis: number | null
           balance: number | null
+          bank_balance_date: string | null
+          books: string
           created_at: string
           credentials: Json | null
           currency: string | null
@@ -1764,6 +1804,8 @@ export type Database = {
           manual_balance_amount: number | null
           manual_balance_override: boolean | null
           metadata: Json | null
+          opening_balance: number | null
+          opening_balance_date: string | null
           owner_entity: string | null
           plaid_access_token: string | null
           plaid_item_id: string | null
@@ -1778,8 +1820,11 @@ export type Database = {
           account_name: string
           account_subtype?: string | null
           account_type: string
+          asset_class?: string | null
           avg_cost_basis?: number | null
           balance?: number | null
+          bank_balance_date?: string | null
+          books?: string
           created_at?: string
           credentials?: Json | null
           currency?: string | null
@@ -1794,6 +1839,8 @@ export type Database = {
           manual_balance_amount?: number | null
           manual_balance_override?: boolean | null
           metadata?: Json | null
+          opening_balance?: number | null
+          opening_balance_date?: string | null
           owner_entity?: string | null
           plaid_access_token?: string | null
           plaid_item_id?: string | null
@@ -1807,8 +1854,11 @@ export type Database = {
           account_name?: string
           account_subtype?: string | null
           account_type?: string
+          asset_class?: string | null
           avg_cost_basis?: number | null
           balance?: number | null
+          bank_balance_date?: string | null
+          books?: string
           created_at?: string
           credentials?: Json | null
           currency?: string | null
@@ -1823,6 +1873,8 @@ export type Database = {
           manual_balance_amount?: number | null
           manual_balance_override?: boolean | null
           metadata?: Json | null
+          opening_balance?: number | null
+          opening_balance_date?: string | null
           owner_entity?: string | null
           plaid_access_token?: string | null
           plaid_item_id?: string | null
@@ -2272,6 +2324,80 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      dfo_connections: {
+        Row: {
+          created_at: string
+          credential_ciphertext: string
+          id: string
+          last_error: string | null
+          last_synced_at: string | null
+          lease_until: string | null
+          mapping: NonNullable<Json>
+          provider: string
+          sync_state: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credential_ciphertext: string
+          id?: string
+          last_error?: string | null
+          last_synced_at?: string | null
+          lease_until?: string | null
+          mapping?: NonNullable<Json>
+          provider: string
+          sync_state?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credential_ciphertext?: string
+          id?: string
+          last_error?: string | null
+          last_synced_at?: string | null
+          lease_until?: string | null
+          mapping?: NonNullable<Json>
+          provider?: string
+          sync_state?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      dfo_records: {
+        Row: {
+          created_at: string
+          data: NonNullable<Json>
+          id: string
+          kind: string
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data?: NonNullable<Json>
+          id?: string
+          kind: string
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          data?: NonNullable<Json>
+          id?: string
+          kind?: string
+          updated_at?: string
+          user_id?: string
+          version?: number
         }
         Relationships: []
       }
@@ -7254,6 +7380,15 @@ export type Database = {
         Returns: string[]
       }
       decrypt_ssn: { Args: { p_value: string }; Returns: string }
+      dfo_delete_account: { Args: { p_account_id: string }; Returns: undefined }
+      dfo_import_transactions: {
+        Args: { p_account_id: string; p_rows: Json }
+        Returns: number
+      }
+      dfo_merge_accounts: {
+        Args: { p_source: string; p_target: string }
+        Returns: number
+      }
       encrypt_ssn: { Args: { p_value: string }; Returns: string }
       expire_ended_programs: {
         Args: Record<PropertyKey, never>

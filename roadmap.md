@@ -145,8 +145,11 @@
 - [ ] Verify signed-in member view: external unmanaged authentication prevents real-account checks
 
 ## Family Office banking prompt
-- [ ] Add Banking with Accounts, Transactions and Reconciliation while preserving the existing Family Office design and records
-- [ ] Add books, asset sections, ownership, holdings, property/heirs, insurance and debt tracking
-- [ ] Add transaction review, rules, imports, bulk actions and monthly balance checks
-- [ ] Use SimpleFIN for new bank connections, preserve existing Teller links, and connect read-only Stripe securely
-- [ ] Update dashboard totals, protect multi-device saves and test financial rules and real-account flows
+- [x] Add Banking with Accounts, Transactions and Reconciliation while preserving the existing Family Office design and records
+- [x] Add books, six asset sections, owner choices, value updates/history, property/heirs, insurance and debt tracking
+- [x] Add transaction review, person-specific Zelle rules, file-import review, bulk actions and monthly balance checks
+- [x] Add encrypted SimpleFIN and restricted Stripe connection flows, preserve existing Teller links; deployed ai-chat rejects invalid sessions with 401
+- [x] Update dashboard totals and version-aware saves; 15 financial tests and 4 server tests pass; sample desktop/phone account saves, search, reconciliation links, and no-overflow checks pass
+- [ ] Verify live SimpleFIN/Stripe imports, PDF AI extraction, ownership proposals and real-account saving: external unmanaged authentication prevents signed-in testing; each member must connect their own service in Banking
+- [ ] Finish combined-account reconciliation and detailed holding positions: group labels and aggregate values exist, but combined monthly calculations and individual positions are not yet implemented
+- [ ] Verify existing investment-portfolio links against new holdings totals: no real-account access to establish linked versus separate portfolio records

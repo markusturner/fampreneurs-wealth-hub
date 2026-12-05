@@ -16,6 +16,7 @@ interface Transaction {
   transaction_date: string
   description: string
   transaction_type?: string
+  is_transfer?: boolean
 }
 
 interface FinancialData {
@@ -145,6 +146,13 @@ export function FinancialReports() {
     transactions.forEach(transaction => {
       const amount = Math.abs(transaction.amount)
       const category = transaction.category || 'Uncategorized'
+      if (transaction.is_transfer || /transfer|owner draw|contribution to trust|distribution to beneficiary/i.test(category)) return
+      const expenseCategories = ['housing','groceries','dining','transportation','utilities','healthcare','insurance','subscriptions','fees','withdrawal','kids & family','charity','shopping','education & training','software','advertising','contractors','office','travel']
+      if (transaction.transaction_type==='credit' && expenseCategories.includes(category.toLowerCase())) {
+        expenses[category]=(expenses[category]||0)-amount
+        totalExpenses-=amount
+        return
+      }
       
       // Determine type based on transaction_type field first, then category type, then fallback logic
       let transactionType = transaction.transaction_type

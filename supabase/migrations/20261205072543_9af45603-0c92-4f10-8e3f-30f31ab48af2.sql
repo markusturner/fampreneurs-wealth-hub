@@ -1,0 +1,1 @@
+CREATE POLICY "Server manages encrypted banking connections" ON public.dfo_connections FOR ALL TO service_role USING (true) WITH CHECK (true);

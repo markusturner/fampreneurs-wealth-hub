@@ -69,6 +69,7 @@ import { InvestmentChart } from '@/components/dashboard/investment-chart'
 import { AssetAllocation } from '@/components/dashboard/asset-allocation'
 import { AccountIntegration } from '@/components/dashboard/account-integration'
 import { TransactionMonitoring } from '@/components/dashboard/transaction-monitoring'
+import { Banking } from '@/components/banking/Banking'
 import { FinancialReports } from '@/components/dashboard/financial-reports'
 import { FamilyMemberManagement } from '@/components/dashboard/family-member-management'
 import { useDfoDemo, setDfoDemo } from '@/lib/dfo-demo'
@@ -318,21 +319,17 @@ export default function Community({ showDemoToggle = true }: CommunityProps) {
             )}
           </div>
         )}
-        <Tabs defaultValue="accounts" className="space-y-6 animate-fade-in">
+        <Tabs defaultValue="banking" className="space-y-6 animate-fade-in">
           {/* Responsive Tab Navigation */}
           <div className="w-full">
             <TabsList>
-              <TabsTrigger value="accounts">
+              <TabsTrigger value="banking">
                 <CreditCard className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="hidden md:inline">Accounts</span>
+                <span>Banking</span>
               </TabsTrigger>
               <TabsTrigger value="reports">
                 <BarChart3 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span className="hidden md:inline">Reports</span>
-              </TabsTrigger>
-              <TabsTrigger value="transactions">
-                <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="hidden md:inline">Transactions</span>
               </TabsTrigger>
               <TabsTrigger value="documents">
                 <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -342,16 +339,12 @@ export default function Community({ showDemoToggle = true }: CommunityProps) {
           </div>
 
 
-          <TabsContent value="accounts" className="space-y-4 sm:space-y-6 animate-fade-in">
-            <AccountIntegration />
+          <TabsContent value="banking" className="space-y-4 sm:space-y-6 animate-fade-in">
+            <Banking />
           </TabsContent>
 
           <TabsContent value="reports" className="space-y-4 sm:space-y-6 animate-fade-in">
             <FinancialReports />
-          </TabsContent>
-
-          <TabsContent value="transactions" className="space-y-4 sm:space-y-6 animate-fade-in">
-            <TransactionMonitoring />
           </TabsContent>
 
           <TabsContent value="documents" className="space-y-6 animate-fade-in">

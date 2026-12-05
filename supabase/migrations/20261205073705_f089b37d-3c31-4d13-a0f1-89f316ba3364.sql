@@ -1,0 +1,1 @@
+ALTER TABLE public.account_transactions ADD COLUMN sign_override boolean NOT NULL DEFAULT false; ALTER TABLE public.bank_statement_transactions ADD COLUMN sign_override boolean NOT NULL DEFAULT false; ALTER TABLE public.dfo_connections ADD COLUMN sync_state jsonb NOT NULL DEFAULT '{}'::jsonb;
