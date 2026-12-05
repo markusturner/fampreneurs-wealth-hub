@@ -1,5 +1,11 @@
 # Roadmap
 
+## Unexpected onboarding redirects
+- [x] Stop failed profile, owner and completion reads from triggering onboarding or later setup redirects
+- [x] Read the latest onboarding response and keep Markus members in their own setup flow
+- [x] Verify 24 regression tests and 12 sample browser cases on Welcome/Family Office; failed reads stay put, owners bypass setup, and new members still enter onboarding; preview build OK
+- [ ] Verify the owner's live session; user-managed authentication prevents signed-in testing
+
 ## Family Estate reference and access connection
 - [x] Match the reference summary cards and per-person wealth bars while preserving white sections
 - [x] Connect Estate and Access & advisors to one family list and fix direct navigation between them

@@ -5,10 +5,13 @@ import { cachedRequest, clearRequestCache } from "@/lib/request-cache";
 export const useOwnerRole = (userId: string | null) => {
   const [isOwner, setIsOwner] = useState(false);
   const [isLoading, setIsLoading] = useState(!!userId);
+  const [error, setError] = useState<unknown>(null);
 
   const checkOwnerRole = useCallback(
     async (force = false) => {
       if (!userId) {
+        setIsOwner(false);
+        setError(null);
         setIsLoading(false);
         return;
       }
@@ -31,7 +34,9 @@ export const useOwnerRole = (userId: string | null) => {
           10 * 60 * 1000,
         );
         setIsOwner(owner);
+        setError(null);
       } catch (error) {
+        setError(error);
         console.error("Error checking owner role:", error);
       } finally {
         setIsLoading(false);
@@ -47,6 +52,7 @@ export const useOwnerRole = (userId: string | null) => {
   return {
     isOwner,
     isLoading,
+    error,
     refetch: () => checkOwnerRole(true),
   };
 };

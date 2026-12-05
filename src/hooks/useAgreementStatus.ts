@@ -8,11 +8,13 @@ export function useAgreementStatus() {
   const [verificationCompleted, setVerificationCompleted] = useState(false)
   const [loading, setLoading] = useState(true)
   const [needsAgreement, setNeedsAgreement] = useState(false)
+  const [statusError, setStatusError] = useState(false)
 
   useEffect(() => {
     let isActive = true
 
     if (!user) {
+      setStatusError(false)
       setSigned(null)
       setVerificationCompleted(false)
       setLoading(false)
@@ -39,6 +41,7 @@ export function useAgreementStatus() {
       programName.includes('university')
 
     if (!requiresAgreement) {
+      setStatusError(false)
       setSigned(true) // No agreement needed
       setNeedsAgreement(false)
       setVerificationCompleted(true)
@@ -82,6 +85,7 @@ export function useAgreementStatus() {
         console.error('Error checking verification status:', verificationResult.error)
       }
 
+      setStatusError(Boolean(agreementResult.error || verificationResult.error))
       setSigned(!!agreementResult.data)
       setVerificationCompleted(!!verificationResult.data)
       setLoading(false)
@@ -94,7 +98,7 @@ export function useAgreementStatus() {
     }
   }, [user, profile])
 
-  const completed = !needsAgreement || (signed === true && verificationCompleted)
+  const completed = statusError ? null : !needsAgreement || (signed === true && verificationCompleted)
 
   return { signed, loading, needsAgreement, verificationCompleted, completed }
 }

@@ -17,6 +17,7 @@ import { WebPushPrompt } from "@/components/dashboard/web-push-prompt"
 import { isMarkusMemberProgram, markusPathAllowed } from "@/lib/markus-member"
 import { MARKUS_ONBOARDING_PATH, markusOnboardedKey } from "@/lib/markus-onboarding"
 import { MarkusSidebar, useShowMarkusNav } from "@/components/markus/MarkusNav"
+import { canCheckMemberSetup } from '@/lib/onboarding-status'
 
 
 const FAMILY_TOGGLE_ROUTES = ['/digital-family-office', '/family-constitution', '/calendar', '/members', '/handoff']
@@ -60,7 +61,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const { user, loading, profile } = useAuth()
   const { completed: onboardingCompleted, loading: onboardingLoading } = useOnboardingStatus()
   const { signed: agreementSigned, loading: agreementLoading, needsAgreement, completed: agreementCompleted } = useAgreementStatus()
-  const { isAdminOrOwner, isLoading: roleLoading } = useIsAdminOrOwner()
+  const { isAdminOrOwner, isLoading: roleLoading, error: roleError } = useIsAdminOrOwner()
   const { isOwner } = useOwnerRole(user?.id ?? null)
   const { subscriptionStatus } = useSubscription()
   const navigate = useNavigate()
@@ -123,10 +124,11 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   // Users granted free access skip the whole onboarding funnel
   const skipOnboarding = (profile as any)?.skip_onboarding === true
+  const canCheckSetup = canCheckMemberSetup({ loading, roleLoading, roleError, hasUser: Boolean(user), hasProfile: Boolean(profile), staff: isAdminOrOwner || isOwner, skip: skipOnboarding, markus: isMarkusMember })
 
   // ONBOARDING EXPLANATION — show explanation first if not seen (non-admin only)
   useEffect(() => {
-    if (!loading && !onboardingLoading && !roleLoading && user && !isAdminOrOwner && !skipOnboarding) {
+    if (canCheckSetup && !onboardingLoading && user) {
       if (onboardingCompleted === false) {
         const explained = localStorage.getItem(`onboarding_explained_${user.id}`)
         if (!explained && location.pathname !== '/onboarding-explanation' && location.pathname !== '/onboarding') {
@@ -136,35 +138,35 @@ export function AppLayout({ children }: AppLayoutProps) {
         }
       }
     }
-  }, [user, loading, onboardingLoading, roleLoading, onboardingCompleted, isAdminOrOwner, skipOnboarding, navigate, location.pathname])
+  }, [user, canCheckSetup, onboardingLoading, onboardingCompleted, navigate, location.pathname])
 
   // THEN agreement — only redirect to agreement AFTER onboarding is done
   useEffect(() => {
-    if (!loading && !onboardingLoading && !agreementLoading && !roleLoading && user && !isAdminOrOwner && !skipOnboarding) {
-      if (onboardingCompleted === false) return
+    if (canCheckSetup && !onboardingLoading && !agreementLoading && user) {
+      if (onboardingCompleted !== true) return
       if (needsAgreement && agreementCompleted === false && location.pathname !== '/program-agreement' && location.pathname !== '/profile-photo' && location.pathname !== '/profile-settings') {
         navigate("/program-agreement")
       }
     }
-  }, [user, loading, onboardingLoading, agreementLoading, roleLoading, onboardingCompleted, agreementCompleted, needsAgreement, isAdminOrOwner, skipOnboarding, navigate, location.pathname])
+  }, [user, canCheckSetup, onboardingLoading, agreementLoading, onboardingCompleted, agreementCompleted, needsAgreement, navigate, location.pathname])
 
   // THEN profile photo — only after onboarding AND agreement are done
   useEffect(() => {
-    if (!loading && !onboardingLoading && !agreementLoading && !roleLoading && user && !isAdminOrOwner && !skipOnboarding && profile) {
-      if (onboardingCompleted === false) return
-      if (needsAgreement && agreementCompleted === false) return
+    if (canCheckSetup && !onboardingLoading && !agreementLoading && user && profile) {
+      if (onboardingCompleted !== true) return
+      if (needsAgreement && agreementCompleted !== true) return
       if (!profile.profile_photo_uploaded && location.pathname !== '/profile-photo' && location.pathname !== '/program-agreement') {
         navigate("/profile-photo")
       }
     }
-  }, [user, loading, onboardingLoading, agreementLoading, roleLoading, onboardingCompleted, agreementCompleted, needsAgreement, isAdminOrOwner, skipOnboarding, profile, navigate, location.pathname])
+  }, [user, canCheckSetup, onboardingLoading, agreementLoading, onboardingCompleted, agreementCompleted, needsAgreement, profile, navigate, location.pathname])
 
   // THEN trust design booking — only on very first login. Once trust_design_booked
   // is true it stays true forever, so returning users are never sent here again.
   useEffect(() => {
-    if (!loading && !onboardingLoading && !agreementLoading && !roleLoading && user && !isAdminOrOwner && !skipOnboarding && profile) {
-      if (onboardingCompleted === false) return
-      if (needsAgreement && agreementCompleted === false) return
+    if (canCheckSetup && !onboardingLoading && !agreementLoading && user && profile) {
+      if (onboardingCompleted !== true) return
+      if (needsAgreement && agreementCompleted !== true) return
       if (!profile.profile_photo_uploaded) return
       // Only prompt the booking once per session so a widget hiccup can't lock a user out.
       const alreadyPrompted = sessionStorage.getItem(`trust_design_prompted_${user.id}`) === '1'
@@ -173,7 +175,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         navigate("/trust-design-booking")
       }
     }
-  }, [user, loading, onboardingLoading, agreementLoading, roleLoading, onboardingCompleted, agreementCompleted, needsAgreement, isAdminOrOwner, skipOnboarding, profile, navigate, location.pathname])
+  }, [user, canCheckSetup, onboardingLoading, agreementLoading, onboardingCompleted, agreementCompleted, needsAgreement, profile, navigate, location.pathname])
 
   // Only block the WHOLE app on the very first auth load. After that, let pages
   // render while background hooks (subscription, roles, onboarding) refetch.

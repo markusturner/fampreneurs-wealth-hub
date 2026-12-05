@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useUserRole } from '@/hooks/useUserRole'
 import { useOwnerRole } from '@/hooks/useOwnerRole'
 import { useIsAdminOrOwner } from '@/hooks/useIsAdminOrOwner'
+import { canCheckMemberSetup } from '@/lib/onboarding-status'
 import { NotificationBell } from '@/components/dashboard/notification-bell'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Loader2, ChevronDown, User, Shield, HeartPulse, FileText, LogOut, Video, Search, Sparkles, Send, BarChart3, Paperclip, Mic, Square, X, AlertTriangle } from 'lucide-react'
@@ -245,23 +246,23 @@ export default function Welcome() {
   }, [loading, profile, user, navigate])
 
   // Members who haven't finished onboarding must go through it first
-  const { isAdminOrOwner: welcomeIsAdmin, isLoading: welcomeRoleLoading } = useIsAdminOrOwner()
+  const { isAdminOrOwner: welcomeIsAdmin, isLoading: welcomeRoleLoading, error: welcomeRoleError } = useIsAdminOrOwner()
   useEffect(() => {
-    if (loading || welcomeRoleLoading || !user || welcomeIsAdmin) return
+    if (!canCheckMemberSetup({ loading, roleLoading: welcomeRoleLoading, roleError: welcomeRoleError, hasUser: Boolean(user), hasProfile: Boolean(profile), staff: welcomeIsAdmin, skip: false, markus: isMarkusMemberProgram(profile?.program_name) }) || !user) return
     if ((user as any)?.user_metadata?.needs_password_setup) return
     let cancelled = false
     ;(async () => {
-      const [{ data: prof }, { data: onb }] = await Promise.all([
+      const [{ data: prof, error: profileError }, { data: onb, error: onboardingError }] = await Promise.all([
         supabase.from('profiles').select('skip_onboarding').eq('user_id', user.id).maybeSingle(),
-        supabase.from('onboarding_responses').select('id').eq('user_id', user.id).maybeSingle(),
+        supabase.from('onboarding_responses').select('id').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
       ])
-      if (cancelled) return
+      if (cancelled || profileError || onboardingError || !prof) return
       if ((prof as any)?.skip_onboarding || onb) { setMobileOnboardingReady(true); return }
       const explained = localStorage.getItem(`onboarding_explained_${user.id}`)
       navigate(explained ? '/onboarding' : '/onboarding-explanation', { replace: true })
     })()
     return () => { cancelled = true }
-  }, [loading, welcomeRoleLoading, welcomeIsAdmin, user, navigate])
+  }, [loading, welcomeRoleLoading, welcomeRoleError, welcomeIsAdmin, user, profile, navigate])
 
 
 
