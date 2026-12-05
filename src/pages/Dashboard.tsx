@@ -27,6 +27,7 @@ import { HandoffPanel } from '@/components/dashboard/handoff-panel'
 import { useDfoUsageTracking } from '@/hooks/useDfoUsageTracking'
 import { OfficeProvider } from '@/components/family-office/OfficeContext'
 import { OfficeDashboard } from '@/components/family-office/OfficeDashboard'
+import { OfficeEstate } from '@/components/family-office/OfficeEstate'
 
 
 const Dashboard = () => {
@@ -40,7 +41,7 @@ const Dashboard = () => {
   const { shouldShowTutorial, isLoading: tutorialLoading, markAsWatched } = useTutorialVideo(user?.id || null)
   const [manualTutorialOpen, setManualTutorialOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<FamilyTab>(
-    typeof window !== 'undefined' && window.location.pathname === '/handoff' ? 'handoff' : 'dashboard'
+    location.pathname === '/handoff' ? 'handoff' : new URLSearchParams(location.search).get('tab') === 'estate' ? 'estate' : 'dashboard'
   )
 
   const [govTab, setGovTab] = useState<'constitution' | 'calendar' | 'members'>('constitution')
@@ -48,6 +49,7 @@ const Dashboard = () => {
   const [officeBankTab, setOfficeBankTab] = useState('accounts')
   const [officeBankSection, setOfficeBankSection] = useState('Bank & cards')
   const openOffice = (target: string, tab?: string, section?: string) => {
+    if (target === 'estate') { setActiveTab('estate'); return }
     if (target === 'courses') { navigate(location.pathname.startsWith('/markus-ai') ? '/markus-ai/courses' : '/courses'); return }
     setActiveTab('office')
     setOfficeView(target)
@@ -89,6 +91,9 @@ const Dashboard = () => {
       navigate('/auth')
     }
   }, [user, loading, navigate])
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('tab') === 'estate') setActiveTab('estate')
+  }, [location.search])
 
   if (loading || roleLoading) {
     return (
@@ -127,7 +132,9 @@ const Dashboard = () => {
       </div>
 
 
-      {activeTab === 'dashboard' ? (
+      {activeTab === 'estate' ? (
+        <OfficeEstate />
+      ) : activeTab === 'dashboard' ? (
         <OfficeDashboard />
       ) : activeTab === 'office' ? (
         <Community showDemoToggle={false} view={officeView} onViewChange={setOfficeView} bankTab={officeBankTab} bankSection={officeBankSection} />

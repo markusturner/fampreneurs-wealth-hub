@@ -79,7 +79,7 @@ import { OfficeProvider, useOptionalOffice, useOffice } from '@/components/famil
 import { OfficeReports } from '@/components/family-office/OfficeReports'
 import { OfficeTaxes } from '@/components/family-office/OfficeTaxes'
 import { OfficeActions } from '@/components/family-office/OfficeActions'
-import { OfficeEstate } from '@/components/family-office/OfficeEstate'
+import { FamilyToggleBar } from '@/components/layout/FamilyToggleBar'
 import { officeActions, inBooks } from '@/lib/family-office'
 
 
@@ -123,7 +123,7 @@ export default function Community(props: CommunityProps) {
     setView(target)
     if (tab) setBankTab(tab)
     if (section) setBankSection(section)
-  }}><CommunityContent {...props} view={view} onViewChange={setView} bankTab={bankTab} bankSection={bankSection} /></OfficeProvider>
+  }}><FamilyToggleBar /><CommunityContent {...props} view={view} onViewChange={setView} bankTab={bankTab} bankSection={bankSection} /></OfficeProvider>
 }
 
 function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChange, bankTab = 'accounts', bankSection = 'Bank & cards' }: CommunityProps) {
@@ -349,7 +349,8 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
         <Tabs value={view} onValueChange={onViewChange} className="space-y-6 animate-fade-in">
           {/* Responsive Tab Navigation */}
           <div className="w-full">
-            <TabsList className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 w-full h-auto gap-1">
+            <TabsList className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 w-full h-auto gap-1">
+              <TabsTrigger value="actions">Actions ({officeActions(inBooks(office.store.accounts, office.books), inBooks(office.store.transactions, office.books), office.store.records).filter(a => !office.store.records.find(r => r.kind === 'office-actions')?.data.done?.[a.id]).length})</TabsTrigger>
               <TabsTrigger value="banking">
                 <CreditCard className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span>Banking</span>
@@ -359,8 +360,6 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
                 <span>Reports</span>
               </TabsTrigger>
               {office.books !== 'Personal' && <TabsTrigger value="taxes">Taxes</TabsTrigger>}
-              <TabsTrigger value="actions">Actions ({officeActions(inBooks(office.store.accounts, office.books), inBooks(office.store.transactions, office.books), office.store.records).filter(a => !office.store.records.find(r => r.kind === 'office-actions')?.data.done?.[a.id]).length})</TabsTrigger>
-              <TabsTrigger value="estate">Family estate</TabsTrigger>
               <TabsTrigger value="documents">
                 <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span className="whitespace-normal">Trust administration</span>
@@ -378,10 +377,9 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
           </TabsContent>
           {office.books !== 'Personal' && <TabsContent value="taxes"><OfficeTaxes /></TabsContent>}
           <TabsContent value="actions"><OfficeActions /></TabsContent>
-          <TabsContent value="estate"><OfficeEstate /></TabsContent>
 
           <TabsContent value="documents" className="space-y-6 animate-fade-in">
-            <Tabs defaultValue="family-documents"><TabsList className="grid grid-cols-2 w-full max-w-md"><TabsTrigger value="family-documents">Family documents</TabsTrigger><TabsTrigger value="access">Access & advisors</TabsTrigger></TabsList><TabsContent value="family-documents"><DocumentsContent /></TabsContent><TabsContent value="access"><p className="text-sm text-muted-foreground mb-4">Manage family access with the existing secure family controls.</p><Button variant="outline" onClick={() => navigate('/members')}>Open family access</Button></TabsContent></Tabs>
+            <Tabs defaultValue="family-documents"><TabsList className="grid grid-cols-2 w-full max-w-md"><TabsTrigger value="family-documents">Family documents</TabsTrigger><TabsTrigger value="access">Access & advisors</TabsTrigger></TabsList><TabsContent value="family-documents"><DocumentsContent /></TabsContent><TabsContent value="access" className="rounded-lg border border-border bg-card text-card-foreground p-4 sm:p-6 shadow-sm"><p className="text-sm text-muted-foreground mb-4">Manage family access with the existing secure family controls.</p><Button variant="outline" onClick={() => navigate('/members')}>Open family access</Button></TabsContent></Tabs>
           </TabsContent>
         </Tabs>
       </div>

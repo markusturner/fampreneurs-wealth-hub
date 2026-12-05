@@ -166,3 +166,8 @@
 - [ ] Profit-level tax ladder and trust retained-versus-distributed tax estimates need tax eligibility inputs and validated tax assumptions; no savings or eligibility are fabricated.
 - [ ] Calendar filings/policy-renewal actions, detailed monthly reconciliation counts and shared family widget customization remain incomplete pending source-data integration.
 - [ ] PDF cross-page autofill, online document storage/search, advisor invites/status/access logs and family totals sharing remain incomplete pending authenticated server implementation.
+
+## Family Office white sections and tab order
+- [x] Add white sections to Reports, Taxes, Family estate and Access & advisors; keep existing document panels
+- [x] Move Family estate before Dashboard in the main tabs and Actions before Banking inside Family Office
+- [x] Verify sample desktop/phone white sections, Family estate before Dashboard, Actions before Banking, and no overflow/runtime errors; 26 financial tests pass
