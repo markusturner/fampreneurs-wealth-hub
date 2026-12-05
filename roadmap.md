@@ -171,3 +171,8 @@
 - [x] Add white sections to Reports, Taxes, Family estate and Access & advisors; keep existing document panels
 - [x] Move Family estate before Dashboard in the main tabs and Actions before Banking inside Family Office
 - [x] Verify sample desktop/phone white sections, Family estate before Dashboard, Actions before Banking, and no overflow/runtime errors; 26 financial tests pass
+
+## Family Office top spacing and controls
+- [x] Move Books and Live/Demo into a spaced, wrapping row below navigation instead of overlapping at the top
+- [x] Reduce top spacing and move the educational disclaimer to the bottom, preserving white sections
+- [x] Verify sample desktop and phone layouts, book filtering, hidden amounts and no runtime errors; 26 financial tests pass. Real-account checks unavailable on external authentication.

@@ -197,7 +197,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   return (
     <div className="flex min-h-screen w-full bg-background">
       <WebPushPrompt />
-      {DFO_DEMO_ROUTES.includes(location.pathname) && canUseDfoDemo && (
+      {DFO_DEMO_ROUTES.includes(location.pathname) && location.pathname !== '/dashboard' && canUseDfoDemo && (
         <div className="fixed right-4 top-16 md:top-4 z-[70] rounded-full bg-background/95 shadow-md backdrop-blur-sm">
           <DfoDemoToggle />
         </div>

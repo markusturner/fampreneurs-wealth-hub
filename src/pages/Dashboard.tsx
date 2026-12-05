@@ -25,9 +25,10 @@ import { AssetProtectionSection } from '@/components/dashboard/asset-protection-
 import { OwnershipMap } from '@/components/dashboard/ownership-map'
 import { HandoffPanel } from '@/components/dashboard/handoff-panel'
 import { useDfoUsageTracking } from '@/hooks/useDfoUsageTracking'
-import { OfficeProvider } from '@/components/family-office/OfficeContext'
+import { OfficeProvider, OfficeControls } from '@/components/family-office/OfficeContext'
 import { OfficeDashboard } from '@/components/family-office/OfficeDashboard'
 import { OfficeEstate } from '@/components/family-office/OfficeEstate'
+import { DfoDemoToggle } from '@/components/dashboard/dfo-demo-toggle'
 
 
 const Dashboard = () => {
@@ -110,12 +111,9 @@ const Dashboard = () => {
 
   const displayName = profile?.display_name || profile?.first_name || 'Family'
   return (
-    <OfficeProvider open={openOffice}>
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-full overflow-x-clip">
-      <EducationalDisclaimer />
-      <div className="flex items-center justify-between gap-4">
-        {!location.pathname.startsWith('/markus-ai') && <BackToWelcome />}
-      </div>
+    <OfficeProvider open={openOffice} inlineControls>
+    <div className="px-4 sm:px-6 lg:px-8 pt-3 pb-6 space-y-4 max-w-full overflow-x-clip">
+      {!location.pathname.startsWith('/markus-ai') && <div className="flex items-center gap-4"><BackToWelcome /></div>}
 
       <div className="flex items-center justify-center gap-4">
         <div className="text-center">
@@ -127,10 +125,13 @@ const Dashboard = () => {
       </div>
 
 
-      <div className="py-2">
+      <div>
         <FamilyToggleBar value={activeTab} onChange={setActiveTab} />
       </div>
-
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <OfficeControls />
+        {location.pathname === '/dashboard' && (isAdminOrOwner || isOwner || profile?.is_admin === true) && <DfoDemoToggle />}
+      </div>
 
       {activeTab === 'estate' ? (
         <OfficeEstate />
@@ -172,6 +173,7 @@ const Dashboard = () => {
       ) : null}
 
 
+      <EducationalDisclaimer className="mt-6" />
       {user && (showTutorial || manualTutorialOpen) && (
         <TutorialVideoModal
           isOpen={showTutorial || manualTutorialOpen}
