@@ -6,9 +6,10 @@ import { officeDemo } from '@/lib/office-demo'
 import { useToast } from '@/hooks/use-toast'
 import type { Database } from '@/integrations/supabase/types'
 import { mergeFields, signedTransaction, type BankingAccount, type BankingTransaction, type BankingRecord } from '@/lib/banking'
+import { invokeAuthenticatedFunction } from '@/lib/authenticated-function'
 const ACCOUNT_COLUMNS = 'id,user_id,account_name,account_type,provider,balance,books,asset_class,owner_entity,last_sync,bank_balance_date,opening_balance,opening_balance_date,updated_at,metadata,manual_balance_override,manual_balance_amount,external_account_id,currency,status'
 export function useBanking() {
-  const { user, profile } = useAuth(); const demo = useDfoDemo(); const { toast } = useToast()
+  const { user, profile, loading: authLoading } = useAuth(); const demo = useDfoDemo(); const { toast } = useToast()
   const [accounts,setAccounts] = useState<BankingAccount[]>([])
   const [transactions,setTransactions] = useState<BankingTransaction[]>([])
   const [records,setRecords] = useState<BankingRecord[]>([])
@@ -37,12 +38,13 @@ export function useBanking() {
   },[user?.id,demo])
   const api = useCallback(async (body: Record<string, unknown>) => {
     if(demo) throw new Error('Switch to Live to connect services.')
-    const {data,error}=await supabase.functions.invoke('ai-chat',{body:{mode:'banking',...body}})
+    if(authLoading||!user)throw new Error('Wait for your sign-in to finish before connecting accounts.')
+    const {data,error}=await invokeAuthenticatedFunction(supabase,user.id,'ai-chat',{mode:'banking',...body})
     if(error) { let detail=''; try {detail=(await (error as any).context.json()).error || ''}catch{}; throw new Error(detail || 'The connection could not finish. Please try again.') }
     if(data?.error) throw new Error(data.error)
     return data
-  },[demo])
-  const refreshConnections=useCallback(async()=>{if(demo)return;try{const d=await api({action:'status'});setConnections(d.connections||[])}catch(e){setConnections([])}},[api,demo])
+  },[demo,authLoading,user?.id])
+  const refreshConnections=useCallback(async()=>{if(demo||authLoading||!user)return;try{const d=await api({action:'status'});setConnections(d.connections||[])}catch(e){setConnections([])}},[api,demo,authLoading,user?.id])
   useEffect(()=>{void refresh();void refreshConnections();if(!user||demo)return;const channel=supabase.channel(`banking-${user.id}-${crypto.randomUUID()}`).on('postgres_changes',{event:'*',schema:'public',table:'connected_accounts',filter:`user_id=eq.${user.id}`},()=>void refresh()).on('postgres_changes',{event:'*',schema:'public',table:'dfo_records',filter:`user_id=eq.${user.id}`},()=>void refresh()).subscribe();return()=>{void supabase.removeChannel(channel)}},[refresh,refreshConnections,user?.id,demo])
   useEffect(()=>{if(demo||!connections.some(c=>c.connected))return;let cancel=false;void api({action:'sync'}).then(()=>{if(!cancel)void refresh()}).catch(e=>{if(!cancel)toast({title:'Bank update needs attention',description:e.message,variant:'destructive'})});return()=>{cancel=true}},[connections.map(c=>c.id).join(','),demo])
   const fail = (e: unknown) => toast({title:'Could not save',description:e instanceof Error?e.message:'Please try again.',variant:'destructive'})

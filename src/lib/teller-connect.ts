@@ -1,6 +1,7 @@
 // Teller Connect loader - loads teller-connect.js from Teller's CDN and opens
 // the bank-linking window. Mirrors how the old Plaid link flow worked.
 import { supabase } from '@/integrations/supabase/client'
+import { invokeBankingFunction } from '@/lib/authenticated-function'
 
 export const TELLER_APPLICATION_ID = 'app_pr23ur1i79tq045oi0000'
 export const TELLER_ENVIRONMENT = 'development'
@@ -90,7 +91,7 @@ export async function openTellerConnect(
       environment: TELLER_ENVIRONMENT,
       onSuccess: async (enrollment: { accessToken: string; user: { id: string }; enrollment: { id: string } }) => {
         try {
-          const { data, error } = await supabase.functions.invoke('teller-enroll', {
+          const { data, error } = await invokeBankingFunction(supabase, session.user.id, 'teller-enroll', {
             body: { access_token: enrollment.accessToken, teller_user_id: enrollment.user?.id },
             headers: { Authorization: `Bearer ${session.access_token}` },
           })

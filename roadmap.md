@@ -1,5 +1,13 @@
 # Roadmap
 
+## Banking sign-in rejection
+- [x] Send an explicit member token for banking calls and refresh/retry once on a rejected token
+- [x] Wait for sign-in recovery before requesting private connection status; preserve server authentication
+- [x] Verify 29 tests, sample browser 401 recovery/status read-back and revoked-session blocking; desktop/phone Family Office checks pass and preview build OK
+- [x] Review all banking entry points: SimpleFIN/Stripe connect, status, mapping, sync, disconnect, PDF/ownership extraction, Teller enrollment, existing Teller/Plaid refresh/update and statement processing; share explicit-token recovery without changing server guards
+- [x] Review banking server authentication, Teller webhook signature checks and user-scoped import/delete functions; permissions, settings and stored transactions unchanged
+- [ ] Verify the owner's live banking connection; user-managed authentication prevents a signed-in test session
+
 ## Unexpected onboarding redirects
 - [x] Stop failed profile, owner and completion reads from triggering onboarding or later setup redirects
 - [x] Read the latest onboarding response and keep Markus members in their own setup flow

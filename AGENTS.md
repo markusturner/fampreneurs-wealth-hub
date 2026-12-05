@@ -11,6 +11,7 @@
 - Webhook endpoint: https://tbofkvyezmpovoezjyyl.supabase.co/functions/v1/teller-webhook (Teller-Signature HMAC verification, TELLER_WEBHOOK_SECRET).
 
 ## Session self-healing
+- Banking calls use invokeAuthenticatedFunction with explicit user tokens and one deduplicated refresh on 401; never retry with the anon key. Why: private account operations must not silently use unauthenticated credentials.
 - Setup redirects require a loaded profile and successful role/completion reads; query failures stay unknown rather than marking users incomplete. Why: failed identity reads must not send returning members or owners into onboarding.
 - Profile security phone/app enrollment uses Supabase Auth MFA verification, never custom OTP hashes or external QR services; onboarding email identity verification stays separate from login MFA enforcement.
 - AuthContext holds route guards during deduplicated server-validated recovery using `session-persistence`; preserve backups on transient failures but discard rejected tokens. Why: recovery must finish before navigation and must never bypass revocation.

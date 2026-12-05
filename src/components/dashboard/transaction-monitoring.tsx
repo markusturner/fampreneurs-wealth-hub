@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/integrations/supabase/client'
+import { invokeBankingFunction } from '@/lib/authenticated-function'
 import { isDfoDemo, useDfoDemo, DEMO_DFO_ACCOUNTS, DEMO_DFO_TRANSACTIONS } from '@/lib/dfo-demo'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -279,7 +280,7 @@ export function TransactionMonitoring() {
           console.log('Calling edge function with user:', user.id)
 
           // Process the CSV file through the edge function
-          const { data: processData, error: processError } = await supabase.functions.invoke('process-bank-statement', {
+          const { data: processData, error: processError } = await invokeBankingFunction(supabase, user?.id, 'process-bank-statement', {
             headers: {
               Authorization: `Bearer ${session.access_token}`,
             },
@@ -390,7 +391,7 @@ export function TransactionMonitoring() {
         description: "Updating transaction descriptions with enhanced payee data"
       })
 
-      const { data, error } = await supabase.functions.invoke('reprocess-bank-statements', {
+      const { data, error } = await invokeBankingFunction(supabase, user?.id, 'reprocess-bank-statements', {
         body: {}
       })
 
@@ -912,7 +913,7 @@ export function TransactionMonitoring() {
 
                 // Teller accounts sync in one call
                 if (tellerAccounts.length > 0) {
-                  const { data, error } = await supabase.functions.invoke('teller-sync', { body: {} })
+                  const { data, error } = await invokeBankingFunction(supabase, user?.id, 'teller-sync', { body: {} })
                   if (error) {
                     failed += 1
                     console.error('teller-sync error:', error)
@@ -929,7 +930,7 @@ export function TransactionMonitoring() {
                 const results = await Promise.allSettled(
                   plaidAccounts.map(async (account) => {
                     // The edge function expects the connected_accounts.id, not the Plaid account_id
-                    const { data, error } = await supabase.functions.invoke('plaid-fetch-transactions', {
+                    const { data, error } = await invokeBankingFunction(supabase, user?.id, 'plaid-fetch-transactions', {
                       body: { account_id: account.id }
                     })
 

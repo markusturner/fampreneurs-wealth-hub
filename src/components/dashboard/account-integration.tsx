@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/integrations/supabase/client'
+import { invokeBankingFunction } from '@/lib/authenticated-function'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -503,7 +504,7 @@ export function AccountIntegration() {
     setLoading(true)
     try {
       // Refresh balances and transactions: Teller accounts first, then any older Plaid ones
-      const tellerResult = await supabase.functions.invoke('teller-sync', { body: {} })
+      const tellerResult = await invokeBankingFunction(supabase, user?.id, 'teller-sync', { body: {} })
       if (tellerResult.error) {
         console.error('teller-sync error:', tellerResult.error)
         throw tellerResult.error
@@ -511,7 +512,7 @@ export function AccountIntegration() {
 
       const hasPlaidAccounts = accounts.some((acc) => acc.provider === 'plaid')
       if (hasPlaidAccounts) {
-        const { error } = await supabase.functions.invoke('plaid-refresh-accounts', {
+        const { error } = await invokeBankingFunction(supabase, user?.id, 'plaid-refresh-accounts', {
           body: {}
         })
 
@@ -550,7 +551,7 @@ export function AccountIntegration() {
     try {
       if (user && account.provider === 'teller') {
         // Pull live balances and recent transactions via Teller
-        const { data, error } = await supabase.functions.invoke('teller-sync', {
+        const { data, error } = await invokeBankingFunction(supabase, user?.id, 'teller-sync', {
           body: { account_id: accountId },
         })
 
@@ -583,11 +584,11 @@ export function AccountIntegration() {
         }
       } else if (user && account.provider === 'plaid') {
         // Refresh latest balances for this account first
-        await supabase.functions.invoke('plaid-refresh-accounts', { body: { account_id: accountId } })
+        await invokeBankingFunction(supabase, user?.id, 'plaid-refresh-accounts', { body: { account_id: accountId } })
         await fetchConnectedAccounts()
         
         // Then fetch transactions for Plaid accounts
-        const { data, error } = await supabase.functions.invoke('plaid-fetch-transactions', {
+        const { data, error } = await invokeBankingFunction(supabase, user?.id, 'plaid-fetch-transactions', {
           body: { account_id: accountId },
         })
 
@@ -743,7 +744,7 @@ export function AccountIntegration() {
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) return
 
-      const { data, error } = await supabase.functions.invoke('plaid-link-update-token', {
+      const { data, error } = await invokeBankingFunction(supabase, user?.id, 'plaid-link-update-token', {
         body: { account_id: accountId },
         headers: { Authorization: `Bearer ${session.access_token}` },
       })
