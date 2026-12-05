@@ -11,6 +11,10 @@ import { useToast } from '@/hooks/use-toast'
 import { useUserRole } from '@/hooks/useUserRole'
 import { useDfoDemo } from '@/lib/dfo-demo'
 import { Loader2, Mail, Plus, Trash2, Crown, X, CheckCircle2, Circle } from 'lucide-react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Checkbox } from '@/components/ui/checkbox'
+import { removeHandoffStep } from '@/lib/office-handoff'
+import { useOptionalOffice } from '@/components/family-office/OfficeContext'
 
 interface Successor {
   id: string; name: string; email: string; role: string | null; deadline: string
@@ -36,11 +40,15 @@ export function HandoffSuccessors() {
   const { user } = useAuth()
   const { isFamilyOfficeOnly } = useUserRole()
   const demo = useDfoDemo()
+  const office = useOptionalOffice()
+  const companyDocuments = office?.store.records.some(r=>r.kind==='office-document'&&/company/.test(r.data.slot))
+  const companySteps=['Read the operating agreement.','Get the EIN letter and business bank list.','Meet the company attorney or CPA.','Learn the yearly filings.','Know who the members and managers are.']
   const { toast } = useToast()
   const [list, setList] = useState<Successor[]>([])
   const [form, setForm] = useState({ name: '', email: '', role: '', deadline: '' })
   const [steps, setSteps] = useState<string[]>([''])
   const [busy, setBusy] = useState<string | null>(null)
+  const [editing, setEditing] = useState<Successor | null>(null)
   const canEdit = !isFamilyOfficeOnly
 
   const load = async () => {
@@ -86,6 +94,12 @@ export function HandoffSuccessors() {
   }
 
   const rows = demo ? DEMO : list
+  const update = async (s:Successor, patch:Partial<Successor>) => {
+    if (demo || !user) return
+    const {error}=await supabase.from('handoff_successors' as any).update(patch).eq('id',s.id).eq('owner_id',user.id)
+    if(error){toast({title:'Could not save handoff',description:error.message,variant:'destructive'});return false}
+    await load();return true
+  }
 
   return (
     <div className="space-y-4">
@@ -107,6 +121,7 @@ export function HandoffSuccessors() {
             </div>
             <div className="mt-4 space-y-2">
               <Label>Steps for this successor</Label>
+              {companyDocuments&&<Button variant="outline" size="sm" disabled={demo} onClick={()=>setSteps(current=>[...new Set([...current.filter(Boolean),...companySteps])])}>Add steps from company documents</Button>}
               {steps.map((t, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <span className="text-xs text-muted-foreground w-5 text-right">{i + 1}.</span>
@@ -141,6 +156,7 @@ export function HandoffSuccessors() {
                 <Badge variant="outline" className={`justify-center sm:w-24 ${st.className}`}>{st.label}</Badge>
                 {canEdit && (
                   <div className="flex gap-1">
+                    <Button variant="outline" size="sm" disabled={demo} onClick={()=>setEditing(s)}>Edit</Button>
                     <Button size="icon" variant="ghost" onClick={() => resend(s)} disabled={busy === s.id || s.status === 'completed'} aria-label="Resend email">
                       {busy === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
                     </Button>
@@ -154,7 +170,7 @@ export function HandoffSuccessors() {
                     const done = !!s.steps?.[`s${i}`]
                     return (
                       <li key={i} className="flex items-center gap-2 text-xs">
-                        {done ? <CheckCircle2 className="h-3.5 w-3.5 text-primary" /> : <Circle className="h-3.5 w-3.5 text-muted-foreground" />}
+                        <Checkbox aria-label={`${s.name}: ${t}`} checked={done} disabled={!canEdit||demo} onCheckedChange={v=>{const next={...s.steps,[`s${i}`]:v===true};const count=s.step_list?.filter((_,j)=>next[`s${j}`]).length||0;void update(s,{steps:next,progress:Math.round(count/(s.step_list?.length||1)*100)})}} />
                         <span className={done ? 'line-through text-muted-foreground' : ''}>{t}</span>
                       </li>
                     )
@@ -166,6 +182,7 @@ export function HandoffSuccessors() {
           })}
         </CardContent>
       </Card>
+      <Dialog open={!!editing} onOpenChange={v=>!v&&setEditing(null)}><DialogContent className="bg-card max-h-[85dvh] overflow-y-auto"><DialogHeader><DialogTitle>Edit handoff</DialogTitle></DialogHeader>{editing&&<form className="space-y-3" onSubmit={async e=>{e.preventDefault();if(await update(editing,{name:editing.name,email:editing.email,role:editing.role,deadline:editing.deadline,step_list:editing.step_list,steps:editing.steps,progress:editing.progress}))setEditing(null)}}><Label>Name<Input required value={editing.name} onChange={e=>setEditing({...editing,name:e.target.value})}/></Label><Label>Email<Input required type="email" value={editing.email} onChange={e=>setEditing({...editing,email:e.target.value})}/></Label><Label>Role<Input value={editing.role||''} onChange={e=>setEditing({...editing,role:e.target.value})}/></Label><Label>Deadline<Input required type="date" value={editing.deadline} onChange={e=>setEditing({...editing,deadline:e.target.value})}/></Label>{(editing.step_list||[]).map((step,i)=><div key={i} className="flex gap-2"><Input aria-label={`Step ${i+1}`} value={step} onChange={e=>setEditing({...editing,step_list:editing.step_list?.map((s,j)=>j===i?e.target.value:s)})}/><Button type="button" variant="ghost" size="icon" aria-label={`Remove step ${i+1}`} onClick={()=>setEditing({...editing,...removeHandoffStep(editing.step_list||[],editing.steps||{},i)})}><X/></Button></div>)}<Button type="button" variant="outline" onClick={()=>setEditing({...editing,step_list:[...editing.step_list||[],'']})}><Plus/>Add step</Button><Button type="submit" variant="secondary" disabled={demo}>Save handoff</Button></form>}</DialogContent></Dialog>
     </div>
   )
 }

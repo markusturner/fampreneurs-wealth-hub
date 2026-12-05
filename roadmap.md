@@ -176,3 +176,15 @@
 - [x] Move Books and Live/Demo into a spaced, wrapping row below navigation instead of overlapping at the top
 - [x] Reduce top spacing and move the educational disclaimer to the bottom, preserving white sections
 - [x] Verify sample desktop and phone layouts, book filtering, hidden amounts and no runtime errors; 26 financial tests pass. Real-account checks unavailable on external authentication.
+
+## Family Office charts, shared demo and next prompts
+- [x] Match smooth cash-flow lines, net-worth area chart and connected family structure to the photos, retaining white sections; Live history stays empty without dated snapshots
+- [x] Share one isolated demo dataset across Dashboard, estate, every Banking section, Reports, Taxes, Actions, Giving, Rules, documents, advisors, constitution, calendar, tree and handoffs; demo writes are blocked
+- [x] Add Giving & budget, gifts/receipt attachments, six-month cash forecast and Rules & activity using the existing private record store
+- [x] Reuse existing constitution editing, add private family calendar with repeating filings/exports and document-based suggestions, GEDCOM family tree, handoff editing/checklists and company steps; retain succession access restrictions
+- [x] Add crest/manual generator links with fixed prompts; reference manual supplies structure, not its family facts, secrets or trademarks
+- [x] Rename Pour Over Will and add Healthcare Directive and Healthcare Directive HIPAA Release upload slots; retain existing local Will files
+- [x] Confirm uploads currently stay on the device and do not fill the constitution; explain this in chat and on the document page
+- [x] Verify 34 financial/planning/tree tests; desktop/phone demo checks cover every section with no overflow or runtime errors; preview build OK
+- [ ] Verify live saves, receipt upload, generator replies and handoff editing with a real account: user-managed authentication prevents signed-in testing
+- [ ] Secure document extraction into blank constitution/beneficiary fields, advisor permissions and complete server activity events remain unfinished; current uploads lack a server document pipeline and shared-family permission flow

@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast'
 import { useSearchParams } from 'react-router-dom'
 import { findSkill } from '@/lib/markus-skills'
 import { useMarkusSkills } from '@/hooks/useMarkusSkills'
+import { officeGeneratorPrompt } from '@/lib/office-generators'
 
 // `welcome` opens on a fresh chat with a centered greeting and composer; `hideVoice` drops the call button when a Voice Call page exists.
 // `tools` adds photo/document uploads and speak-to-type to the composer.
@@ -30,6 +31,16 @@ export function CoachMarkusChat({ welcome = false, hideVoice = false, tools = fa
   const extras = useChatComposerTools(text => setDraft(prev => (prev ? `${prev} ${text}` : text)))
   const { skills, loaded: skillsLoaded } = useMarkusSkills()
   const activeSkills = skills.filter(s => s.isActive)
+
+  useLayoutEffect(() => {
+    const prompt = officeGeneratorPrompt(params.get('officeGenerator'))
+    if (!prompt) return
+    initialized.current = true
+    chat.newChat(null)
+    setDraft(prompt)
+    const next = new URLSearchParams(params); next.delete('officeGenerator'); setParams(next, { replace: true })
+    requestAnimationFrame(() => composer.current?.focus())
+  }, [params])
 
   // A skill opens a fresh chat with its guided request ready to send.
   useLayoutEffect(() => {

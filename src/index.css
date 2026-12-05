@@ -55,6 +55,9 @@ Brand: #290A52, #2EB2FF, #FFB500, #6215C8, #3031CB
     --chart-3: var(--success);
     --chart-4: var(--foreground);
     --chart-5: var(--destructive);
+    --office-net: 270 75% 55%;
+    --office-chart-glow: 0 0 6px hsl(var(--accent) / 0.35);
+    --office-chart-edge: linear-gradient(90deg, hsl(var(--accent)), hsl(var(--secondary)));
 
     --border: 250 20% 88%;
     --input: 250 20% 88%;
@@ -492,3 +495,7 @@ body:has(.admin-content-card) :is([role="dialog"], [role="alertdialog"]) button:
   .community-composer-field { gap: 2px; padding: 2px 4px; }
   .community-right-rail section { min-width: 0; }
 }
+
+.office-chart-panel { position: relative; overflow: hidden; }
+.office-chart-panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--office-chart-edge); }
+.office-glow-line { filter: drop-shadow(0 0 3px hsl(var(--accent) / 0.35)); }

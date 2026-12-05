@@ -29,10 +29,15 @@ import { OfficeProvider, OfficeControls } from '@/components/family-office/Offic
 import { OfficeDashboard } from '@/components/family-office/OfficeDashboard'
 import { OfficeEstate } from '@/components/family-office/OfficeEstate'
 import { DfoDemoToggle } from '@/components/dashboard/dfo-demo-toggle'
+import { OfficeCalendar } from '@/components/family-office/OfficeCalendar'
+import { OfficeTree } from '@/components/family-office/OfficeTree'
+import { OfficeGovernanceDemo } from '@/components/family-office/OfficeGovernanceDemo'
+import { useDfoDemo } from '@/lib/dfo-demo'
 
 
 const Dashboard = () => {
   const { user, profile, loading } = useAuth()
+  const demo = useDfoDemo()
   const { isFamilyOfficeOnly, isLoading: roleLoading } = useUserRole()
   const { isAdminOrOwner } = useIsAdminOrOwner()
   const { isOwner } = useOwnerRole(user?.id ?? null)
@@ -45,7 +50,7 @@ const Dashboard = () => {
     location.pathname === '/handoff' ? 'handoff' : new URLSearchParams(location.search).get('tab') === 'estate' ? 'estate' : 'dashboard'
   )
 
-  const [govTab, setGovTab] = useState<'constitution' | 'calendar' | 'members'>('constitution')
+  const [govTab, setGovTab] = useState<'constitution' | 'calendar' | 'tree'>('constitution')
   const [officeView, setOfficeView] = useState('banking')
   const [officeBankTab, setOfficeBankTab] = useState('accounts')
   const [officeBankSection, setOfficeBankSection] = useState('Bank & cards')
@@ -130,7 +135,7 @@ const Dashboard = () => {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <OfficeControls />
-        {location.pathname === '/dashboard' && (isAdminOrOwner || isOwner || profile?.is_admin === true) && <DfoDemoToggle />}
+        {(isAdminOrOwner || isOwner) && <DfoDemoToggle />}
       </div>
 
       {activeTab === 'estate' ? (
@@ -147,7 +152,7 @@ const Dashboard = () => {
                 {([
                   { key: 'constitution', label: 'Constitution' },
                   { key: 'calendar', label: 'Calendar' },
-                  { key: 'members', label: 'Members' },
+                  { key: 'tree', label: 'Family tree' },
                 ] as const).map(({ key, label }) => (
                   <button
                     key={key}
@@ -163,7 +168,7 @@ const Dashboard = () => {
                 ))}
               </div>
             </div>
-            {govTab === 'constitution' ? <Documents /> : govTab === 'calendar' ? <CalendarPage /> : <Members />}
+            {govTab === 'constitution' ? demo ? <OfficeGovernanceDemo /> : <Documents /> : govTab === 'calendar' ? <OfficeCalendar /> : <OfficeTree />}
           </div>
         </LockedPageOverlay>
       ) : activeTab === 'handoff' ? (

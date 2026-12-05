@@ -46,7 +46,8 @@ export function officeActions(accounts: BankingAccount[], transactions: BankingT
    if(!a.owner_entity)actions.push({id:`owner:${a.id}`,title:`Link ${a.account_name}`,detail:'Choose the person, trust or company that owns it.',target:'banking',button:'Fix'})
    if(!records.some(r=>r.kind==='reconciliation'&&r.data.accountId===a.id))actions.push({id:`verify:${a.id}`,title:`Verify ${a.account_name}`,detail:'Compare your books with your bank statement.',target:'banking',tab:'reconciliation',button:'Open'})
  }
- actions.push({id:`weekly:${now.toISOString().slice(0,10).slice(0,7)}:${Math.floor(now.getUTCDate()/7)}`,title:'Weekly check',detail:'Review balances, categories and documents.',target:'banking',button:'Open'})
+ const weekly=records.find(r=>r.kind==='office-weekly-check')
+ if(!weekly?.data.lastDone||now.getTime()-Date.parse(weekly.data.lastDone)>=7*86400000)actions.push({id:`weekly:${now.toISOString().slice(0,10).slice(0,7)}:${Math.floor(now.getUTCDate()/7)}`,title:'Weekly check',detail:'Review balances, categories and documents.',target:'banking',button:'Open'})
  return actions
 }
 export const TAX_STEPS = [

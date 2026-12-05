@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
-import { useDfoDemo, DEMO_DFO_ACCOUNTS } from '@/lib/dfo-demo'
+import { useDfoDemo } from '@/lib/dfo-demo'
+import { officeDemo } from '@/lib/office-demo'
 import { useToast } from '@/hooks/use-toast'
 import type { Database } from '@/integrations/supabase/types'
 import { mergeFields, signedTransaction, type BankingAccount, type BankingTransaction, type BankingRecord } from '@/lib/banking'
@@ -19,7 +20,7 @@ export function useBanking() {
     return result
   }
   const refresh = useCallback(async () => {
-    if (demo) { setAccounts(DEMO_DFO_ACCOUNTS.map(a => ({...a,books:a.account_type==='business'?'Business':'Trust',updated_at:new Date().toISOString()})) as BankingAccount[]); setTransactions([]); setRecords([]); setLoading(false); return }
+    if (demo) { setError(''); setLoading(false); return }
     if (!user) {setAccounts([]);setTransactions([]);setRecords([]);setLoading(false);return}
     setError('')
     try {
@@ -88,6 +89,7 @@ export function useBanking() {
     const {data,error}=await query.eq('id',tx.id).eq('user_id',user.id).eq('updated_at',tx.updated_at).select('id')
     if(error)throw error;if(!data.length)throw new Error('This transaction changed on another device. Reload before editing.')
   }
-  return {user,profile,accounts,transactions,records,loading,error,demo,connections,refresh,refreshConnections,api,saveAccount,saveRecord,updateTransaction,fail}
+  const sample = demo ? officeDemo() : null
+  return {user,profile,accounts:sample?.accounts || accounts,transactions:sample?.transactions || transactions,records:sample?.records || records,loading:demo?false:loading,error:demo?'':error,demo,connections:demo?[]:connections,refresh,refreshConnections,api,saveAccount,saveRecord,updateTransaction,fail}
 }
 export type BankingStore = ReturnType<typeof useBanking>

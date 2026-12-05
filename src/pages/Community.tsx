@@ -62,7 +62,8 @@ import {
   Send,
   ArrowRight,
   UserCheck,
-  Check
+  Check,
+  Wand2 as PencilIcon
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -73,7 +74,7 @@ import { TransactionMonitoring } from '@/components/dashboard/transaction-monito
 import { Banking } from '@/components/banking/Banking'
 import { FinancialReports } from '@/components/dashboard/financial-reports'
 import { FamilyMemberManagement } from '@/components/dashboard/family-member-management'
-import { useDfoDemo, setDfoDemo } from '@/lib/dfo-demo'
+import { useDfoDemo, setDfoDemo, DEMO_OFFICE_MEMBERS, DEMO_FAMILY_MEMBERS } from '@/lib/dfo-demo'
 import { useIsAdminOrOwner } from '@/hooks/useIsAdminOrOwner'
 import { OfficeProvider, useOptionalOffice, useOffice } from '@/components/family-office/OfficeContext'
 import { OfficeReports } from '@/components/family-office/OfficeReports'
@@ -81,6 +82,8 @@ import { OfficeTaxes } from '@/components/family-office/OfficeTaxes'
 import { OfficeActions } from '@/components/family-office/OfficeActions'
 import { FamilyToggleBar } from '@/components/layout/FamilyToggleBar'
 import { officeActions, inBooks } from '@/lib/family-office'
+import { OfficeGiving } from '@/components/family-office/OfficeGiving'
+import { OfficeRules } from '@/components/family-office/OfficeRules'
 
 
 interface Investment {
@@ -349,7 +352,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
         <Tabs value={view} onValueChange={onViewChange} className="space-y-6 animate-fade-in">
           {/* Responsive Tab Navigation */}
           <div className="w-full">
-            <TabsList className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 w-full h-auto gap-1">
+            <TabsList className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 w-full h-auto gap-1">
               <TabsTrigger value="actions">Actions ({officeActions(inBooks(office.store.accounts, office.books), inBooks(office.store.transactions, office.books), office.store.records).filter(a => !office.store.records.find(r => r.kind === 'office-actions')?.data.done?.[a.id]).length})</TabsTrigger>
               <TabsTrigger value="banking">
                 <CreditCard className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -360,6 +363,8 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
                 <span>Reports</span>
               </TabsTrigger>
               {office.books !== 'Personal' && <TabsTrigger value="taxes">Taxes</TabsTrigger>}
+              <TabsTrigger value="giving">Giving & budget</TabsTrigger>
+              <TabsTrigger value="rules">Rules & activity</TabsTrigger>
               <TabsTrigger value="documents">
                 <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span className="whitespace-normal">Trust administration</span>
@@ -377,9 +382,11 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
           </TabsContent>
           {office.books !== 'Personal' && <TabsContent value="taxes"><OfficeTaxes /></TabsContent>}
           <TabsContent value="actions"><OfficeActions /></TabsContent>
+          <TabsContent value="giving"><OfficeGiving /></TabsContent>
+          <TabsContent value="rules"><OfficeRules /></TabsContent>
 
           <TabsContent value="documents" className="space-y-6 animate-fade-in">
-            <Tabs defaultValue="family-documents"><TabsList className="grid grid-cols-2 w-full max-w-md"><TabsTrigger value="family-documents">Family documents</TabsTrigger><TabsTrigger value="access">Access & advisors</TabsTrigger></TabsList><TabsContent value="family-documents"><DocumentsContent /></TabsContent><TabsContent value="access" className="rounded-lg border border-border bg-card text-card-foreground p-4 sm:p-6 shadow-sm"><p className="text-sm text-muted-foreground mb-4">Manage family access with the existing secure family controls.</p><Button variant="outline" onClick={() => navigate('/members')}>Open family access</Button></TabsContent></Tabs>
+            <Tabs defaultValue="family-documents"><TabsList className="grid grid-cols-2 w-full max-w-md"><TabsTrigger value="family-documents">Family documents</TabsTrigger><TabsTrigger value="access">Access & advisors</TabsTrigger></TabsList><TabsContent value="family-documents"><DocumentsContent /></TabsContent><TabsContent value="access" className="rounded-lg border border-border bg-card text-card-foreground p-4 sm:p-6 shadow-sm">{office.store.demo ? <div className="space-y-3"><h3 className="font-semibold">Family access & advisors · Sample data</h3>{[...DEMO_OFFICE_MEMBERS,...DEMO_FAMILY_MEMBERS].map(member=><div key={member.id} className="py-3 border-b border-border"><p className="font-medium text-sm">{member.full_name}</p><p className="text-xs text-muted-foreground">{member.office_role||member.family_position}</p></div>)}</div> : <><p className="text-sm text-muted-foreground mb-4">Manage family access with the existing secure family controls.</p><Button variant="outline" onClick={() => navigate('/members')}>Open family access</Button></>}</TabsContent></Tabs>
           </TabsContent>
         </Tabs>
       </div>
@@ -393,6 +400,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
 // Documents content component (moved from Documents page)
 function DocumentsContent() {
   const { toast } = useToast()
+  const navigate = useNavigate()
   const { store } = useOffice()
   const settings = store.records.find(r => r.kind === 'office-document-settings')
   const [textValues, setTextValues] = useState<Record<string, string>>({})
@@ -407,7 +415,7 @@ function DocumentsContent() {
       const normalized: {[key: string]: {storageKey: string, name: string, type: string}} = {}
       Object.keys(parsed).forEach((k) => {
         const v = parsed[k]
-        normalized[k] = {
+        normalized[k === "Will" ? "Pour Over Will" : k] = {
           storageKey: v.storageKey || '',
           name: v.name,
           type: v.type,
@@ -421,6 +429,7 @@ function DocumentsContent() {
   const [previewDocument, setPreviewDocument] = useState<{name: string, url: string, type: string} | null>(null)
 
   const handleUpload = (documentName: string) => {
+    if (store.demo) return
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = '.pdf,.doc,.docx,.png,.jpg,.jpeg,.mp4,.mov'
@@ -465,6 +474,7 @@ function DocumentsContent() {
   }
 
   const handleDownload = async (documentName: string) => {
+    if (store.demo) return toast({title: "Sample document", description: "Switch to Live to open your documents."})
     const meta = uploadedDocuments[documentName]
     if (!meta?.storageKey) {
       toast({ title: 'File unavailable', description: 'Please re-upload this document to download it.' })
@@ -490,6 +500,7 @@ function DocumentsContent() {
   }
 
   const handleDelete = async (documentName: string) => {
+    if (store.demo) return
     const meta = uploadedDocuments[documentName]
     if (meta?.storageKey) {
       try {
@@ -522,6 +533,7 @@ function DocumentsContent() {
   }
 
   const handlePreview = async (documentName: string) => {
+    if (store.demo) return toast({title: "Sample document", description: "Switch to Live to open your documents."})
     const meta = uploadedDocuments[documentName]
     if (!meta?.storageKey) {
       toast({ title: 'Preview unavailable', description: 'Please re-upload this document to preview it.' })
@@ -561,7 +573,9 @@ function DocumentsContent() {
       documents: [
         { name: "Power of Attorney Document", icon: FileText, type: "file" },
         { name: "Trademark Certificate", icon: Crown, type: "file" },
-        { name: "Will", icon: FileText, type: "file" },
+        { name: "Pour Over Will", icon: FileText, type: "file" },
+        { name: "Healthcare Directive", icon: Heart, type: "file" },
+        { name: "Healthcare Directive HIPAA Release", icon: Shield, type: "file" },
         { name: "Deeds", icon: FileText, type: "file" }
       ]
     },
@@ -608,11 +622,13 @@ function DocumentsContent() {
     }
   ]
 
+  const visibleDocuments = store.demo ? Object.fromEntries(store.records.filter(r => r.kind === "office-document").map(r => [r.data.slot, {name:r.data.name,storageKey:"",type:"application/pdf"}])) : uploadedDocuments
+
   return (
     <div className="space-y-4 sm:space-y-6 min-w-0 max-w-full">
       <div className="animate-fade-in">
         <h3 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2">Family Documents</h3>
-        <p className="text-muted-foreground text-sm">Uploaded files stay on this device. Typed details save to your account.</p>
+        <p className="text-muted-foreground text-sm">Uploaded files stay on this device. Typed details save to your account. Uploads do not fill your Family Constitution automatically.</p>
         <div className="flex flex-wrap gap-4 mt-4 text-sm">
           <label className="flex items-center gap-2"><Checkbox checked={!!settings?.data.parentCompany} disabled={store.demo} onCheckedChange={value => void store.saveRecord('office-document-settings', {...settings?.data, parentCompany:value === true}, settings)} />This is my parent company</label>
           <label className="flex items-center gap-2"><Checkbox checked={!!settings?.data.businessTrustHolding} disabled={store.demo} onCheckedChange={value => void store.saveRecord('office-document-settings', {...settings?.data, businessTrustHolding:value === true}, settings)} />My business trust is my holding company</label>
@@ -622,15 +638,8 @@ function DocumentsContent() {
       <div className="grid gap-4 sm:gap-6">
         {documentCategories.map((category, categoryIndex) => {
           const CategoryIcon = category.icon
-          const iconColors = [
-            'text-blue-600',      // Trust Documents
-            'text-green-600',     // Certificates & Legal  
-            'text-purple-600',    // EIN Numbers
-            'text-orange-600',    // Addresses
-            'text-red-600',       // Phone Numbers
-            'text-pink-600'       // Legacy Documents
-          ]
-          const iconColor = iconColors[categoryIndex] || 'text-primary'
+          const iconColors: Record<string,string> = {"Trust Documents":"text-accent","Business Documents":"text-foreground","Certificates & Legal":"text-success","EIN Numbers":"text-foreground","Addresses":"text-accent","Phone Numbers":"text-destructive","Legacy Documents":"text-secondary"}
+          const iconColor = iconColors[category.title] || 'text-foreground'
           
           return (
             <Card key={category.title} className="min-w-0 animate-fade-in border-2 hover:border-primary/20 transition-all duration-300">
@@ -639,41 +648,42 @@ function DocumentsContent() {
                   <CategoryIcon className={`h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 ${iconColor}`} />
                   <span>{category.title}</span>
                 </CardTitle>
-                <p className="text-xs text-muted-foreground">{category.documents.filter(d => d.type === 'text' ? !!textValues[d.name] : !!uploadedDocuments[d.name]).length} of {category.documents.length} uploaded or filled</p>
+                <p className="text-xs text-muted-foreground">{category.documents.filter(d => d.type === 'text' ? !!textValues[d.name] : !!visibleDocuments[d.name]).length} of {category.documents.length} uploaded or filled</p>
               </CardHeader>
               <CardContent className="pt-0">
                 <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-6 lg:grid-cols-2 min-w-0">
                   {category.documents.map((document) => {
                     const DocumentIcon = document.icon
                     const isUploading = uploadingDocument === document.name
-                    const isUploaded = uploadedDocuments[document.name]
+                    const isUploaded = visibleDocuments[document.name]
                     
                     return (
                       <div
                         key={document.name}
                         className={`flex flex-wrap min-w-0 items-center justify-between gap-2 p-3 sm:p-4 md:p-5 rounded-lg sm:rounded-xl border-2 transition-all duration-300 ${
                           isUploaded 
-                            ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200 hover:border-green-300' 
+                            ? 'bg-success/5 border-success/30 hover:border-success/50'
                             : 'bg-card hover:bg-accent/30 border-border hover:border-primary/30'
                         }`}
                       >
                         <div className="flex items-center space-x-2 sm:space-x-3 md:space-x-4 flex-1 min-w-0">
                           <DocumentIcon className={`h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 flex-shrink-0 ${
-                            isUploaded ? 'text-green-600' : 'text-muted-foreground'
+                            isUploaded ? 'text-success' : 'text-muted-foreground'
                           }`} />
                           <div className="min-w-0 flex-1">
-                            <span className="text-xs sm:text-sm md:text-base font-medium block truncate">
+                            <span className="text-xs sm:text-sm md:text-base font-medium block break-words">
                               {settings?.data.parentCompany && document.name.startsWith('Holding company') ? document.name.replace('Holding company','Parent company') : document.name}
                             </span>
                             {isUploaded && (
-                              <span className="text-xs text-green-600 truncate block mt-0.5 sm:mt-1">
-                                {uploadedDocuments[document.name].name}
+                              <span className="text-xs text-success truncate block mt-0.5 sm:mt-1">
+                                {visibleDocuments[document.name].name}
                               </span>
                             )}
                           </div>
                         </div>
                         
-                        <div className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
+                        <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+                          {!isUploaded && ['Family Crest','Family Identity Manual'].includes(document.name) && <Button variant="secondary" size="sm" disabled={store.demo} onClick={() => navigate(`/markus-ai?officeGenerator=${document.name === 'Family Crest' ? 'crest' : 'identity-manual'}`)}><PencilIcon />Generate</Button>}
                           {document.type === 'text' ? <Input className="w-32 sm:w-48" aria-label={document.name} value={textValues[document.name] || ''} disabled={store.demo} onChange={e => setTextValues(v => ({...v,[document.name]:e.target.value}))} onBlur={() => void store.saveRecord('office-document-settings', {...settings?.data, values:textValues}, settings)} /> : isUploaded ? (
                             <>
                               <Button
@@ -688,6 +698,7 @@ function DocumentsContent() {
                               <Button
                                 variant="outline"
                                 size="sm"
+                                disabled={store.demo}
                                 onClick={() => handleReplace(document.name)}
                                 className="h-8 w-8 sm:h-9 sm:w-9 p-0 rounded-lg border-2"
                                 title="Replace"
@@ -706,6 +717,7 @@ function DocumentsContent() {
                               <Button
                                 variant="destructive"
                                 size="sm"
+                                disabled={store.demo}
                                 onClick={() => handleDelete(document.name)}
                                 className="h-8 w-8 sm:h-9 sm:w-9 p-0 rounded-lg"
                                 title="Delete"

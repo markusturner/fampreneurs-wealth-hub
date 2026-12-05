@@ -1,0 +1,6 @@
+export type OfficeGenerator = 'crest' | 'identity-manual'
+export function officeGeneratorPrompt(kind: string | null) {
+  if (kind === 'crest') return 'Help me design an original family crest. First ask about my family name, history, values, motto, colors, and meaningful symbols. Explain the meaning of each element and prepare an image-generation brief. Do not copy another family’s crest or claim legal protection.'
+  if (kind === 'identity-manual') return 'Help me create my own Family Identity Manual. Use this structure: cover and contents; family story, vision, mission and core values; family crest and meanings of its elements; corporate seal and its elements; typography and family colors; optional family traditions or phrases; crest usage; family website and app; general usage terms and sealmark guidelines. Ask about my own family before writing. The Turner Allen manual is a structure reference only: do not copy its crest, private phrases, family facts or trademarks. Never invent security phrases or claim trademark registration, financial benefits, or legal protection. Leave unknown facts as questions. Start with my family name, values and story.'
+  return null
+}

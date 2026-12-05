@@ -15,6 +15,7 @@ import { findSkill } from '@/lib/markus-skills'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
+import { officeGeneratorPrompt } from '@/lib/office-generators'
 
 // Plain reply text with copy and read-aloud actions underneath, like ChatGPT.
 function ReplyActions({ text }: { text: string }) {
@@ -57,6 +58,15 @@ export function MarkusChatView() {
   const { skills, loaded: skillsLoaded } = useMarkusSkills()
   const activeSkills = skills.filter(s => s.isActive)
   const focus = () => requestAnimationFrame(() => composer.current?.focus())
+
+  useLayoutEffect(() => {
+    const prompt = officeGeneratorPrompt(params.get('officeGenerator'))
+    if (!prompt) return
+    chat.newChat(null)
+    setDraft(prompt)
+    const next = new URLSearchParams(params); next.delete('officeGenerator'); setParams(next, { replace: true })
+    focus()
+  }, [params])
 
   // A skill opens a fresh chat with its guided request ready to send.
   useLayoutEffect(() => {
