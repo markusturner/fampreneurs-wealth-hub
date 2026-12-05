@@ -84,6 +84,7 @@ import { FamilyToggleBar } from '@/components/layout/FamilyToggleBar'
 import { officeActions, inBooks } from '@/lib/family-office'
 import { OfficeGiving } from '@/components/family-office/OfficeGiving'
 import { OfficeRules } from '@/components/family-office/OfficeRules'
+import { OfficeAccess } from '@/components/family-office/OfficeAccess'
 
 
 interface Investment {
@@ -386,7 +387,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
           <TabsContent value="rules"><OfficeRules /></TabsContent>
 
           <TabsContent value="documents" className="space-y-6 animate-fade-in">
-            <Tabs defaultValue="family-documents"><TabsList className="grid grid-cols-2 w-full max-w-md"><TabsTrigger value="family-documents">Family documents</TabsTrigger><TabsTrigger value="access">Access & advisors</TabsTrigger></TabsList><TabsContent value="family-documents"><DocumentsContent /></TabsContent><TabsContent value="access" className="rounded-lg border border-border bg-card text-card-foreground p-4 sm:p-6 shadow-sm">{office.store.demo ? <div className="space-y-3"><h3 className="font-semibold">Family access & advisors · Sample data</h3>{[...DEMO_OFFICE_MEMBERS,...DEMO_FAMILY_MEMBERS].map(member=><div key={member.id} className="py-3 border-b border-border"><p className="font-medium text-sm">{member.full_name}</p><p className="text-xs text-muted-foreground">{member.office_role||member.family_position}</p></div>)}</div> : <><p className="text-sm text-muted-foreground mb-4">Manage family access with the existing secure family controls.</p><Button variant="outline" onClick={() => navigate('/members')}>Open family access</Button></>}</TabsContent></Tabs>
+            <Tabs value={bankTab === 'access' ? 'access' : 'family-documents'} onValueChange={tab => office.open('documents', tab)}><TabsList className="grid grid-cols-2 w-full max-w-md"><TabsTrigger value="family-documents">Family documents</TabsTrigger><TabsTrigger value="access">Access & advisors</TabsTrigger></TabsList><TabsContent value="family-documents"><DocumentsContent /></TabsContent><TabsContent value="access"><OfficeAccess /></TabsContent></Tabs>
           </TabsContent>
         </Tabs>
       </div>

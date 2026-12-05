@@ -62,3 +62,7 @@
 - Voice: ai-chat mode voice_session; checkout: signup-create-checkout flow=markus + stripe-webhook. Why: new functions 404.
 - /markus-ai/* chats share useWelcomeChat; notes/memories in markus_user_knowledge. Why: shared history, one gated prefix.
 - Markus-only members finish /markus-ai/start (goals + Terms) before Markus pages. Why: Markus knows goals at first chat.
+
+## Family Estate access
+- Family Estate and Access & advisors use one user-scoped family-members query in OfficeProvider; advisors never enter per-person estate totals. Why: family changes must appear consistently without exposing unrelated families.
+- Estate financial totals use the signed-in user's banking records only; demo allocations are disposable and never represent live shared wealth. Why: invitations do not grant consent to view financial balances.

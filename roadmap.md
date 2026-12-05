@@ -1,5 +1,12 @@
 # Roadmap
 
+## Family Estate reference and access connection
+- [x] Match the reference summary cards and per-person wealth bars while preserving white sections
+- [x] Connect Estate and Access & advisors to one family list and fix direct navigation between them
+- [x] Verify desktop/phone layouts, privacy-safe totals, demo isolation, sample settings saves and navigation; 38 tests pass
+- [ ] Verify live family changes with a real account; user-managed authentication prevents a signed-in test session
+- [ ] Enable cross-member financial sharing and its consent toggle; requires a separate secure server permissions flow, not simulated browser sharing
+
 ## Minimal message headings
 - [x] Enforce one heading per message across all categories, including shortcuts/paste, and highlight heading mode in gold
 - [x] Fix shared editor clearing after successful posts/replies; sample desktop/phone resets and 10 community tests pass; preview build OK
