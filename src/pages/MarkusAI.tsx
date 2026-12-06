@@ -1,18 +1,14 @@
 import { CoachMarkusChat } from '@/components/community/CoachMarkusChat'
-import { MarkusMobileTabs, useShowMarkusNav } from '@/components/markus/MarkusNav'
-import { MarkusChatView } from '@/components/markus/MarkusChatView'
+import { MarkusMobileTabs } from '@/components/markus/MarkusNav'
+import { useAuth } from '@/contexts/AuthContext'
+import { isMarkusMemberProgram } from '@/lib/markus-member'
 
 export default function MarkusAI() {
-  // Markus AI members get a ChatGPT-style chat; calls live on the Voice Call page.
-  const markusArea = useShowMarkusNav()
-  if (markusArea) {
-    return (
-      <div className="flex h-[100dvh] flex-col overflow-hidden bg-background pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">
-        <MarkusMobileTabs />
-        <MarkusChatView />
-      </div>
-    )
-  }
+  const { profile } = useAuth()
+  const isMarkusMember = isMarkusMemberProgram(profile?.program_name)
+
+  // One shared Markus chat, with the same history and projects used by program members.
+  // Markus-only members keep their separate Voice Call page and composer tools.
   return (
     <div className="community-shell">
       <div className="community-center flex-1">
@@ -26,7 +22,7 @@ export default function MarkusAI() {
           </div>
         </div>
         <MarkusMobileTabs />
-        <CoachMarkusChat />
+        <CoachMarkusChat hideVoice={isMarkusMember} tools={isMarkusMember} />
       </div>
     </div>
   )

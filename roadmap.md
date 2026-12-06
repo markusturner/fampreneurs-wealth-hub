@@ -217,3 +217,9 @@
 - [x] Verify 34 financial/planning/tree tests; desktop/phone demo checks cover every section with no overflow or runtime errors; preview build OK
 - [ ] Verify live saves, receipt upload, generator replies and handoff editing with a real account: user-managed authentication prevents signed-in testing
 - [ ] Secure document extraction into blank constitution/beneficiary fields, advisor permissions and complete server activity events remain unfinished; current uploads lack a server document pipeline and shared-family permission flow
+
+## Shared Markus AI experience
+- [x] Use the higher-program Coach Markus chat, saved history and projects for Markus-only members
+- [x] Keep Voice Call, Knowledge Base, Memories, Skills, Getting Started and the Markus-only Family Office navigation
+- [x] Confirm Markus-only accounts cannot open TTV, PEA, VIP or other higher-program areas
+- [ ] Verify the merged chat and purchase access with real member accounts; user-managed authentication prevents signed-in testing

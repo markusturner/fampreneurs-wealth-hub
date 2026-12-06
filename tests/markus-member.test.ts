@@ -15,9 +15,21 @@ describe('Markus AI members', () => {
     expect(markusPathAllowed('/markus-ai', '')).toBe(true)
     expect(markusPathAllowed('/digital-family-office', '')).toBe(true)
     expect(markusPathAllowed('/workspace-community', '?program=markusai')).toBe(true)
-    expect(markusPathAllowed('/workspace-community', '?program=tfv')).toBe(false)
     expect(markusPathAllowed('/classroom', '')).toBe(false)
+  })
+  it('blocks The Trust Vault community', () => {
+    expect(markusPathAllowed('/workspace-community', '?program=tfv')).toBe(false)
+  })
+  it('blocks The Private Estate Accelerator community', () => {
+    expect(markusPathAllowed('/workspace-community', '?program=tfba')).toBe(false)
+  })
+  it('blocks The Legacy InnerCircle community', () => {
+    expect(markusPathAllowed('/workspace-community', '?program=tffm')).toBe(false)
+  })
+  it('blocks higher-program trust, succession and VIP workbook pages', () => {
     expect(markusPathAllowed('/trust-creation', '')).toBe(false)
+    expect(markusPathAllowed('/succession-planning', '')).toBe(false)
+    expect(markusPathAllowed('/protection-workbook', '')).toBe(false)
   })
   it('lets Markus members open their own course lessons and Markus tool pages', () => {
     expect(markusPathAllowed('/classroom/abc', '')).toBe(true)
