@@ -11,7 +11,7 @@ import { Loader2, ShieldCheck, ExternalLink, Sparkles, Download } from "lucide-r
 import ReactMarkdown from "react-markdown"
 import { useAuth } from "@/contexts/AuthContext"
 import { WorkbookQuestions, WorkbookResults, QuestionGroup } from "@/components/trust/WorkbookSections"
-import { WORKBOOK_DEFAULTS, documentsToBring, buildStructure } from "@/lib/workbook"
+import { WORKBOOK_DEFAULTS, documentsToBring, buildStructure, formatSSN, formatBusinessPhone } from "@/lib/workbook"
 
 
 interface Props {
@@ -450,6 +450,19 @@ export function FamilyProtectionPlanForm({ onSubmitted, workbook }: Props) {
           <Label>5. How many kids do you have?</Label>
           <Input type="number" min="0" value={form.kids_count} onChange={e => update("kids_count", e.target.value)} placeholder="0" />
         </div>
+        {workbook && (
+          <div className="space-y-2">
+            <Label htmlFor="wb-ssn">Your Social Security number</Label>
+            <Input id="wb-ssn" inputMode="numeric" autoComplete="off" value={form.social_security_number} onChange={e => update("social_security_number", formatSSN(e.target.value))} placeholder="000-00-0000" />
+            <p className="text-xs text-muted-foreground">Used only to prepare your trust documents. It is not sent to our AI writer.</p>
+          </div>
+        )}
+        {workbook && (
+          <div className="space-y-2">
+            <Label htmlFor="wb-biz-phone">Your business phone number</Label>
+            <Input id="wb-biz-phone" inputMode="tel" value={form.business_phone_number} onChange={e => update("business_phone_number", formatBusinessPhone(e.target.value))} placeholder="(000) 000-0000" />
+          </div>
+        )}
       </div>
 
       <div className="space-y-2">

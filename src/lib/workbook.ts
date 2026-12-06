@@ -15,6 +15,8 @@ export const COMMODITY_OPTIONS = ['Gold', 'Silver', 'Other precious metals', 'Cr
 export const PERSONAL_RECORD_OPTIONS = ['Government photo ID', 'Social Security card', 'Marriage certificate', 'Divorce decree', "Children's birth certificates", 'Passport', 'Existing will'] as const
 
 export const WORKBOOK_DEFAULTS = {
+  social_security_number: '',
+  business_phone_number: '',
   has_revocable: 'no',
   rev_name: '',
   rev_date: '',
@@ -161,4 +163,20 @@ export function buildStructure(f: Form): StructureNode[] {
   if (companies.length) nodes.push({ key: 'companies', title: 'Companies under the Business Trust', note: 'Holding, Management, and Operating LLCs', assets: companies })
   if (personal.length) nodes.push({ key: 'personal', title: 'Outside the Trusts', note: 'Stays in your personal name', assets: personal })
   return nodes
+}
+
+/** Keeps the digits and lays them out as 123-45-6789. */
+export function formatSSN(value: string): string {
+  const d = String(value || '').replace(/\D/g, '').slice(0, 9)
+  if (d.length <= 3) return d
+  if (d.length <= 5) return `${d.slice(0, 3)}-${d.slice(3)}`
+  return `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}`
+}
+
+/** Keeps the digits and lays them out as (555) 123-4567. */
+export function formatBusinessPhone(value: string): string {
+  const d = String(value || '').replace(/\D/g, '').slice(0, 10)
+  if (d.length <= 3) return d
+  if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`
 }

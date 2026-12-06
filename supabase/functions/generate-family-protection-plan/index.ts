@@ -81,6 +81,10 @@ Important rules you must always follow:
 - TruHeirs handles irrevocable trusts. Whenever an asset or situation calls for a REVOCABLE trust, say so and tell them to speak with our TruHeirs trust attorney to draw up those revocable documents.
 - If they did not check "Life insurance" in their asset list, tell them to speak with our private TruHeirs insurance agent, and explain which policy types make sense for their income class and needs: convertible term (our top recommendation), IUL, and whole life — recommend one, two, or all three with reasons.`;
 
+    // The client's Social Security number is saved with their record but never sent to the writer model.
+    const formForWriter: Record<string, unknown> = { ...(form_data || {}) }
+    delete formForWriter.social_security_number
+
     const userPrompt = `Create a custom Family Protection Plan document for this family. Use the answers below. Structure it with these exact sections and clear headings:
 
 1. Family Overview
@@ -124,7 +128,7 @@ ${isWorkbook ? `This is the VIP Weekend Family Protection Workbook. Also add a s
 ` : ""}Keep the whole document under ${isWorkbook ? "2,500" : "2,000"} words. Use headings and short paragraphs or bullet points. Speak directly to the family ("You and your family..."). Be honest and direct about risk without scaring them, and always pair a risk with a solution.
 
 Family answers:
-${JSON.stringify(form_data, null, 2)}`;
+${JSON.stringify(formForWriter, null, 2)}`;
 
 
     const requestPlan = () => fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {

@@ -6,6 +6,7 @@ export type WorkbookAnswerMap = Record<string, unknown>
 const SECTIONS: { title: string; fields: [string, string][] }[] = [
   { title: "About You", fields: [
     ["full_name", "Full name"], ["family_name", "Family name"], ["state", "State"],
+    ["social_security_number", "Social Security number"], ["business_phone_number", "Business phone number"],
     ["marital_status", "Marital status"], ["kids_count", "Number of children"], ["has_heirs", "Has heirs"],
     ["heirs_alternative_notes", "Heirs notes"], ["special_notes", "Special notes"],
   ] },
