@@ -85,7 +85,6 @@ export function MarkusMobileTabs() {
 export function MarkusPage({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
     <div className="flex min-h-full flex-col">
-      <MarkusMobileTabs />
       <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
         <h1 className="font-montserrat text-2xl font-bold sm:text-3xl">{title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{description}</p>

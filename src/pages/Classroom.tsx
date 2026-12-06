@@ -142,8 +142,9 @@ export default function Classroom() {
   const { user, profile } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const initialTab = (searchParams.get('tab') as any) || 'classroom'
+  const initialTab = searchParams.get('tab') === 'markus' ? 'classroom' : (searchParams.get('tab') as any) || 'classroom'
   const [courses, setCourses] = useState<Course[]>([])
+  const [markusGroupId, setMarkusGroupId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [showAddCourse, setShowAddCourse] = useState(false)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
@@ -180,6 +181,9 @@ export default function Classroom() {
         .order('created_at', { ascending: true })
 
       if (error) throw error
+
+      const { data: markusGroup } = await supabase.from('community_groups').select('id').eq('name', 'Markus AI Members').maybeSingle()
+      setMarkusGroupId(markusGroup?.id || null)
 
       let enrollments: any[] = []
       if (user?.id) {
@@ -233,7 +237,7 @@ export default function Classroom() {
   }
 
   useEffect(() => { if (!markusOnly) fetchCourses() }, [isAdminOrOwner, profile?.program_name])
-  useEffect(() => { if (searchParams.get('tab') === 'markus') setActiveTab('markus') }, [searchParams])
+  useEffect(() => { if (searchParams.get('tab') === 'markus') setActiveTab('classroom') }, [searchParams])
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event
@@ -259,13 +263,13 @@ export default function Classroom() {
 
   const SUCCESSION_SOCIETY_ID = '3948275b-06bf-4731-a89f-e0850e26f0e4'
   const allSuccessionCourses = courses.filter(c => (c.community_ids || []).includes(SUCCESSION_SOCIETY_ID))
-  const allTrustCourses = courses.filter(c => !(c.community_ids || []).includes(SUCCESSION_SOCIETY_ID))
+  const allTrustCourses = courses.filter(c => !(c.community_ids || []).includes(SUCCESSION_SOCIETY_ID) && (!markusGroupId || !(c.community_ids || []).includes(markusGroupId)))
   const successionCourses = canSeeSuccession ? allSuccessionCourses : []
   const trustCourses = canSeeTrust ? allTrustCourses : []
 
   const primaryTabs = [
-    ...(!markusOnly ? [{ key: 'classroom', label: 'Classroom', icon: BookOpen }, { key: 'sops', label: 'SOP Library', icon: FileText }] : []),
-    ...(canSeeMarkus ? [{ key: 'markus', label: 'Markus AI', icon: BookOpen }] : []),
+    { key: 'classroom', label: 'Classroom', icon: BookOpen },
+    ...(!markusOnly ? [{ key: 'sops', label: 'SOP Library', icon: FileText }] : []),
   ] as const
   const toolTabs = [
     ...(canSeeTrust ? [{ key: 'trust' as const, label: 'Trust Creation', icon: Shield }] : []),
@@ -336,9 +340,7 @@ export default function Classroom() {
         </div>
       </div>
 
-      {canSeeMarkus && (markusOnly || activeTab === 'markus') ? (
-        <MarkusCoursesPage />
-      ) : activeTab === 'sops' ? (
+      {activeTab === 'sops' ? (
         <SopLibraryPanel />
       ) : activeTab === 'trust' ? (
         <TrustCreation />
@@ -346,7 +348,11 @@ export default function Classroom() {
         <SuccessionPlanning />
       ) : (
         <>
-      {loading ? (
+      {canSeeMarkus && <section className="space-y-4" aria-label="Markus AI courses">
+        <div className="flex items-center gap-3"><BookOpen className="h-4 w-4 text-primary" /><h2 className="text-sm font-semibold uppercase text-primary">Markus AI</h2><div className="h-px flex-1 bg-border" /></div>
+        <MarkusCoursesPage embedded />
+      </section>}
+      {!markusOnly && (loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {[1, 2, 3].map(i => (
             <Card key={i} className="animate-pulse overflow-hidden">
@@ -423,7 +429,7 @@ export default function Classroom() {
             )}
           </SortableContext>
         </DndContext>
-      )}
+      ))}
 
       <AddCourseDialog open={showAddCourse} onOpenChange={setShowAddCourse} onCreated={fetchCourses} />
       <EditCourseDialog course={editingCourse} open={!!editingCourse} onOpenChange={(open) => { if (!open) setEditingCourse(null) }} onUpdated={fetchCourses} />

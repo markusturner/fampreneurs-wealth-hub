@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isMarkusMemberProgram, markusPathAllowed, MARKUS_PLANS, MARKUS_NAV } from '../src/lib/markus-member'
+import { isMarkusMemberProgram, markusPathAllowed, MARKUS_PLANS, MARKUS_NAV, MARKUS_GETTING_STARTED, MARKUS_GETTING_STARTED_STEPS } from '../src/lib/markus-member'
 
 describe('Markus AI members', () => {
   it('prices are $1,000 monthly and $8,997 annual', () => {
@@ -57,4 +57,16 @@ describe('Markus AI member pages', () => {
     expect(href('dfo')).toBe('/dashboard')
     expect(href('community')).toBe('/workspace-community?program=markusai')
   })
+})
+
+
+describe('Markus tools and Getting Started destinations', () => {
+  it('Getting Started opens Actions rather than a separate page', () => {
+    expect(MARKUS_GETTING_STARTED.href).toBe('/dashboard?tab=office&view=actions')
+  })
+  for (const tool of ['voice', 'knowledge', 'memories', 'skills']) {
+    it(`${tool} opens within the dashboard Markus chat`, () => {
+      expect(MARKUS_GETTING_STARTED_STEPS.find(step => step.key === tool)?.href).toBe(`/dashboard?tab=markus&tool=${tool}`)
+    })
+  }
 })

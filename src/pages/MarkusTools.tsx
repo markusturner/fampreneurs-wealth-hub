@@ -290,7 +290,7 @@ type SkillDraft = { rowId?: string; title: string; body: string; prompt: string;
 type Course = { id: string; title: string; description: string | null; image_url: string | null; community_ids: string[]; status: string; progress: number }
 
 // Owners and admins add, edit and delete Markus AI courses here, with the same tools as the program classrooms.
-export function MarkusCoursesPage() {
+export function MarkusCoursesPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const { isAdminOrOwner } = useIsAdminOrOwner()
@@ -315,8 +315,7 @@ export function MarkusCoursesPage() {
   }, [user?.id, isAdminOrOwner])
   useEffect(() => { void load() }, [load])
 
-  return (
-    <MarkusPage title="Courses" description="Short lessons from Markus on protecting your family wealth.">
+  const content = <>
       {isAdminOrOwner && (
         <div className="mb-4 flex justify-end">
           <Button onClick={() => setAdding(true)} className="gap-2 bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"><Plus className="h-4 w-4" />Add course</Button>
@@ -350,6 +349,6 @@ export function MarkusCoursesPage() {
       )}
       <AddCourseDialog open={adding} onOpenChange={setAdding} onCreated={() => void load()} defaultCommunityNames={[MARKUS_COURSE_COMMUNITY]} />
       <EditCourseDialog course={editingCourse} open={!!editingCourse} onOpenChange={(o) => { if (!o) setEditingCourse(null) }} onUpdated={() => void load()} onDeleted={() => { setEditingCourse(null); void load() }} />
-    </MarkusPage>
-  )
+    </>
+  return embedded ? content : <MarkusPage title="Courses" description="Short lessons from Markus on protecting your family wealth.">{content}</MarkusPage>
 }

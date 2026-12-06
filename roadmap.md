@@ -237,3 +237,9 @@
 - [x] Keep Voice Call, Knowledge Base, Memories, Skills, Getting Started and the Markus-only Family Office navigation
 - [x] Confirm Markus-only accounts cannot open TTV, PEA, VIP or other higher-program areas
 - [ ] Verify the merged chat and purchase access with real member accounts; user-managed authentication prevents signed-in testing
+
+## Focused sidebar and page cleanup
+- [ ] Keep Markus tools on one chat toolbar and make All chats an inline left panel
+- [ ] Separate Actions from Banking and embed Getting Started in Actions
+- [ ] Show Markus courses inside Classroom and eligible community above Trust Vault
+- [ ] Verify desktop and phone interactions and save changes

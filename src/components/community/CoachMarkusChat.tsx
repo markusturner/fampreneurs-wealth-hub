@@ -1,5 +1,5 @@
 import { AI_DISCLOSURE } from '@/lib/legal'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { MarkusReply } from '@/components/chat/MarkusReply'
 import { ArrowUp, FileText, Loader2, Mic, Paperclip, Square, X } from 'lucide-react'
@@ -17,8 +17,9 @@ import { officeGeneratorPrompt } from '@/lib/office-generators'
 
 // `welcome` opens on a fresh chat with a centered greeting and composer; `hideVoice` drops the call button when a Voice Call page exists.
 // `tools` adds photo/document uploads and speak-to-type to the composer.
-export function CoachMarkusChat({ welcome = false, hideVoice = false, tools = false }: { welcome?: boolean; hideVoice?: boolean; tools?: boolean } = {}) {
+export function CoachMarkusChat({ welcome = false, hideVoice = false, tools = false, toolbarActions, toolContent, sidebarHistory = false }: { welcome?: boolean; hideVoice?: boolean; tools?: boolean; toolbarActions?: ReactNode; toolContent?: ReactNode; sidebarHistory?: boolean } = {}) {
   const { user, profile } = useAuth()
+  const [historyContainer, setHistoryContainer] = useState<HTMLDivElement | null>(null)
   const chat = useWelcomeChat(user?.id)
   const { toast } = useToast()
   const [draft, setDraft] = useState('')
@@ -119,12 +120,15 @@ export function CoachMarkusChat({ welcome = false, hideVoice = false, tools = fa
   const placeholder = extras.recording ? 'Listening...' : extras.transcribing ? 'Writing what you said...' : 'Ask Markus AI anything...'
   const sendButton = <Button type="submit" size="icon" aria-label="Send to Coach Markus" disabled={(!draft.trim() && extras.attachments.length === 0) || chat.busy} className="shrink-0 rounded-full bg-accent text-accent-foreground hover:bg-accent/90"><ArrowUp /></Button>
   const library = <div className="shrink-0 border-b border-border bg-card px-3 pt-2 sm:px-5">
-    <WelcomeChatLibrary chat={chat} onReset={reset} onNewChat={start} onOpen={open} hideVoice={hideVoice} />
+    <WelcomeChatLibrary chat={chat} onReset={reset} onNewChat={start} onOpen={open} hideVoice={hideVoice} toolbarActions={toolbarActions} historyContainer={sidebarHistory ? historyContainer : undefined} />
   </div>
 
+  const frame = (content: ReactNode) => <div className="flex min-h-0 min-w-0 flex-1 flex-col">{library}<div className="flex min-h-0 min-w-0 flex-1">{sidebarHistory && <div ref={setHistoryContainer} className="flex min-h-0 shrink-0" />}{content}</div></div>
+
+  if (toolContent) return frame(<section className="flex min-h-0 min-w-0 flex-1 flex-col"><div className="min-h-0 flex-1 overflow-y-auto">{toolContent}</div></section>)
+
   if (welcome && empty) {
-    return <section aria-label="Coach Markus chat" className="flex min-h-0 min-w-0 flex-1 flex-col">
-      {library}
+    return frame(<section aria-label="Coach Markus chat" className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-8">
         <div className="w-full max-w-2xl">
           <h2 className="text-center font-montserrat text-2xl font-semibold text-foreground sm:text-3xl">{firstName ? `What can I help with, ${firstName}?` : 'What can I help with?'}</h2>
@@ -143,11 +147,10 @@ export function CoachMarkusChat({ welcome = false, hideVoice = false, tools = fa
           <p className="mt-6 text-center text-[11px] text-muted-foreground">{AI_DISCLOSURE} <a href="/privacy-policy#ai-chats" className="underline underline-offset-2">How chats are used</a></p>
         </div>
       </div>
-    </section>
+    </section>)
   }
 
-  return <section aria-label="Coach Markus chat" className="flex min-h-0 min-w-0 flex-1 flex-col">
-    {library}
+  return frame(<section aria-label="Coach Markus chat" className="flex min-h-0 min-w-0 flex-1 flex-col">
     <div ref={log} role="log" aria-label="Coach Markus messages" aria-live="polite" className="community-scroll">
       {chat.messages.length === 0 && !pending && <div className="flex h-full min-h-40 items-center justify-center"><div className="text-center"><h2 className="text-lg font-semibold text-foreground">Ask Markus AI anything</h2><p className="mt-1 text-xs text-muted-foreground">{AI_DISCLOSURE} <a href="/privacy-policy#ai-chats" className="underline underline-offset-2">How chats are used</a></p></div></div>}
       <div className="flex flex-col gap-5">
@@ -167,5 +170,5 @@ export function CoachMarkusChat({ welcome = false, hideVoice = false, tools = fa
       {composerField(false)}
       {sendButton}
     </form>
-  </section>
+  </section>)
 }

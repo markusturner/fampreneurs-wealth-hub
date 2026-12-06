@@ -80,6 +80,7 @@ import { OfficeProvider, OfficeControls, useOptionalOffice, useOffice } from '@/
 import { OfficeReports } from '@/components/family-office/OfficeReports'
 import { OfficeTaxes } from '@/components/family-office/OfficeTaxes'
 import { OfficeActions } from '@/components/family-office/OfficeActions'
+import { GettingStartedChecklist } from '@/pages/MarkusGettingStarted'
 import { FamilyToggleBar } from '@/components/layout/FamilyToggleBar'
 import { officeActions, inBooks } from '@/lib/family-office'
 import { OfficeGiving } from '@/components/family-office/OfficeGiving'
@@ -134,7 +135,7 @@ export default function Community(props: CommunityProps) {
     setView(target)
     if (tab) setBankTab(tab)
     if (section) setBankSection(section)
-  }}><div className="px-4 pt-4"><OfficeControls /></div><div className="md:hidden"><FamilyToggleBar /></div><CommunityContent {...props} view={view} onViewChange={setView} bankTab={bankTab} bankSection={bankSection} /></OfficeProvider>
+  }}><div className="px-4 pt-4">{view !== 'actions' && <OfficeControls />}</div><div className="md:hidden"><FamilyToggleBar /></div><CommunityContent {...props} view={view} onViewChange={setView} bankTab={bankTab} bankSection={bankSection} /></OfficeProvider>
 }
 
 function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChange, bankTab = 'accounts', bankSection = 'Bank & cards' }: CommunityProps) {
@@ -334,10 +335,8 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
     <div className="min-w-0 max-w-full bg-background">
       <div className="mx-auto w-full min-w-0 max-w-7xl px-4 pt-4 pb-6 space-y-4">
         <Tabs value={view} onValueChange={onViewChange} className="space-y-6 animate-fade-in">
-          {/* Responsive Tab Navigation */}
-          <div className="w-full">
-            <TabsList className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 w-full h-auto gap-1">
-              <TabsTrigger value="actions">Actions ({officeActions(inBooks(office.store.accounts, office.books), inBooks(office.store.transactions, office.books), office.store.records).filter(a => !office.store.records.find(r => r.kind === 'office-actions')?.data.done?.[a.id]).length})</TabsTrigger>
+          {view !== 'actions' && <div className="flex justify-center overflow-x-auto [scrollbar-width:none]">
+            <TabsList aria-label="Banking sections" className="inline-flex shrink-0 h-auto gap-1 rounded-full border border-border bg-card p-1 shadow-sm [&_button]:rounded-full [&_button]:px-3 [&_button]:py-1.5 [&_button]:text-xs [&_button]:whitespace-nowrap">
               <TabsTrigger value="banking">
                 <CreditCard className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span>Banking</span>
@@ -351,10 +350,10 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
               <TabsTrigger value="rules">Rules & activity</TabsTrigger>
               <TabsTrigger value="documents">
                 <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span className="whitespace-normal">Trust administration</span>
+                <span>Trust administration</span>
               </TabsTrigger>
             </TabsList>
-          </div>
+          </div>}
 
 
           <TabsContent value="banking" className="space-y-4 sm:space-y-6 animate-fade-in">
@@ -365,7 +364,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
             <OfficeReports />
           </TabsContent>
           {office.books !== 'Personal' && <TabsContent value="taxes"><OfficeTaxes /></TabsContent>}
-          <TabsContent value="actions"><OfficeActions /></TabsContent>
+          <TabsContent value="actions" className="space-y-8"><OfficeActions /><GettingStartedChecklist /></TabsContent>
           <TabsContent value="giving"><OfficeGiving /></TabsContent>
           <TabsContent value="rules"><OfficeRules /></TabsContent>
 

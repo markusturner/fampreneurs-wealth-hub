@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Circle } from 'lucide-react'
 import { MarkusPage, MARKUS_NAV_ICONS } from '@/components/markus/MarkusNav'
 import { Progress } from '@/components/ui/progress'
@@ -11,6 +11,10 @@ const storageKey = (userId?: string) => `markus-getting-started:${userId ?? 'gue
 
 // Simple checklist that walks new members through each Markus AI tool.
 export default function MarkusGettingStarted() {
+  return <Navigate to="/dashboard?tab=office&view=actions" replace />
+}
+
+export function GettingStartedChecklist() {
   const { user } = useAuth()
   const [done, setDone] = useState<string[]>([])
 
@@ -30,8 +34,8 @@ export default function MarkusGettingStarted() {
   const count = MARKUS_GETTING_STARTED_STEPS.filter((s) => done.includes(s.key)).length
 
   return (
-    <MarkusPage title="Getting Started" description="Follow these steps to get the most out of Markus AI. Check each one off as you go.">
-      <div className="rounded-2xl border border-border bg-card p-5">
+    <section aria-label="Getting Started"><h2 className="mb-4 text-xl font-semibold">Getting Started</h2>
+      <div className="rounded-lg border border-border bg-card p-5">
         <div className="flex items-center justify-between text-sm font-medium">
           <span>Your progress</span>
           <span className="text-muted-foreground">{count} of {total} done</span>
@@ -43,7 +47,7 @@ export default function MarkusGettingStarted() {
           const Icon = MARKUS_NAV_ICONS[step.key]
           const checked = done.includes(step.key)
           return (
-            <li key={step.key} className={cn('flex items-start gap-4 rounded-2xl border bg-card p-4 sm:p-5', checked ? 'border-primary/40' : 'border-border')}>
+            <li key={step.key} className={cn('flex items-start gap-4 rounded-lg border bg-card p-4 sm:p-5', checked ? 'border-primary/40' : 'border-border')}>
               <button type="button" onClick={() => toggle(step.key)} aria-label={checked ? `Mark "${step.title}" not done` : `Mark "${step.title}" done`} className="mt-0.5 shrink-0 text-primary">
                 {checked ? <CheckCircle2 className="h-6 w-6" /> : <Circle className="h-6 w-6 text-muted-foreground" />}
               </button>
@@ -61,6 +65,6 @@ export default function MarkusGettingStarted() {
           )
         })}
       </ol>
-    </MarkusPage>
+    </section>
   )
 }

@@ -5,7 +5,6 @@ import { CoachMarkusChat } from '@/components/community/CoachMarkusChat'
 import { MarkusVoicePage, MarkusKnowledgePage, MarkusMemoriesPage, MarkusSkillsPage } from '@/pages/MarkusTools'
 
 const tools = [
-  { key: 'chat', label: 'Markus AI', icon: Bot },
   { key: 'voice', label: 'Voice Call', icon: Phone },
   { key: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
   { key: 'memories', label: 'Memories', icon: Brain },
@@ -15,17 +14,18 @@ const tools = [
 export function DashboardMarkus() {
   const [params, setParams] = useSearchParams()
   const tool = params.get('tool') || 'chat'
+  const select = (key: string) => {
+    const next = new URLSearchParams(params)
+    next.set('tab', 'markus')
+    if (key === 'chat') next.delete('tool'); else next.set('tool', key)
+    setParams(next)
+  }
+  const toolbar = <nav aria-label="Markus AI tools" className="flex items-center">
+    {tool !== 'chat' && <Button variant="ghost" size="icon" className="h-10 w-8 sm:w-10" aria-label="Back to Markus chat" title="Back to Markus chat" onClick={() => select('chat')}><Bot className="h-4 w-4" /></Button>}
+    {tools.map(({ key, label, icon: Icon }) => <Button key={key} variant={tool === key ? 'secondary' : 'ghost'} size="icon" className="h-10 w-8 sm:w-10" title={label} aria-label={label} aria-pressed={tool === key} onClick={() => select(tool === key ? 'chat' : key)}><Icon className="h-4 w-4" /></Button>)}
+  </nav>
+  const content = tool === 'voice' ? <MarkusVoicePage /> : tool === 'knowledge' ? <MarkusKnowledgePage /> : tool === 'memories' ? <MarkusMemoriesPage /> : tool === 'skills' ? <MarkusSkillsPage /> : undefined
   return <div className="flex h-[calc(100dvh-4rem)] min-w-0 flex-col md:h-dvh">
-    <nav aria-label="Markus AI tools" className="flex shrink-0 flex-wrap gap-1 border-b border-border bg-card px-4 py-3">
-      {tools.map(({ key, label, icon: Icon }) => <Button key={key} variant={tool === key ? 'secondary' : 'ghost'} size="sm" aria-pressed={tool === key} onClick={() => {
-        const next = new URLSearchParams(params)
-        next.set('tab', 'markus')
-        if (key === 'chat') next.delete('tool'); else next.set('tool', key)
-        setParams(next)
-      }}><Icon className="mr-2 h-4 w-4" />{label}</Button>)}
-    </nav>
-    {tool === 'chat' ? <CoachMarkusChat welcome hideVoice tools /> : <div className="min-h-0 flex-1 overflow-y-auto">
-      {tool === 'voice' ? <MarkusVoicePage /> : tool === 'knowledge' ? <MarkusKnowledgePage /> : tool === 'memories' ? <MarkusMemoriesPage /> : <MarkusSkillsPage />}
-    </div>}
+    <CoachMarkusChat welcome hideVoice tools sidebarHistory toolbarActions={toolbar} toolContent={content} />
   </div>
 }

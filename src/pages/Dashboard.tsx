@@ -131,7 +131,7 @@ const Dashboard = () => {
         <FamilyToggleBar value={activeTab} onChange={setActiveTab} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <OfficeControls />
+        {!(activeTab === 'office' && officeView === 'actions') && <OfficeControls />}
         {activeTab === 'estate' && <DfoDemoToggle />}
       </div>
 

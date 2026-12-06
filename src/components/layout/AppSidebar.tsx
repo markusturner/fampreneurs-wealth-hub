@@ -1,5 +1,4 @@
 import { isMarkusMemberProgram, hasMarkusCommunityAccess } from '@/lib/markus-member'
-import { MARKUS_NAV_ICONS, isMarkusNavActive } from '@/components/markus/MarkusNav'
 import { useState, useRef, useEffect } from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 import { cn } from "@/lib/utils"
@@ -210,16 +209,13 @@ export function AppSidebar({ className }: { className?: string }) {
           <div className="space-y-0.5">
             {!isLite && <NavItem label="Actions" icon={ClipboardList} href="/dashboard?tab=office&view=actions" active={currentPath === '/dashboard' && location.search.includes('view=actions')} />}
             {!isLite && <>
-              <NavItem label="Markus AI" icon={Bot} href="/dashboard?tab=markus" active={currentPath === '/dashboard' && location.search.includes('tab=markus') && !location.search.includes('tool=')} />
-              <NavItem label="Voice Call" icon={MARKUS_NAV_ICONS.voice} href="/dashboard?tab=markus&tool=voice" active={location.search.includes('tool=voice')} />
-              <NavItem label="Knowledge Base" icon={MARKUS_NAV_ICONS.knowledge} href="/dashboard?tab=markus&tool=knowledge" active={location.search.includes('tool=knowledge')} />
-              <NavItem label="Memories" icon={MARKUS_NAV_ICONS.memories} href="/dashboard?tab=markus&tool=memories" active={location.search.includes('tool=memories')} />
-              <NavItem label="Skills" icon={MARKUS_NAV_ICONS.skills} href="/dashboard?tab=markus&tool=skills" active={location.search.includes('tool=skills')} />
+              <NavItem label="Markus AI" icon={Bot} href="/dashboard?tab=markus" active={currentPath === '/dashboard' && location.search.includes('tab=markus')} />
             </>}
-            {hasMarkusCommunityAccess(profile?.program_name, subscriptionStatus.programs) && <NavItem label="Markus AI Community" icon={MessageSquare} href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} />}
-            {!isMarkusMember && (canPickCommunity ? <NavItem label="Community" icon={MessageSquare} defaultOpen={currentPath.includes('/workspace-community')}>
+            {!isMarkusMember && ((canPickCommunity || hasMarkusCommunityAccess(profile?.program_name, subscriptionStatus.programs)) ? <NavItem label="Community" icon={MessageSquare} defaultOpen={currentPath.includes('/workspace-community')}>
+              {hasMarkusCommunityAccess(profile?.program_name, subscriptionStatus.programs) && <SubNavItem label="Markus AI" href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} />}
               {entitledCommunities.map(community => <SubNavItem key={community.code} label={community.label} href={`/workspace-community?program=${community.code}`} active={currentPath === '/workspace-community' && location.search.includes(`program=${community.code}`)} />)}
             </NavItem> : <NavItem label="Community" icon={MessageSquare} href={primaryHref} active={currentPath === '/workspace-community'} />)}
+            {isMarkusMember && <NavItem label="Community" icon={MessageSquare} defaultOpen><SubNavItem label="Markus AI" href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} /></NavItem>}
             <NavItem label="Content" icon={BookOpen} href={isMarkusMember ? '/classroom?tab=markus' : CONTENT_PATH} active={currentPath === CONTENT_PATH || currentPath.startsWith(`${CONTENT_PATH}/`)} />
           </div>
         </>}
@@ -274,7 +270,7 @@ export function AppSidebar({ className }: { className?: string }) {
               </div>
             </PopoverContent>
           </Popover>
-          {!isLite && <Button variant="ghost" size="icon" title="Getting Started" aria-label="Getting Started" className="h-8 w-8 hover:bg-sidebar-accent/60" onClick={() => navigate('/dashboard/getting-started')}><Rocket className="h-4 w-4" /></Button>}
+          {!isLite && <Button variant="ghost" size="icon" title="Getting Started" aria-label="Getting Started" className="h-8 w-8 hover:bg-sidebar-accent/60" onClick={() => navigate('/dashboard?tab=office&view=actions')}><Rocket className="h-4 w-4" /></Button>}
           <NotificationBell />
         </div>
 
