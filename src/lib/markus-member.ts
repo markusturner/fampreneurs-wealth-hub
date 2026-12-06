@@ -25,7 +25,6 @@ export function markusPathAllowed(pathname: string, search: string): boolean {
 
 // Left navigation for Markus-only members, in the order the owner asked for.
 export const MARKUS_NAV = [
-  { key: 'chat', label: 'Markus AI', href: '/markus-ai' },
   { key: 'voice', label: 'Voice Call', href: '/markus-ai/voice' },
   { key: 'dfo', label: 'Digital Family Office', href: '/markus-ai/family-office' },
   { key: 'community', label: 'Community', href: '/markus-ai/community' },
@@ -40,7 +39,6 @@ export type MarkusNavKey = typeof MARKUS_NAV[number]['key']
 export const MARKUS_GETTING_STARTED = { label: 'Getting Started', href: '/markus-ai/getting-started' } as const
 
 export const MARKUS_GETTING_STARTED_STEPS: { key: MarkusNavKey; title: string; body: string; action: string; href: string }[] = [
-  { key: 'chat', title: 'Say hi to Markus AI', body: 'Ask Markus anything about your family, your assets or your goals. Start simple and go from there.', action: 'Open chat', href: '/markus-ai' },
   { key: 'knowledge', title: 'Add to your Knowledge Base', body: 'Upload notes or files about your family and what you own. Markus uses them to give you better answers.', action: 'Open Knowledge Base', href: '/markus-ai/knowledge' },
   { key: 'dfo', title: 'Set up your Digital Family Office', body: 'List your assets so you can see what you own, what it is worth and what is at risk.', action: 'Open Family Office', href: '/markus-ai/family-office' },
   { key: 'voice', title: 'Try a voice call', body: 'Talk to Markus out loud, just like a phone call. Your call notes save to your chats.', action: 'Start a call', href: '/markus-ai/voice' },

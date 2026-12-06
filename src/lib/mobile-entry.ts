@@ -12,7 +12,7 @@ type EntryOptions = {
 }
 
 export function mobileEntryPath(options: EntryOptions): string {
-  if (!options.isAdminOrOwner && isMarkusMemberProgram(options.programName)) return '/markus-ai'
+  if (!options.isAdminOrOwner && isMarkusMemberProgram(options.programName)) return '/dashboard'
   if (!options.isAdminOrOwner && isVipWeekendProgram(options.programName)) return '/protection-workbook'
   if (!options.isAdminOrOwner && (options.softwareOnly || options.familyOfficeOnly)) return '/dashboard'
   const assigned = profileProgramCodes(options.programName)

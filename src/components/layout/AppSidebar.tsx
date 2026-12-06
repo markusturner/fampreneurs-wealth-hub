@@ -10,7 +10,6 @@ import { useSubscription } from "@/hooks/useSubscription"
 import { StripePaymentModal } from "@/components/dashboard/StripePaymentModal"
 import {
   BookOpen,
-  Bot,
   Calendar,
   ChevronDown,
   ClipboardList, FileText,
@@ -245,7 +244,6 @@ export function AppSidebar({ className }: { className?: string }) {
                   active={currentPath === "/workspace-community"}
                 />
               )}
-              <NavItem label="Markus AI" icon={Bot} href="/markus-ai" active={currentPath === "/markus-ai"} />
               <NavItem label="Content" icon={BookOpen} href={CONTENT_PATH} active={currentPath === CONTENT_PATH || currentPath.startsWith(`${CONTENT_PATH}/`)} />
               <NavItem label="Members" icon={Users} href="/workspace-members" active={isActive("/workspace-members")} />
               <NavItem label="Calendar" icon={Calendar} href="/workspace-calendar" active={isActive("/workspace-calendar")} />

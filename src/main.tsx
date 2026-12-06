@@ -37,7 +37,6 @@ import SOPs from "./pages/SOPs";
 import SOPDetail from "./pages/SOPDetail";
 import WorkspaceMembers from "./pages/WorkspaceMembers";
 import WorkspaceCalendar from "./pages/WorkspaceCalendar";
-import MarkusAI from "./pages/MarkusAI";
 import { MarkusFamilyOfficePage, MarkusCommunityPage } from "./pages/MarkusSpaces";
 import MarkusGettingStarted from "./pages/MarkusGettingStarted";
 import { MarkusVoicePage, MarkusCoursesPage, MarkusKnowledgePage, MarkusMemoriesPage, MarkusSkillsPage } from "./pages/MarkusTools";
@@ -171,7 +170,7 @@ function AppWithNotifications() {
         <Route path="/workspace-members" element={<WithLayout><WorkspaceMembers /></WithLayout>} />
         <Route path="/workspace-calendar" element={<WithLayout><WorkspaceCalendar /></WithLayout>} />
         <Route path="/markus-ai/start" element={<MarkusOnboarding />} />
-        <Route path="/markus-ai" element={<WithLayout><MarkusAI /></WithLayout>} />
+        <Route path="/markus-ai" element={<Navigate to="/dashboard" replace />} />
         <Route path="/markus-ai/voice" element={<WithLayout><MarkusVoicePage /></WithLayout>} />
         <Route path="/markus-ai/family-office" element={<WithLayout><MarkusFamilyOfficePage /></WithLayout>} />
         <Route path="/markus-ai/community" element={<WithLayout><MarkusCommunityPage /></WithLayout>} />

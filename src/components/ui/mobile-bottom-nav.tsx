@@ -1,5 +1,5 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Bot, Calendar, MessageSquare, BookOpen, LayoutGrid, LayoutDashboard, Home, FileText, Users, Shield, ScrollText, Sprout, Settings, LogOut, ChevronRight, HeartPulse, BarChart3 } from 'lucide-react'
+import { Calendar, MessageSquare, BookOpen, LayoutGrid, LayoutDashboard, Home, FileText, Users, Shield, ScrollText, Sprout, Settings, LogOut, ChevronRight, HeartPulse, BarChart3 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUserRole } from '@/hooks/useUserRole'
@@ -130,14 +130,12 @@ export function MobileBottomNav() {
   const isCommunityActive = location.pathname === '/workspace-community' && !isEventsView
 
   const navItems = isMarkusMember ? [
-    { name: 'Markus AI', href: '/markus-ai', icon: Bot },
     { name: 'Community', href: '/markus-ai/community', icon: MessageSquare },
     { name: 'Digital Family Office', href: '/markus-ai/family-office', icon: LayoutDashboard },
   ] : isVipClient ? [
     { name: 'VIP Weekend Mastermind', href: '/protection-workbook', icon: FileText },
     { name: 'Digital Family Office', href: '/dashboard', icon: LayoutDashboard },
   ] : [
-    { name: 'Markus AI', href: '/markus-ai', icon: Bot },
     { name: 'Calendar', href: calendarHref, icon: Calendar, isCalendar: true },
     { name: 'Community', href: communityHref, icon: MessageSquare, isCommunity: true },
     { name: 'Content', href: classroomHref, icon: BookOpen },

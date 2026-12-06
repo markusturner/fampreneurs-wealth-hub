@@ -36,15 +36,16 @@ describe('Markus AI members', () => {
     expect(markusPathAllowed('/markus-ai/memories', '')).toBe(true)
     expect(markusPathAllowed('/markus-ai/skills', '')).toBe(true)
   })
-  it('left menu follows the requested order', () => {
-    expect(MARKUS_NAV.map((n) => n.label)).toEqual(['Markus AI', 'Voice Call', 'Digital Family Office', 'Community', 'Courses', 'Knowledge Base', 'Memories', 'Skills'])
+  it('left menu follows the requested order and has no Markus AI chat page', () => {
+    expect(MARKUS_NAV.map((n) => n.label)).toEqual(['Voice Call', 'Digital Family Office', 'Community', 'Courses', 'Knowledge Base', 'Memories', 'Skills'])
+    expect(MARKUS_NAV.some((n) => n.href === '/markus-ai')).toBe(false)
   })
 })
 
 import { mobileEntryPath } from '../src/lib/mobile-entry'
 describe('Markus AI member entry', () => {
-  it('phones open Markus AI first for Markus-only members', () => {
-    expect(mobileEntryPath({ programName: 'Markus AI', isAdminOrOwner: false, softwareOnly: true })).toBe('/markus-ai')
+  it('phones open the family office first for Markus-only members', () => {
+    expect(mobileEntryPath({ programName: 'Markus AI', isAdminOrOwner: false, softwareOnly: true })).toBe('/dashboard')
   })
 })
 

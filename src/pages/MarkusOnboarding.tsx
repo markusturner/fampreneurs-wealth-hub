@@ -68,7 +68,7 @@ export default function MarkusOnboarding() {
         hasAcceptedTerms(user.id),
       ])
       if (!active) return
-      if (data) { localStorage.setItem(markusOnboardedKey(user.id), '1'); navigate('/markus-ai', { replace: true }); return }
+      if (data) { localStorage.setItem(markusOnboardedKey(user.id), '1'); navigate('/dashboard', { replace: true }); return }
       setTermsDone(accepted)
       setChecking(false)
     })()
@@ -101,7 +101,7 @@ export default function MarkusOnboarding() {
     if (saveError) { setSaving(false); setError('We could not save your answers. Please try again.'); return }
     await supabase.from('markus_user_knowledge').insert({ user_id: user.id, source_type: 'memory', title: 'My goals for mapping and protecting my assets', content: markusOnboardingSummary(trimmed) })
     localStorage.setItem(markusOnboardedKey(user.id), '1')
-    navigate('/markus-ai', { replace: true })
+    navigate('/dashboard', { replace: true })
   }
 
   if (checking) {

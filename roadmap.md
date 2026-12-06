@@ -1,5 +1,11 @@
 # Roadmap
 
+## Remove the Markus AI chat page
+- [x] Delete the /markus-ai chat page, its route, and its menu items on desktop and phone
+- [x] Send former /markus-ai visitors to the dashboard and point skills and voice-call saves at the community chat
+- [x] Keep the chat reachable in the community's Markus AI category for Markus-only members
+- [ ] Verify with a real Markus-only account; user-managed authentication prevents a signed-in test session
+
 ## Email-code sign-in and software entry
 - [x] Replace the main password form with an email and six-digit code sign-in
 - [x] Simplify Welcome to one Enter button while preserving setup and access rules

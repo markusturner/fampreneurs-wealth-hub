@@ -211,10 +211,10 @@ export default function WorkspaceCommunity() {
   const [bulkDeleting, setBulkDeleting] = useState(false)
   const [showEarlier, setShowEarlier] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [activeCategory, setActiveCategory] = useState('all')
+  const [activeCategory, setActiveCategory] = useState(() => (searchParams.get('category') === 'coach' ? 'coach' : 'all'))
   const isMobile = useIsMobile()
   // On phones Markus AI lives in the bottom bar, not the community tabs.
-  useEffect(() => { if ((isMobile || program === 'markusai') && activeCategory === 'coach') setActiveCategory('all') }, [isMobile, program, activeCategory])
+  useEffect(() => { if (isMobile && activeCategory === 'coach') setActiveCategory('all') }, [isMobile, activeCategory])
   const [messageSearch, setMessageSearch] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set())
@@ -1389,7 +1389,7 @@ export default function WorkspaceCommunity() {
   }
   const categoryNav = (mobile = false) => (
     <div className={mobile ? 'community-mobile-categories' : 'community-category-list'}>
-      {(mobile || program === 'markusai' ? allCategories.filter(cat => cat.value !== 'coach') : allCategories).map((cat, i) => <Button key={cat.value} variant="ghost" onClick={() => { setActiveCategory(cat.value); setCommunityView('feed') }} className={`community-category category-${cat.value}${toneOf(cat.value)} ${activeCategory === cat.value && communityView === 'feed' ? 'is-active' : ''}`}>
+      {(mobile ? allCategories.filter(cat => cat.value !== 'coach') : allCategories).map((cat, i) => <Button key={cat.value} variant="ghost" onClick={() => { setActiveCategory(cat.value); setCommunityView('feed') }} className={`community-category category-${cat.value}${toneOf(cat.value)} ${activeCategory === cat.value && communityView === 'feed' ? 'is-active' : ''}`}>
         {!mobile && <span className={`community-category-dot category-${cat.value}${toneOf(cat.value)}`} />}{cat.label}
       </Button>)}
     </div>

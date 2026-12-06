@@ -85,6 +85,8 @@ import { officeActions, inBooks } from '@/lib/family-office'
 import { OfficeGiving } from '@/components/family-office/OfficeGiving'
 import { OfficeRules } from '@/components/family-office/OfficeRules'
 import { OfficeAccess } from '@/components/family-office/OfficeAccess'
+import { isMarkusMemberProgram } from '@/lib/markus-member'
+import { communityAccess } from '@/lib/software-navigation'
 
 
 interface Investment {
@@ -113,6 +115,14 @@ interface CommunityProps {
   onViewChange?: (view: string) => void
   bankTab?: string
   bankSection?: string
+}
+
+// The Markus AI chat now lives in the community's Markus AI category.
+function markusChatHref(programName?: string | null, generator?: string) {
+  const base = isMarkusMemberProgram(programName)
+    ? '/markus-ai/community'
+    : communityAccess(programName).primaryHref
+  return `${base}${base.includes('?') ? '&' : '?'}category=coach${generator ? `&officeGenerator=${generator}` : ''}`
 }
 
 export default function Community(props: CommunityProps) {
@@ -400,6 +410,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
 
 // Documents content component (moved from Documents page)
 function DocumentsContent() {
+  const { profile } = useAuth()
   const { toast } = useToast()
   const navigate = useNavigate()
   const { store } = useOffice()
@@ -684,7 +695,7 @@ function DocumentsContent() {
                         </div>
                         
                         <div className="flex flex-wrap items-center gap-1 sm:gap-2">
-                          {!isUploaded && ['Family Crest','Family Identity Manual'].includes(document.name) && <Button variant="secondary" size="sm" disabled={store.demo} onClick={() => navigate(`/markus-ai?officeGenerator=${document.name === 'Family Crest' ? 'crest' : 'identity-manual'}`)}><PencilIcon />Generate</Button>}
+                          {!isUploaded && ['Family Crest','Family Identity Manual'].includes(document.name) && <Button variant="secondary" size="sm" disabled={store.demo} onClick={() => navigate(markusChatHref(profile?.program_name, document.name === 'Family Crest' ? 'crest' : 'identity-manual'))}><PencilIcon />Generate</Button>}
                           {document.type === 'text' ? <Input className="w-32 sm:w-48" aria-label={document.name} value={textValues[document.name] || ''} disabled={store.demo} onChange={e => setTextValues(v => ({...v,[document.name]:e.target.value}))} onBlur={() => void store.saveRecord('office-document-settings', {...settings?.data, values:textValues}, settings)} /> : isUploaded ? (
                             <>
                               <Button

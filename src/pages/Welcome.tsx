@@ -39,7 +39,7 @@ export default function Welcome() {
 
   useEffect(() => {
     if (loading || !profile || (user as any)?.user_metadata?.needs_password_setup) return
-    if (isMarkusMemberProgram(profile.program_name)) navigate('/markus-ai', { replace: true })
+    if (isMarkusMemberProgram(profile.program_name)) navigate('/dashboard', { replace: true })
   }, [loading, profile, user, navigate])
 
   useEffect(() => {
