@@ -195,7 +195,7 @@ export function MarkusChatView() {
             : <div key={message.id} className="min-w-0 self-stretch">
                 <MarkusReply content={message.content} bubbleClassName="rounded-none bg-transparent p-0 text-base text-foreground [&_.prose]:text-base" />
                 <ReplyActions text={message.content} />
-                {memoryNote?.id === String(message.id) && <Link to="/markus-ai/memories" title={memoryNote.items.join('\n')} className="mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><Brain className="h-3.5 w-3.5" />Memory updated</Link>}
+                {memoryNote?.id === String(message.id) && <Link to="/dashboard/memories" title={memoryNote.items.join('\n')} className="mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"><Brain className="h-3.5 w-3.5" />Memory updated</Link>}
               </div>)}
           {pending && <div className="max-w-[85%] self-end whitespace-pre-wrap rounded-3xl bg-muted px-5 py-2.5 text-base text-foreground [overflow-wrap:anywhere]">{pending}</div>}
           {chat.busy && <div role="status" aria-label={pending ? 'Markus is thinking' : 'Opening chat'} className="flex items-center gap-2 text-sm text-muted-foreground">

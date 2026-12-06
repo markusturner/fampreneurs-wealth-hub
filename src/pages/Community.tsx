@@ -120,7 +120,7 @@ interface CommunityProps {
 // The Markus AI chat now lives in the community's Markus AI category.
 function markusChatHref(programName?: string | null, generator?: string) {
   const base = isMarkusMemberProgram(programName)
-    ? '/markus-ai/community'
+    ? '/workspace-community?program=markusai'
     : communityAccess(programName).primaryHref
   return `${base}${base.includes('?') ? '&' : '?'}category=coach${generator ? `&officeGenerator=${generator}` : ''}`
 }

@@ -1,3 +1,4 @@
+import { isMarkusMemberProgram } from "@/lib/markus-member"
 import { EducationalDisclaimer } from '@/components/legal/EducationalDisclaimer'
 import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -56,7 +57,7 @@ const Dashboard = () => {
   const [officeBankSection, setOfficeBankSection] = useState('Bank & cards')
   const openOffice = (target: string, tab?: string, section?: string) => {
     if (target === 'estate') { setActiveTab('estate'); return }
-    if (target === 'courses') { navigate(location.pathname.startsWith('/markus-ai') ? '/markus-ai/courses' : '/courses'); return }
+    if (target === 'courses') { navigate(isMarkusMemberProgram(profile?.program_name) ? '/dashboard/courses' : '/courses'); return }
     setActiveTab('office')
     setOfficeView(target)
     if (tab) setOfficeBankTab(tab)
@@ -121,7 +122,7 @@ const Dashboard = () => {
   return (
     <OfficeProvider open={openOffice} inlineControls>
     <div className="px-4 sm:px-6 lg:px-8 pt-3 pb-6 space-y-4 max-w-full overflow-x-clip">
-      {!location.pathname.startsWith('/markus-ai') && <div className="flex items-center gap-4"><BackToWelcome /></div>}
+      {!isMarkusMemberProgram(profile?.program_name) && <div className="flex items-center gap-4"><BackToWelcome /></div>}
 
       <div className="flex items-center justify-center gap-4">
         <div className="text-center">

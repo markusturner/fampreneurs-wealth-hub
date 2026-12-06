@@ -13,7 +13,7 @@ export const MARKUS_NAV_ICONS: Record<MarkusNavKey, React.ComponentType<{ classN
 export function isMarkusNavActive(href: string, pathname: string, search: string) {
   const [path, query] = href.split('?')
   // Family office tabs and community posts live under their own Markus paths.
-  if (path !== '/markus-ai' && pathname.startsWith(path + '/')) return true
+  if (path !== '/dashboard' && pathname.startsWith(path + '/')) return true
   if (pathname !== path) return false
   return query ? search.includes(query) : true
 }
@@ -23,7 +23,7 @@ export function useShowMarkusNav() {
   const { profile } = useAuth()
   const { isAdminOrOwner } = useIsAdminOrOwner()
   const { pathname } = useLocation()
-  if (isAdminOrOwner) return pathname === '/markus-ai' || pathname.startsWith('/markus-ai/')
+  if (isAdminOrOwner) return false
   return isMarkusMemberProgram(profile?.program_name)
 }
 

@@ -229,9 +229,9 @@ export function AppSidebar({ className }: { className?: string }) {
             </div>
             <div className="space-y-0.5 mb-5">
               <NavItem label="Markus AI" icon={Bot} href={`${primaryHref}${primaryHref.includes('?') ? '&' : '?'}category=coach`} active={currentPath === "/workspace-community" && location.search.includes('category=coach')} />
-              <NavItem label="Voice Call" icon={MARKUS_NAV_ICONS.voice} href="/markus-ai/voice" active={isActive("/markus-ai/voice")} />
-              <NavItem label="Knowledge Base" icon={MARKUS_NAV_ICONS.knowledge} href="/markus-ai/knowledge" active={isActive("/markus-ai/knowledge")} />
-              <NavItem label="Memories" icon={MARKUS_NAV_ICONS.memories} href="/markus-ai/memories" active={isActive("/markus-ai/memories")} />
+              <NavItem label="Voice Call" icon={MARKUS_NAV_ICONS.voice} href="/dashboard/voice" active={isActive("/dashboard/voice")} />
+              <NavItem label="Knowledge Base" icon={MARKUS_NAV_ICONS.knowledge} href="/dashboard/knowledge" active={isActive("/dashboard/knowledge")} />
+              <NavItem label="Memories" icon={MARKUS_NAV_ICONS.memories} href="/dashboard/memories" active={isActive("/dashboard/memories")} />
             </div>
             <div className="mb-1">
               <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Community</p>

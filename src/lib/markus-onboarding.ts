@@ -1,5 +1,5 @@
 // First-login goals form for Markus AI members. Answers are saved once and shared with Markus as a memory.
-export const MARKUS_ONBOARDING_PATH = '/markus-ai/start'
+export const MARKUS_ONBOARDING_PATH = '/dashboard/start'
 
 export const MARKUS_GOALS = [
   'See everything my family owns in one place',

@@ -67,7 +67,7 @@ export const CONSENT_EXEMPT_ROUTES = [
   '/privacy-policy', '/terms-of-service', '/cookie-policy', '/community-guidelines',
   '/dmca', '/disclaimer', '/security', '/contact-support',
   // Markus AI onboarding collects the same consent inside its own form.
-  '/markus-ai/start',
+  '/dashboard/start',
 ]
 
 export function isConsentExemptRoute(pathname: string): boolean {

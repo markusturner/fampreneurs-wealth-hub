@@ -12,7 +12,7 @@ describe('Markus AI members', () => {
     expect(isMarkusMemberProgram(null)).toBe(false)
   })
   it('allows Markus AI, the family office and the Markus community only', () => {
-    expect(markusPathAllowed('/markus-ai', '')).toBe(true)
+    expect(markusPathAllowed('/dashboard/voice', '')).toBe(true)
     expect(markusPathAllowed('/digital-family-office', '')).toBe(true)
     expect(markusPathAllowed('/workspace-community', '?program=markusai')).toBe(true)
     expect(markusPathAllowed('/classroom', '')).toBe(false)
@@ -33,12 +33,12 @@ describe('Markus AI members', () => {
   })
   it('lets Markus members open their own course lessons and Markus tool pages', () => {
     expect(markusPathAllowed('/classroom/abc', '')).toBe(true)
-    expect(markusPathAllowed('/markus-ai/memories', '')).toBe(true)
-    expect(markusPathAllowed('/markus-ai/skills', '')).toBe(true)
+    expect(markusPathAllowed('/dashboard/memories', '')).toBe(true)
+    expect(markusPathAllowed('/dashboard/skills', '')).toBe(true)
   })
   it('left menu follows the requested order and has no Markus AI chat page', () => {
     expect(MARKUS_NAV.map((n) => n.label)).toEqual(['Voice Call', 'Digital Family Office', 'Community', 'Courses', 'Knowledge Base', 'Memories', 'Skills'])
-    expect(MARKUS_NAV.some((n) => n.href === '/markus-ai')).toBe(false)
+    expect(MARKUS_NAV.some((n) => n.href.startsWith('/markus-ai'))).toBe(false)
   })
 })
 
@@ -52,7 +52,7 @@ describe('Markus AI member entry', () => {
 describe('Markus AI member pages', () => {
   it('family office and community stay inside the Markus area', () => {
     const href = (key: string) => MARKUS_NAV.find((i) => i.key === key)?.href
-    expect(href('dfo')).toBe('/markus-ai/family-office')
-    expect(href('community')).toBe('/markus-ai/community')
+    expect(href('dfo')).toBe('/dashboard')
+    expect(href('community')).toBe('/workspace-community?program=markusai')
   })
 })

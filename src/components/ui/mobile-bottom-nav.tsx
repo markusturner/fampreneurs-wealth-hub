@@ -130,8 +130,8 @@ export function MobileBottomNav() {
   const isCommunityActive = location.pathname === '/workspace-community' && !isEventsView
 
   const navItems = isMarkusMember ? [
-    { name: 'Community', href: '/markus-ai/community', icon: MessageSquare },
-    { name: 'Digital Family Office', href: '/markus-ai/family-office', icon: LayoutDashboard },
+    { name: 'Community', href: '/workspace-community?program=markusai', icon: MessageSquare },
+    { name: 'Digital Family Office', href: '/dashboard', icon: LayoutDashboard },
   ] : isVipClient ? [
     { name: 'VIP Weekend Mastermind', href: '/protection-workbook', icon: FileText },
     { name: 'Digital Family Office', href: '/dashboard', icon: LayoutDashboard },

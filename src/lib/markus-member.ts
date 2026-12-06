@@ -14,7 +14,7 @@ export function isMarkusMemberProgram(programName?: string | null): boolean {
   return names.length > 0 && names.every((n) => /^markus ai$/i.test(n))
 }
 
-const ALLOWED_PREFIXES = ['/markus-ai', '/dashboard', '/digital-family-office', '/documents', '/family-constitution', '/calendar', '/members', '/investments', '/profile-settings', '/handoff']
+const ALLOWED_PREFIXES = ['/dashboard', '/digital-family-office', '/documents', '/family-constitution', '/calendar', '/members', '/investments', '/profile-settings', '/handoff']
 
 export function markusPathAllowed(pathname: string, search: string): boolean {
   if (pathname === '/workspace-community') return new URLSearchParams(search).get('program') === MARKUS_COMMUNITY
@@ -25,27 +25,27 @@ export function markusPathAllowed(pathname: string, search: string): boolean {
 
 // Left navigation for Markus-only members, in the order the owner asked for.
 export const MARKUS_NAV = [
-  { key: 'voice', label: 'Voice Call', href: '/markus-ai/voice' },
-  { key: 'dfo', label: 'Digital Family Office', href: '/markus-ai/family-office' },
-  { key: 'community', label: 'Community', href: '/markus-ai/community' },
-  { key: 'courses', label: 'Courses', href: '/markus-ai/courses' },
-  { key: 'knowledge', label: 'Knowledge Base', href: '/markus-ai/knowledge' },
-  { key: 'memories', label: 'Memories', href: '/markus-ai/memories' },
-  { key: 'skills', label: 'Skills', href: '/markus-ai/skills' },
+  { key: 'voice', label: 'Voice Call', href: '/dashboard/voice' },
+  { key: 'dfo', label: 'Digital Family Office', href: '/dashboard' },
+  { key: 'community', label: 'Community', href: '/workspace-community?program=markusai' },
+  { key: 'courses', label: 'Courses', href: '/dashboard/courses' },
+  { key: 'knowledge', label: 'Knowledge Base', href: '/dashboard/knowledge' },
+  { key: 'memories', label: 'Memories', href: '/dashboard/memories' },
+  { key: 'skills', label: 'Skills', href: '/dashboard/skills' },
 ] as const
 export type MarkusNavKey = typeof MARKUS_NAV[number]['key']
 
 // Pinned to the bottom of the Markus menu, apart from the main tools.
-export const MARKUS_GETTING_STARTED = { label: 'Getting Started', href: '/markus-ai/getting-started' } as const
+export const MARKUS_GETTING_STARTED = { label: 'Getting Started', href: '/dashboard/getting-started' } as const
 
 export const MARKUS_GETTING_STARTED_STEPS: { key: MarkusNavKey; title: string; body: string; action: string; href: string }[] = [
-  { key: 'knowledge', title: 'Add to your Knowledge Base', body: 'Upload notes or files about your family and what you own. Markus uses them to give you better answers.', action: 'Open Knowledge Base', href: '/markus-ai/knowledge' },
-  { key: 'dfo', title: 'Set up your Digital Family Office', body: 'List your assets so you can see what you own, what it is worth and what is at risk.', action: 'Open Family Office', href: '/markus-ai/family-office' },
-  { key: 'voice', title: 'Try a voice call', body: 'Talk to Markus out loud, just like a phone call. Your call notes save to your chats.', action: 'Start a call', href: '/markus-ai/voice' },
-  { key: 'courses', title: 'Watch a course', body: 'Learn the basics of mapping and protecting your family wealth at your own pace.', action: 'Open Courses', href: '/markus-ai/courses' },
-  { key: 'community', title: 'Introduce yourself', body: 'Say hello to other members in the private Markus AI community.', action: 'Open Community', href: '/markus-ai/community' },
-  { key: 'skills', title: 'Make your own skill', body: 'Create a skill so Markus handles a task the way you like it, every time.', action: 'Open Skills', href: '/markus-ai/skills' },
-  { key: 'memories', title: 'Check your memories', body: 'See what Markus remembers about you. You can edit, delete or turn memory off.', action: 'Open Memories', href: '/markus-ai/memories' },
+  { key: 'knowledge', title: 'Add to your Knowledge Base', body: 'Upload notes or files about your family and what you own. Markus uses them to give you better answers.', action: 'Open Knowledge Base', href: '/dashboard/knowledge' },
+  { key: 'dfo', title: 'Set up your Digital Family Office', body: 'List your assets so you can see what you own, what it is worth and what is at risk.', action: 'Open Family Office', href: '/dashboard' },
+  { key: 'voice', title: 'Try a voice call', body: 'Talk to Markus out loud, just like a phone call. Your call notes save to your chats.', action: 'Start a call', href: '/dashboard/voice' },
+  { key: 'courses', title: 'Watch a course', body: 'Learn the basics of mapping and protecting your family wealth at your own pace.', action: 'Open Courses', href: '/dashboard/courses' },
+  { key: 'community', title: 'Introduce yourself', body: 'Say hello to other members in the private Markus AI community.', action: 'Open Community', href: '/workspace-community?program=markusai' },
+  { key: 'skills', title: 'Make your own skill', body: 'Create a skill so Markus handles a task the way you like it, every time.', action: 'Open Skills', href: '/dashboard/skills' },
+  { key: 'memories', title: 'Check your memories', body: 'See what Markus remembers about you. You can edit, delete or turn memory off.', action: 'Open Memories', href: '/dashboard/memories' },
 ]
 
 // Mirrors the server's community rule: any account whose program list names Markus AI

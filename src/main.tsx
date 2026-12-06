@@ -37,7 +37,6 @@ import SOPs from "./pages/SOPs";
 import SOPDetail from "./pages/SOPDetail";
 import WorkspaceMembers from "./pages/WorkspaceMembers";
 import WorkspaceCalendar from "./pages/WorkspaceCalendar";
-import { MarkusFamilyOfficePage, MarkusCommunityPage } from "./pages/MarkusSpaces";
 import MarkusGettingStarted from "./pages/MarkusGettingStarted";
 import { MarkusVoicePage, MarkusCoursesPage, MarkusKnowledgePage, MarkusMemoriesPage, MarkusSkillsPage } from "./pages/MarkusTools";
 import MarkusOnboarding from "./pages/MarkusOnboarding";
@@ -169,16 +168,14 @@ function AppWithNotifications() {
         <Route path="/sops/:sopId" element={<WithLayout><SOPDetail /></WithLayout>} />
         <Route path="/workspace-members" element={<WithLayout><WorkspaceMembers /></WithLayout>} />
         <Route path="/workspace-calendar" element={<WithLayout><WorkspaceCalendar /></WithLayout>} />
-        <Route path="/markus-ai/start" element={<MarkusOnboarding />} />
-        <Route path="/markus-ai" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/markus-ai/voice" element={<WithLayout><MarkusVoicePage /></WithLayout>} />
-        <Route path="/markus-ai/family-office" element={<WithLayout><MarkusFamilyOfficePage /></WithLayout>} />
-        <Route path="/markus-ai/community" element={<WithLayout><MarkusCommunityPage /></WithLayout>} />
-        <Route path="/markus-ai/courses" element={<WithLayout><MarkusCoursesPage /></WithLayout>} />
-        <Route path="/markus-ai/knowledge" element={<WithLayout><MarkusKnowledgePage /></WithLayout>} />
-        <Route path="/markus-ai/memories" element={<WithLayout><MarkusMemoriesPage /></WithLayout>} />
-        <Route path="/markus-ai/skills" element={<WithLayout><MarkusSkillsPage /></WithLayout>} />
-        <Route path="/markus-ai/getting-started" element={<WithLayout><MarkusGettingStarted /></WithLayout>} />
+        <Route path="/dashboard/start" element={<MarkusOnboarding />} />
+        <Route path="/markus-ai/*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/dashboard/voice" element={<WithLayout><MarkusVoicePage /></WithLayout>} />
+        <Route path="/dashboard/courses" element={<WithLayout><MarkusCoursesPage /></WithLayout>} />
+        <Route path="/dashboard/knowledge" element={<WithLayout><MarkusKnowledgePage /></WithLayout>} />
+        <Route path="/dashboard/memories" element={<WithLayout><MarkusMemoriesPage /></WithLayout>} />
+        <Route path="/dashboard/skills" element={<WithLayout><MarkusSkillsPage /></WithLayout>} />
+        <Route path="/dashboard/getting-started" element={<WithLayout><MarkusGettingStarted /></WithLayout>} />
         <Route path="/messenger" element={<Navigate to="/workspace-community" replace />} />
         <Route path="/onboarding-submissions" element={<WithLayout><OnboardingSubmissions /></WithLayout>} />
         <Route path="/courses" element={<WithLayout><Courses /></WithLayout>} />
