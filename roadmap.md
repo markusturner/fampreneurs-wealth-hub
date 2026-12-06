@@ -1,5 +1,13 @@
 # Roadmap
 
+## Email-code sign-in and software entry
+- [x] Replace the main password form with an email and six-digit code sign-in
+- [x] Simplify Welcome to one Enter button while preserving setup and access rules
+- [x] Show the desktop left navigation with Community above Content and existing categories
+- [x] Tell invited members to enter their email and wait for an email code
+- [x] Run 41 focused tests and sample desktop email-code, Enter, and community-switching checks with no page errors; preview build OK
+- [ ] Verify real email-code delivery and invited-member login with an actual inbox; sample browser auth used mocked responses
+
 ## Banking sign-in rejection
 - [x] Send an explicit member token for banking calls and refresh/retry once on a rejected token
 - [x] Wait for sign-in recovery before requesting private connection status; preserve server authentication

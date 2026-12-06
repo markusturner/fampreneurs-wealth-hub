@@ -15,7 +15,7 @@
 - Setup redirects require a loaded profile and successful role/completion reads; query failures stay unknown rather than marking users incomplete. Why: failed identity reads must not send returning members or owners into onboarding.
 - Profile security phone/app enrollment uses Supabase Auth MFA verification, never custom OTP hashes or external QR services; onboarding email identity verification stays separate from login MFA enforcement.
 - AuthContext holds route guards during deduplicated server-validated recovery using `session-persistence`; preserve backups on transient failures but discard rejected tokens. Why: recovery must finish before navigation and must never bypass revocation.
-- Login handlers never clear auth storage or sign out before password login; personal/expiry logout uses local scope, while explicit account-security lockdown retains global scope and clears the backup. Why: signing in or out on one device must not revoke unrelated device sessions.
+- Login handlers never clear auth storage or sign out before email-code login; personal/expiry logout uses local scope, while explicit account-security lockdown retains global scope and clears the backup. Why: signing in or out on one device must not revoke unrelated device sessions.
 
 - The session recovery token is mirrored to IndexedDB and native app storage and reseeds localStorage when it is wiped; every copy is cleared on personal logout or security lockdown. Why: republishing or app updates can erase web storage, and copies only request server-validated refreshes.
 
@@ -23,11 +23,10 @@
 - Keep the mastermind navigation destination on the existing protection-workbook route and use workbook eligibility helpers rather than creating community records; this preserves workbook submissions and onboarding.
 - Account Record All Forms reads workbook submissions from the existing user-scoped trust_submissions query and separates completed workbooks from other trust forms; this includes past and future submissions without duplicating private records.
 
-## Welcome AI chat
-- Markus replies use shared Markdown presentation blocks on Welcome, Coach Markus and AI Chat; stored messages stay untouched. Why: old chats gain readability without rewrites.
-- History navigation uses an inline bounded list, not a portal or overlay, so opening history cannot cover the welcome content or composer. This navigation-only change leaves transcript, composer, and chat transport intact.
-- Welcome chat uses the existing chat_projects, chat_conversations, and ai_chat_history tables with the rachel persona and explicit user filters, so its projects and history stay shared with the full AI chat page.
-- Community Coach Markus reuses useWelcomeChat/WelcomeChatLibrary private conversations; never public posts. Why: shared history and folders.
+## Software entry and Markus chat
+- Desktop Welcome has one Enter button to /dashboard, without community, content, family-office or chat choices. AppLayout renders AppSidebar for non-Markus desktop pages and MarkusSidebar for Markus areas; Content keeps the original /classroom route.
+- Markus replies use shared Markdown presentation blocks on Coach Markus and AI Chat; stored messages stay untouched. History navigation stays inline and bounded, leaving transcripts, composers and chat transport intact.
+- Markus chats use the existing chat_projects, chat_conversations, and ai_chat_history tables with the rachel persona and explicit user filters. Community Coach Markus reuses useWelcomeChat/WelcomeChatLibrary private conversations, never public posts.
 - Mobile Welcome redirects through the shared mobile-entry helper after account setup checks; keep VIP and software-only destinations separate to preserve access restrictions.
 
 ## Community presentation

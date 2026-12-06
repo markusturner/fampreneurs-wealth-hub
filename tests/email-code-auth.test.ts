@@ -1,0 +1,34 @@
+import { expect, test } from 'bun:test'
+import { isCompleteEmailCode, normalizeEmailCode, normalizeLoginEmail, requestEmailCode, verifyEmailCode, type EmailCodeAuthClient } from '../src/lib/email-code-auth'
+
+function fixture() {
+  const calls: { signIn?: any; verify?: any } = {}
+  const client: EmailCodeAuthClient = {
+    auth: {
+      signInWithOtp: async (options) => { calls.signIn = options; return { data: {}, error: null } },
+      verifyOtp: async (options) => { calls.verify = options; return { data: { user: { id: 'member' } }, error: null } },
+    },
+  }
+  return { client, calls }
+}
+
+test('email sign-in normalizes the address and never creates a new account', async () => {
+  const { client, calls } = fixture()
+  await requestEmailCode(client, '  MEMBER@Example.COM ')
+  expect(calls.signIn).toEqual({ email: 'member@example.com', options: { shouldCreateUser: false } })
+})
+
+test('email code accepts six digits and removes spaces or pasted punctuation', async () => {
+  const { client, calls } = fixture()
+  await verifyEmailCode(client, ' MEMBER@example.com ', '123-456')
+  expect(calls.verify).toEqual({ email: 'member@example.com', token: '123456', type: 'email' })
+  expect(normalizeEmailCode('12ab3456789')).toBe('123456')
+  expect(isCompleteEmailCode('123456')).toBe(true)
+})
+
+test('incomplete email codes never reach the auth service', async () => {
+  const { client, calls } = fixture()
+  await expect(verifyEmailCode(client, 'member@example.com', '12345')).rejects.toThrow('6-digit')
+  expect(calls.verify).toBeUndefined()
+  expect(isCompleteEmailCode('12345')).toBe(false)
+})

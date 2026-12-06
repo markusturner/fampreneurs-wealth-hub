@@ -109,7 +109,7 @@ export default function SignUp() {
             code: affiliateRef, email, visitor_id: visitorId, user_id: data?.userId ?? null,
           })
         }
-        toast({ title: "Account created!", description: "A temporary password has been emailed to the user." })
+        toast({ title: "Account created!", description: "Invitation sent. They can sign in with their email and an email code." })
         setEmail(''); setFirstName(''); setLastName('')
         setSelectedProgram(''); setSelectedPriceIndex(''); setPaymentMethod(''); setZipCode('')
         return

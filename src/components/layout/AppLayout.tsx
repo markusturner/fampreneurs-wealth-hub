@@ -204,7 +204,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           <DfoDemoToggle />
         </div>
       )}
-      {showMarkusNav && <MarkusSidebar className="hidden md:flex" />}
+      {showMarkusNav ? <MarkusSidebar className="hidden md:flex" /> : <AppSidebar className="hidden md:flex shrink-0" />}
       {/* Main content area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile top bar */}

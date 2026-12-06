@@ -53,10 +53,7 @@ const handler = async (req: Request): Promise<Response> => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Get frontend URL from environment or construct from Supabase URL
-    const frontendUrl = Deno.env.get('FRONTEND_URL') || 
-      Deno.env.get('SUPABASE_URL')?.replace('.supabase.co', '.lovableproject.com') || 
-      'https://27136ee7-1259-4a9a-9864-1109582fab4d.lovableproject.com';
+    const frontendUrl = Deno.env.get('FRONTEND_URL') || 'https://truheirs.app';
 
     // Use verified sender if provided, otherwise fall back to Resend sandbox sender
     const fromAddress = Deno.env.get('RESEND_FROM_EMAIL') || 'onboarding@resend.dev';
@@ -118,45 +115,18 @@ const handler = async (req: Request): Promise<Response> => {
     let emailData, emailError;
 
     if (isResend) {
-      // For resend, generate a secure password reset link
-      const { data: resetLinkData, error: resetLinkError } = await supabase.auth.admin.generateLink({
-        type: 'recovery',
-        email: email,
-        options: {
-          redirectTo: `${frontendUrl}/auth/family`
-        }
-      });
-
-      if (resetLinkError) {
-        console.error('Error generating reset link:', resetLinkError);
-        return new Response(
-          JSON.stringify({
-            success: false,
-            code: 'RESET_LINK_FAILED',
-            error: 'Failed to generate password reset link'
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-        );
-      }
-
-      // Send resend invitation email with password reset link
       const resetResponse = await resend.emails.send({
         from: fromAddress,
         to: email,
-        subject: `Set your password - Fampreneurs Family Office`,
-        
-        text: `Dear ${fullName},\n\n${inviterName} has resent your invitation to join as ${familyPosition}.\n\nTo set your password and access your account, click the link below:\n${resetLinkData.properties?.action_link}\n\nThis link will expire in 1 hour for security.\n\nIf you have trouble accessing your account, please contact your family office administrator.`,
+        subject: `Your TruHeirs Family Office invitation`,
+        text: `Dear ${fullName},\n\n${inviterName} has resent your invitation to join as ${familyPosition}.\n\nTo log in, enter ${email} and your family secret code, then wait for a 6-digit code in your email. Enter that code on the sign-in page.\n\nSign in: ${frontendUrl}/auth/family\n\nIf you have trouble accessing your account, please contact your family office administrator.`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 16px; color:#222;">
             <p>Dear ${fullName},</p>
             <p><strong>${inviterName}</strong> has resent your invitation to join the family office platform as a <strong>${familyPosition}</strong>.</p>
-            <p>To set your password and access your account, click the button below:</p>
-            <p>
-              <a href="${resetLinkData.properties?.action_link}" style="display:inline-block; background:#0a66c2; color:#fff; padding:12px 24px; text-decoration:none; border-radius:6px; font-weight:bold;">Set Your Password</a>
-            </p>
-            <p style="margin-top:16px; font-size:12px; color:#666;">
-              This link will expire in 1 hour for security. If you have trouble accessing your account, please contact your family office administrator.
-            </p>
+            <p><strong>How to log in:</strong> Enter <strong>${email}</strong> and your family secret code, wait for a 6-digit code in your email, then enter that code on the sign-in page.</p>
+            <p><a href="${frontendUrl}/auth/family" style="display:inline-block; background:#ffb500; color:#290a52; padding:12px 24px; text-decoration:none; border-radius:6px; font-weight:bold;">Get My Email Code</a></p>
+            <p style="margin-top:16px; font-size:12px; color:#666;">If you have trouble accessing your account, please contact your family office administrator.</p>
           </div>
         `,
       });
@@ -180,18 +150,15 @@ const handler = async (req: Request): Promise<Response> => {
       const inviteResponse = await resend.emails.send({
         from: fromAddress,
         to: email,
-        subject: `You're invited to join Fampreneurs Family Office, ${firstName}`,
-        
-        text: `Dear ${fullName},\n\n${inviterName} invited you to join as ${familyPosition}.\n\nEmail: ${email}\nTemporary password: ${tempPassword}${familyCode ? `\nFamily Secret Code: ${familyCode}` : ''}\n\nSign in: ${frontendUrl}/auth/family\n\nFor security, change your password after first login.`,
+        subject: `You're invited to join TruHeirs Family Office, ${firstName}`,
+        text: `Dear ${fullName},\n\n${inviterName} invited you to join as ${familyPosition}.\n\nEmail: ${email}${familyCode ? `\nFamily Secret Code: ${familyCode}` : ''}\n\nTo log in, enter your email and family secret code, then wait for a 6-digit code in your email. Enter that code on the sign-in page.\n\nSign in: ${frontendUrl}/auth/family`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 16px; color:#222;">
             <p>Dear ${fullName},</p>
             <p><strong>${inviterName}</strong> invited you to join the family office platform as a <strong>${familyPosition}</strong>.</p>
-            <p><strong>Email:</strong> ${email}<br/><strong>Temporary Password:</strong> <code style="background:#f2f4f7; padding:2px 6px; border-radius:4px;">${tempPassword}</code>${familyCode ? `<br/><strong>Family Secret Code:</strong> <code style="background:#f2f4f7; padding:2px 6px; border-radius:4px;">${familyCode}</code>` : ''}</p>
-            <p>
-              <a href="${frontendUrl}/auth/family" style="display:inline-block; background:#ffb500; color:#290a52; padding:10px 16px; text-decoration:none; border-radius:6px; font-weight:bold;">Sign in</a>
-            </p>
-            <p style="margin-top:12px;">For security, please change your password after your first login.</p>
+            <p><strong>Email:</strong> ${email}${familyCode ? `<br/><strong>Family Secret Code:</strong> <code style="background:#f2f4f7; padding:2px 6px; border-radius:4px;">${familyCode}</code>` : ''}</p>
+            <p><strong>How to log in:</strong> Enter your email${familyCode ? ' and family secret code' : ''}, wait for a 6-digit code in your email, then enter that code on the sign-in page.</p>
+            <p><a href="${frontendUrl}/auth/family" style="display:inline-block; background:#ffb500; color:#290a52; padding:10px 16px; text-decoration:none; border-radius:6px; font-weight:bold;">Get My Email Code</a></p>
           </div>
         `,
       });

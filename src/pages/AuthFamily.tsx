@@ -1,83 +1,93 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
-import { Loader2, Eye, EyeOff } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
-import { RecoveryDialog } from '@/components/auth/recovery-dialog'
+import { Loader2 } from 'lucide-react'
+import { isCompleteEmailCode, normalizeEmailCode, requestEmailCode, verifyEmailCode } from '@/lib/email-code-auth'
 
 export default function AuthFamily() {
   const [isLoading, setIsLoading] = useState(false)
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  const [code, setCode] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
   const [familySecretCode, setFamilySecretCode] = useState('')
   const { toast } = useToast()
-  const navigate = useNavigate()
 
   useEffect(() => {
     const checkUser = async () => {
       const { data: { session } } = await supabase.auth.getSession()
-      if (session) {
-        window.location.href = '/welcome'
-      }
+      if (session) window.location.href = '/welcome'
     }
     checkUser()
   }, [])
 
-  const handleSignIn = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-
+  const validateFamilyCode = async () => {
     try {
-      if (familySecretCode) {
-        try {
-          const { data: codeValidation, error: codeError } = await supabase.functions.invoke(
-            'validate-family-code',
-            {
-              body: {
-                code: familySecretCode.toUpperCase().trim(),
-                ip_address: null,
-                user_agent: navigator.userAgent
-              }
-            }
-          )
-          if (codeError || !codeValidation?.success) {
-            toast({
-              title: "Invalid Family Code",
-              description: codeValidation?.message || "The family secret code is invalid or has expired.",
-              variant: "destructive",
-            })
-            return
-          }
-        } catch (codeError) {
-          toast({ title: "Code Validation Failed", description: "Unable to validate family secret code. Please try again.", variant: "destructive" })
-          return
-        }
+      const { data, error } = await supabase.functions.invoke('validate-family-code', {
+        body: {
+          code: familySecretCode.toUpperCase().trim(),
+          ip_address: null,
+          user_agent: navigator.userAgent,
+        },
+      })
+      if (error || !data?.success) {
+        toast({
+          title: 'Invalid Family Code',
+          description: data?.message || 'The family secret code is invalid or has expired.',
+          variant: 'destructive',
+        })
+        return false
       }
+      return true
+    } catch {
+      toast({ title: 'Code Validation Failed', description: 'Unable to validate family secret code. Please try again.', variant: 'destructive' })
+      return false
+    }
+  }
 
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+  const sendCode = async () => {
+    if (!await validateFamilyCode()) return false
+    const { error } = await requestEmailCode(supabase, email)
+    if (error) {
+      toast({ title: 'Could not send code', description: error.message, variant: 'destructive' })
+      return false
+    }
+    setCodeSent(true)
+    setCode('')
+    toast({ title: 'Check your email', description: `We sent a 6-digit code to ${email.trim()}.` })
+    return true
+  }
 
-      if (error) {
-        const friendlyMessage = error.message === "Invalid login credentials"
-          ? "Incorrect email or password. If your credentials were recently resent, please check your latest email for the updated password."
-          : error.message;
-        toast({ title: "Sign in failed", description: friendlyMessage, variant: "destructive" })
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setIsLoading(true)
+    try {
+      if (!codeSent) {
+        await sendCode()
         return
       }
-
-      if (data.user) {
-        toast({ title: "Welcome back!", description: "Successfully signed in to your family dashboard." })
+      const { data, error } = await verifyEmailCode(supabase, email, code)
+      if (error) {
+        toast({ title: 'Could not log in', description: 'That code is invalid or expired. Request a new code and try again.', variant: 'destructive' })
+        return
+      }
+      if (data.user || data.session) {
+        toast({ title: 'Welcome back!', description: 'Your email code was accepted.' })
         window.location.href = '/welcome'
       }
     } catch (error) {
-      toast({ title: "Something went wrong", description: "Please try again later.", variant: "destructive" })
+      toast({ title: 'Something went wrong', description: error instanceof Error ? error.message : 'Please try again later.', variant: 'destructive' })
     } finally {
       setIsLoading(false)
     }
+  }
+
+  const resendCode = async () => {
+    setIsLoading(true)
+    try { await sendCode() } finally { setIsLoading(false) }
   }
 
   return (
@@ -85,43 +95,59 @@ export default function AuthFamily() {
       <Card className="w-full max-w-md shadow-soft relative">
         <CardHeader className="text-center">
           <div className="mx-auto w-20 h-20 rounded-full flex items-center justify-center mb-4">
-            <img
-              src="/lovable-uploads/cb7af8d2-0809-4d9d-8fa4-acfb507144de.png"
-              alt="TruHeirs Logo"
-              className="w-20 h-20 object-contain"
-            />
+            <img src="/lovable-uploads/cb7af8d2-0809-4d9d-8fa4-acfb507144de.png" alt="TruHeirs Logo" className="w-20 h-20 object-contain" />
           </div>
           <CardTitle className="text-2xl font-bold">TruHeirs</CardTitle>
           <CardDescription>Family Member Sign In</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSignIn} className="space-y-3">
-            <p className="text-[10px] text-muted-foreground leading-tight">Use credentials sent to your email by your Family Office.</p>
-            <div className="space-y-1.5">
-              <Label htmlFor="signin-email" className="text-sm">Email</Label>
-              <Input id="signin-email" type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading} className="h-9" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="signin-password" className="text-sm">Password</Label>
-              <div className="relative">
-                <Input id="signin-password" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={isLoading} className="h-9 pr-10" />
-                <button type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" tabIndex={-1}>
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <p className="text-[10px] text-muted-foreground leading-tight" aria-live="polite">
+              {codeSent
+                ? `Enter the 6-digit code sent to ${email.trim()}.`
+                : 'Use the email and family secret code from your invitation, then wait for an email code.'}
+            </p>
+            {codeSent ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="signin-code" className="text-sm">Email code</Label>
+                <Input
+                  id="signin-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  placeholder="6-digit code"
+                  value={code}
+                  onChange={(event) => setCode(normalizeEmailCode(event.target.value))}
+                  required
+                  autoFocus
+                  disabled={isLoading}
+                  className="h-9 text-center tracking-[0.4em]"
+                />
               </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="family-secret-code" className="text-sm">Family Secret Code *</Label>
-              <Input id="family-secret-code" type="text" placeholder="Enter family secret code" value={familySecretCode} onChange={(e) => setFamilySecretCode(e.target.value.toUpperCase())} required disabled={isLoading} className="font-mono h-9" maxLength={12} />
-              <p className="text-[10px] text-muted-foreground leading-tight pt-0.5">Provided by your family administrator</p>
-            </div>
-            <div className="flex justify-center pt-1">
-              <RecoveryDialog />
-            </div>
-            <Button type="submit" className="w-full h-9" style={{ backgroundColor: '#ffb500', color: '#290a52' }} disabled={isLoading}>
+            ) : (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="signin-email" className="text-sm">Email</Label>
+                  <Input id="signin-email" type="email" autoComplete="email" placeholder="Enter your email" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={isLoading} className="h-9" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="family-secret-code" className="text-sm">Family Secret Code *</Label>
+                  <Input id="family-secret-code" type="text" placeholder="Enter family secret code" value={familySecretCode} onChange={(event) => setFamilySecretCode(event.target.value.toUpperCase())} required disabled={isLoading} className="font-mono h-9" maxLength={12} />
+                  <p className="text-[10px] text-muted-foreground leading-tight pt-0.5">Provided by your family administrator</p>
+                </div>
+              </>
+            )}
+            <Button type="submit" className="w-full h-9 bg-secondary text-secondary-foreground hover:bg-secondary/90" disabled={isLoading || (codeSent && !isCompleteEmailCode(code))}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Sign In (Family Member)
+              {codeSent ? 'Log in' : 'Email me a code'}
             </Button>
+            {codeSent && (
+              <button type="button" onClick={resendCode} disabled={isLoading} className="w-full text-xs text-muted-foreground underline-offset-4 hover:text-secondary hover:underline disabled:opacity-50">
+                Resend code
+              </button>
+            )}
           </form>
         </CardContent>
       </Card>

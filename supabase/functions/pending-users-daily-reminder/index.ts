@@ -42,22 +42,22 @@ Deno.serve(async (req) => {
       const name = u.first_name || u.display_name || "there";
       const html = `<!doctype html><html><body style="font-family:Inter,Arial,sans-serif;background:#f6f3ec;padding:24px;color:#290a52;">
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px;">
-    <h1 style="color:#290a52;margin:0 0 12px;font-size:22px;">Hi ${name}, finish setting up your TruHeirs account 👋</h1>
+    <h1 style="color:#290a52;margin:0 0 12px;font-size:22px;">Hi ${name}, finish setting up your TruHeirs account</h1>
     <p style="font-size:15px;line-height:1.5;">You have not joined the TruHeirs community yet. It only takes a few minutes, and you get access to your courses, coaching calls, and the member community.</p>
     <div style="background:#f6f3ec;border-radius:12px;padding:16px;margin:20px 0;">
       <p style="margin:0 0 8px;font-weight:700;font-size:14px;">How to sign in</p>
       <ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;">
         <li>Go to <a href="https://truheirs.app/auth" style="color:#2eb2ff;">truheirs.app/auth</a></li>
-        <li>Use this email as your username: <strong>${u.email}</strong></li>
-        <li>Enter the temporary password we sent you. Lost it? Click "Forgot password" to make a new one.</li>
+        <li>Enter this email: <strong>${u.email}</strong></li>
+        <li>Wait for a 6-digit code in your email, then enter that code to log in.</li>
         <li>Finish the short setup steps to join your community.</li>
       </ol>
     </div>
     <p style="text-align:center;margin:28px 0;">
       <a href="https://truheirs.app/auth" style="background:#ffb500;color:#290a52;text-decoration:none;font-weight:700;padding:14px 28px;border-radius:999px;display:inline-block;">Finish My Setup</a>
     </p>
-    <p style="font-size:13px;color:#666;">If you've already finished, you can ignore this email. Reply if you need help — we're here for you.</p>
-    <p style="font-size:13px;color:#666;margin-top:24px;">— The TruHeirs Team</p>
+    <p style="font-size:13px;color:#666;">If you've already finished, you can ignore this email. Reply if you need help. We're here for you.</p>
+    <p style="font-size:13px;color:#666;margin-top:24px;">The TruHeirs Team</p>
   </div>
 </body></html>`;
 

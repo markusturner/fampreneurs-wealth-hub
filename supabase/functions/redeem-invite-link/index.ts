@@ -80,7 +80,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           error: alreadyUsed
-            ? "This invite was already used. Please sign in with your email and password."
+            ? "This invite was already used. Please sign in with your email and an email code."
             : "This invite has been revoked.",
         }),
         { status: 410, headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -95,7 +95,7 @@ serve(async (req) => {
     }
 
     if (invite.max_uses != null && invite.uses_count >= invite.max_uses) {
-      return new Response(JSON.stringify({ error: "This invite was already used. Please sign in with your email and password." }), {
+      return new Response(JSON.stringify({ error: "This invite was already used. Please sign in with your email and an email code." }), {
         status: 410,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -413,17 +413,16 @@ serve(async (req) => {
         await resend.emails.send({
           from: "TruHeirs <noreply@truheirs.app>",
           to: [email],
-          subject: "Welcome to TruHeirs — Your login credentials",
+          subject: "Welcome to TruHeirs - Your invitation",
           html: `
             <div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;color:#290a52;">
               <h1 style="color:#290a52;">Welcome, ${firstName}!</h1>
-              <p>Your TruHeirs account has been created via community invite. Sign in using the credentials below:</p>
+              <p>Your TruHeirs account has been created through your community invite.</p>
               <div style="background:#f5f1ff;padding:16px;border-radius:8px;margin:20px 0;">
-                <p style="margin:4px 0;"><strong>Email:</strong> ${email}</p>
-                <p style="margin:4px 0;"><strong>Temporary password:</strong> <code style="background:#fff;padding:4px 8px;border-radius:4px;">${tempPassword}</code></p>
+                <p style="margin:4px 0;"><strong>Your login email:</strong> ${email}</p>
+                <p style="margin:12px 0 4px;"><strong>How to log in:</strong> Enter this email on the sign-in page, wait for a 6-digit code in your email, then enter that code.</p>
               </div>
-              <p><a href="https://truheirs.app/auth" style="background:#ffb500;color:#290a52;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">Sign In</a></p>
-              <p style="color:#666;font-size:13px;margin-top:24px;">Please change your password after signing in.</p>
+              <p><a href="https://truheirs.app/auth" style="background:#ffb500;color:#290a52;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">Get My Email Code</a></p>
             </div>
           `,
         });
@@ -433,7 +432,7 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, userId, tempPassword, message: "Account created — check your email for login credentials." }),
+      JSON.stringify({ success: true, userId, tempPassword, message: "Account created. Check your email for sign-in instructions." }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e: any) {

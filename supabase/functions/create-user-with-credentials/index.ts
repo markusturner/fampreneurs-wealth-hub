@@ -283,7 +283,7 @@ const handler = async (req: Request): Promise<Response> => {
       try {
         const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
         
-        const loginUrl = "https://fampreneurs-wealth-hub.lovable.app/auth";
+        const loginUrl = "https://truheirs.app/auth";
         
         const emailHtml = isBulkInvite
           ? `
@@ -324,17 +324,13 @@ const handler = async (req: Request): Promise<Response> => {
                   <p style="margin: 10px 0 0; opacity: 0.9;">Complete your profile to get started</p>
                 </div>
                 <div class="content">
-                  <p style="font-size: 16px;">Hi there! 👋</p>
-                  <p style="font-size: 16px;">You've been invited to join the TruHeirs platform${programName ? ` as part of the <strong>${programName}</strong> program` : ''}. Your temporary login credentials are below.</p>
+                  <p style="font-size: 16px;">Hi there!</p>
+                  <p style="font-size: 16px;">You've been invited to join the TruHeirs platform${programName ? ` as part of the <strong>${programName}</strong> program` : ''}. Use your invited email to receive a one-time login code.</p>
                   
                   <div class="credentials">
                     <div class="credential-item">
-                      <div class="label">Email:</div>
+                      <div class="label">Your invited email:</div>
                       <div class="value">${email}</div>
-                    </div>
-                    <div class="credential-item">
-                      <div class="label">Temporary Password:</div>
-                      <div class="value">${tempPassword}</div>
                     </div>
                   </div>
 
@@ -343,23 +339,23 @@ const handler = async (req: Request): Promise<Response> => {
                      <table role="presentation" class="steps-table">
                        <tr class="step-row">
                          <td class="step-number-cell"><span class="step-number">1</span></td>
-                         <td class="step-text">Log in with the credentials above</td>
+                         <td class="step-text">Enter your invited email, then wait for a <strong>6-digit code</strong> in your email</td>
                        </tr>
                        <tr class="step-row">
                          <td class="step-number-cell"><span class="step-number">2</span></td>
-                         <td class="step-text">Complete your onboarding by entering your <strong>first name</strong>, <strong>last name</strong>, <strong>email</strong>, <strong>phone number</strong>, <strong>t-shirt size</strong>, and <strong>mailing address</strong></td>
+                         <td class="step-text">Enter that email code to log in</td>
                        </tr>
                        <tr class="step-row">
                          <td class="step-number-cell"><span class="step-number">3</span></td>
-                         <td class="step-text">Sign your <strong>Program Agreement</strong></td>
+                         <td class="step-text">Complete your onboarding by entering your <strong>first name</strong>, <strong>last name</strong>, <strong>email</strong>, <strong>phone number</strong>, <strong>t-shirt size</strong>, and <strong>mailing address</strong></td>
                        </tr>
                        <tr class="step-row">
                          <td class="step-number-cell"><span class="step-number">4</span></td>
-                         <td class="step-text">Upload your <strong>profile photo</strong></td>
+                         <td class="step-text">Sign your <strong>Program Agreement</strong></td>
                        </tr>
                        <tr class="step-row">
                          <td class="step-number-cell"><span class="step-number">5</span></td>
-                         <td class="step-text"><strong style="color: #e53e3e;">⚠️ Change your password immediately</strong> for security — go to Profile Settings after logging in</td>
+                         <td class="step-text">Upload your <strong>profile photo</strong></td>
                        </tr>
                      </table>
                    </div>
@@ -411,16 +407,12 @@ const handler = async (req: Request): Promise<Response> => {
                 </div>
                 <div class="content">
                   <p style="font-size: 16px;">Hi ${firstName},</p>
-                  <p style="font-size: 16px;">${isExistingUser ? 'Your login credentials have been updated' : 'Your account has been created'}. Below are your login credentials:</p>
+                  <p style="font-size: 16px;">${isExistingUser ? 'Your TruHeirs access has been updated' : 'Your TruHeirs account has been created'}.</p>
                   
                   <div class="credentials">
                     <div class="credential-item">
-                      <div class="label">Email:</div>
+                      <div class="label">Your login email:</div>
                       <div class="value">${email}</div>
-                    </div>
-                    <div class="credential-item">
-                      <div class="label">Temporary Password:</div>
-                      <div class="value">${tempPassword}</div>
                     </div>
                     <div class="credential-item">
                       <div class="label">Role:</div>
@@ -428,7 +420,7 @@ const handler = async (req: Request): Promise<Response> => {
                     </div>
                   </div>
 
-                  <p style="font-size: 16px;"><strong>Important:</strong> Please change your password after your first login for security purposes.</p>
+                  <p style="font-size: 16px;"><strong>How to log in:</strong> Enter this email on the sign-in page, wait for a 6-digit code in your email, then enter that code.</p>
                   
                   <div class="button-container">
                     <a href="${loginUrl}" class="button">
@@ -449,7 +441,7 @@ const handler = async (req: Request): Promise<Response> => {
         const { error: emailError } = await resend.emails.send({
           from: "TruHeirs <noreply@truheirs.app>",
           to: [email],
-          subject: isBulkInvite ? "You're Invited to TruHeirs — Complete Your Profile" : "Your Account Credentials - TruHeirs",
+          subject: isBulkInvite ? "You're Invited to TruHeirs - Complete Your Profile" : "Your TruHeirs Invitation",
           html: emailHtml,
         });
 

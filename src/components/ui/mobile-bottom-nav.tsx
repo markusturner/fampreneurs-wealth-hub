@@ -140,7 +140,7 @@ export function MobileBottomNav() {
     { name: 'Markus AI', href: '/markus-ai', icon: Bot },
     { name: 'Calendar', href: calendarHref, icon: Calendar, isCalendar: true },
     { name: 'Community', href: communityHref, icon: MessageSquare, isCommunity: true },
-    { name: 'Classroom', href: classroomHref, icon: BookOpen },
+    { name: 'Content', href: classroomHref, icon: BookOpen },
   ]
 
 

@@ -37,7 +37,6 @@ export default function InviteAccept() {
   const [done, setDone] = useState(false)
   const [pin, setPin] = useState('')
   const [accountMode, setAccountMode] = useState<'new' | 'existing'>('new')
-  const [tempPassword, setTempPassword] = useState<string | null>(null)
 
 
   const directSubmit = async (e: React.FormEvent) => {
@@ -101,7 +100,6 @@ export default function InviteAccept() {
       })
       return
     }
-    setTempPassword(data.tempPassword ?? null)
     setDone(true)
   }
 
@@ -149,25 +147,10 @@ export default function InviteAccept() {
           <div className="text-center space-y-4">
             <CheckCircle2 className="h-12 w-12 text-secondary mx-auto" />
             <h1 className="text-xl font-semibold">You're in!</h1>
-            {accountMode === 'existing' ? (
-              <p className="text-sm text-muted-foreground">
-                This invite was added to your existing account. Sign in with your usual password.
-              </p>
-            ) : (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  We emailed your temporary password. You can also use it here:
-                </p>
-                {tempPassword && (
-                  <div className="rounded-md border border-border bg-card p-4 text-left space-y-1">
-                    <p className="text-xs text-muted-foreground">Email</p>
-                    <p className="text-sm font-medium break-all">{email}</p>
-                    <p className="text-xs text-muted-foreground pt-2">Temporary password</p>
-                    <p className="text-sm font-mono font-semibold break-all">{tempPassword}</p>
-                  </div>
-                )}
-              </>
-            )}
+            <p className="text-sm text-muted-foreground">
+              {accountMode === 'existing' ? 'This invite was added to your existing account. ' : 'Your account is ready. '}
+              Enter <span className="font-medium text-foreground">{email}</span> on the sign-in page, wait for a code in your email, then enter that code to log in.
+            </p>
             <button onClick={() => navigate('/auth')} className="text-secondary hover:underline text-sm inline-flex items-center gap-1">
               Sign in <ArrowRight className="h-4 w-4" />
             </button>

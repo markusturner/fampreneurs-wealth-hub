@@ -207,13 +207,13 @@ export function AddFamilyMemberDialog({ open, onOpenChange }: AddFamilyMemberDia
 
                 toast({
                   title: "Family Member Added Successfully",
-                  description: `${formData.fullName} has been added and invitation email sent with login credentials.`,
+                  description: `${formData.fullName} has been added. Their invitation explains how to sign in with an email code.`,
                 });
               } catch (emailError) {
                 console.error('Error sending family member invitation email:', emailError);
                 toast({
                   title: "Family Member Added",
-                  description: `${formData.fullName} has been added with login access, but the invitation email could not be sent. Temporary password: ${tempPassword}`,
+                  description: `${formData.fullName} has been added with login access, but the invitation email could not be sent. Try resending it from Family Members.`,
                   variant: "destructive"
                 });
               }

@@ -42,13 +42,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { ProgramId } from "@/lib/stripe-programs"
-import { profileProgramCodes, expandProgramCodes, type ProgramCode } from "@/lib/programs"
-
-const COMMUNITY_OPTIONS: { code: ProgramCode; label: string }[] = [
-  { code: 'tfv', label: 'The Trust Vault' },
-  { code: 'tfba', label: 'The Private Estate Accelerator' },
-  { code: 'tffm', label: 'The Legacy InnerCircle' },
-]
+import { COMMUNITY_OPTIONS, CONTENT_PATH, communityAccess } from "@/lib/software-navigation"
 
 interface NavItemProps {
   label: string
@@ -138,7 +132,7 @@ const SEARCH_SUGGESTIONS = [
   { label: 'Calendar', path: '/calendar', requiresSubscription: true },
   { label: 'Members', path: '/members', requiresSubscription: true },
   { label: 'Community', path: '/workspace-community', requiresSubscription: false },
-  { label: 'Classroom', path: '/classroom', requiresSubscription: false },
+  { label: 'Content', path: CONTENT_PATH, requiresSubscription: false },
   { label: 'Profile Settings', path: '/profile-settings', requiresSubscription: false },
   { label: 'Admin Settings', path: '/admin-settings', requiresAdmin: true },
   { label: 'Client Retention', path: '/client-retention', requiresAdmin: true },
@@ -164,12 +158,11 @@ export function AppSidebar({ className }: { className?: string }) {
   // TruHeirs Lite users (FBU community only) — hide Trust, Succession, DFO, Admin
   const isLite = subscriptionStatus.isLite && !isAdmin && !isOwner && profile?.truheirs_access !== true
   const isMarkusMember = isMarkusMemberProgram(profile?.program_name) && !isAdmin && !isOwner
-  const profileCommunityCodes = expandProgramCodes([
-    ...profileProgramCodes(profile?.program_name),
-    ...(subscriptionStatus.programs || []),
-  ])
-  const primaryCommunityCode = profileCommunityCodes[profileCommunityCodes.length - 1] || 'fbu'
-  const entitledCommunities = COMMUNITY_OPTIONS.filter(c => profileCommunityCodes.includes(c.code as any))
+  const { communities: entitledCommunities, primaryHref, canPickCommunity } = communityAccess(
+    profile?.program_name,
+    subscriptionStatus.programs || [],
+    isAdmin || isOwner,
+  )
 
   const filteredSuggestions = SEARCH_SUGGESTIONS.filter(s => {
     // Filter by access
@@ -233,9 +226,9 @@ export function AppSidebar({ className }: { className?: string }) {
               <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Community</p>
             </div>
             <div className="space-y-0.5">
-              {(isAdmin || isOwner || entitledCommunities.length > 1) ? (
+              {canPickCommunity ? (
                 <NavItem label="Community" icon={MessageSquare} defaultOpen={currentPath.includes("/workspace-community")}>
-                  {((isAdmin || isOwner) ? COMMUNITY_OPTIONS : entitledCommunities).map((community) => (
+                  {entitledCommunities.map((community) => (
                     <SubNavItem
                       key={community.code}
                       label={community.label}
@@ -248,11 +241,12 @@ export function AppSidebar({ className }: { className?: string }) {
                 <NavItem
                   label="Community"
                   icon={MessageSquare}
-                  href={`/workspace-community?program=${primaryCommunityCode}`}
+                  href={primaryHref}
                   active={currentPath === "/workspace-community"}
                 />
               )}
-              <NavItem label="Classroom" icon={BookOpen} href="/classroom" active={isActive("/classroom")} />
+              <NavItem label="Markus AI" icon={Bot} href="/markus-ai" active={currentPath === "/markus-ai"} />
+              <NavItem label="Content" icon={BookOpen} href={CONTENT_PATH} active={currentPath === CONTENT_PATH || currentPath.startsWith(`${CONTENT_PATH}/`)} />
               <NavItem label="Members" icon={Users} href="/workspace-members" active={isActive("/workspace-members")} />
               <NavItem label="Calendar" icon={Calendar} href="/workspace-calendar" active={isActive("/workspace-calendar")} />
 

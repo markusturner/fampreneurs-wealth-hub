@@ -1,27 +1,28 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
-import { Loader2, Eye, EyeOff, ArrowRight } from 'lucide-react'
-import { RecoveryDialog } from '@/components/auth/recovery-dialog'
+import { ArrowRight, Loader2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { isCompleteEmailCode, normalizeEmailCode, requestEmailCode, verifyEmailCode } from '@/lib/email-code-auth'
 
 export default function Auth() {
   const [isLoading, setIsLoading] = useState(false)
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  const [code, setCode] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
   const { toast } = useToast()
   const { session, loading } = useAuth()
+
   useEffect(() => {
     if (!loading && session) window.location.replace('/welcome')
   }, [loading, session])
+
   const [blockReason] = useState<string | null>(() => {
     try { return sessionStorage.getItem('access_block_reason') } catch { return null }
   })
-  const canSubmit = email.trim().length > 0 && password.length > 0
+  const canSubmit = codeSent ? isCompleteEmailCode(code) : email.trim().length > 0
 
-  // Track affiliate ref visits + persist for signup attribution
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search)
@@ -42,49 +43,71 @@ export default function Auth() {
         referrer: document.referrer || null,
         ref_code: refCode || null,
       }).then(() => {})
-    } catch (e) {
-      console.error('page view tracking failed', e)
+    } catch (error) {
+      console.error('page view tracking failed', error)
     }
   }, [])
 
-  const handleSignIn = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const sendCode = async () => {
+    const { error } = await requestEmailCode(supabase, email)
+    if (error) {
+      toast({ title: 'Could not send code', description: error.message, variant: 'destructive' })
+      return false
+    }
+    setCodeSent(true)
+    setCode('')
+    toast({ title: 'Check your email', description: `We sent a 6-digit code to ${email.trim()}.` })
+    return true
+  }
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
     setIsLoading(true)
-
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-
-      if (error) {
-        const friendlyMessage = error.message === "Invalid login credentials"
-          ? "Incorrect email or password. If your credentials were recently resent, please check your latest email for the updated password."
-          : error.message;
-        toast({ title: "Sign in failed", description: friendlyMessage, variant: "destructive" })
+      if (!codeSent) {
+        await sendCode()
         return
       }
-
-      if (data.user) {
-        toast({ title: "Welcome back!", description: "Successfully signed in to your family dashboard." })
-        window.location.href = '/welcome'
+      const { data, error } = await verifyEmailCode(supabase, email, code)
+      if (error) {
+        toast({
+          title: 'Could not log in',
+          description: 'That code is invalid or expired. Request a new code and try again.',
+          variant: 'destructive',
+        })
+        return
+      }
+      if (data.user || data.session) {
+        toast({ title: 'Welcome back!', description: 'Your email code was accepted.' })
+        window.location.replace('/welcome')
       }
     } catch (error) {
-      toast({ title: "Something went wrong", description: "Please try again later.", variant: "destructive" })
+      toast({
+        title: 'Something went wrong',
+        description: error instanceof Error ? error.message : 'Please try again later.',
+        variant: 'destructive',
+      })
     } finally {
       setIsLoading(false)
     }
   }
 
+  const resendCode = async () => {
+    setIsLoading(true)
+    try { await sendCode() } finally { setIsLoading(false) }
+  }
+
   return (
     <main className="relative min-h-screen overflow-hidden flex items-center justify-center p-4 bg-background text-foreground">
       <Helmet>
-        <title>Sign In — TruHeirs Trustee Portal</title>
-        <meta name="description" content="Sign in to TruHeirs, the digital family office platform for trustees managing family wealth, governance, and legacy." />
+        <title>Sign In | TruHeirs Trustee Portal</title>
+        <meta name="description" content="Sign in to TruHeirs with your email and a one-time email code." />
         <link rel="canonical" href="https://truheirs.app/auth" />
-        <meta property="og:title" content="Sign In — TruHeirs Trustee Portal" />
-        <meta property="og:description" content="Sign in to TruHeirs, the digital family office platform for trustees managing family wealth, governance, and legacy." />
+        <meta property="og:title" content="Sign In | TruHeirs Trustee Portal" />
+        <meta property="og:description" content="Sign in to TruHeirs with your email and a one-time email code." />
         <meta property="og:url" content="https://truheirs.app/auth" />
       </Helmet>
 
-      {/* Animated ambient background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="th-blob th-blob-gold" />
         <div className="th-blob th-blob-purple" />
@@ -104,11 +127,7 @@ export default function Auth() {
 
       <div className="relative z-10 w-full max-w-sm">
         <div className="text-center mb-8">
-          <img
-            src="/lovable-uploads/00df4658-d6df-420b-8c0d-7af68820837d.png"
-            alt="TruHeirs"
-            className="h-24 w-auto mx-auto"
-          />
+          <img src="/lovable-uploads/00df4658-d6df-420b-8c0d-7af68820837d.png" alt="TruHeirs" className="h-24 w-auto mx-auto" />
         </div>
 
         {blockReason && (
@@ -117,60 +136,58 @@ export default function Auth() {
             <p>{blockReason}</p>
           </div>
         )}
-        <form onSubmit={handleSignIn} className="space-y-4">
-          <input
-            id="signin-email"
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            disabled={isLoading}
-            className="w-full h-12 px-4 rounded-md bg-card border border-border text-card-foreground placeholder:text-muted-foreground outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition"
-          />
 
-          <div className="relative">
+        <p className="mb-4 text-center text-xs leading-relaxed text-muted-foreground" aria-live="polite">
+          {codeSent ? `Enter the 6-digit code sent to ${email.trim()}.` : 'Enter your email and wait for a code in your email.'}
+        </p>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {codeSent ? (
             <input
-              id="signin-password"
-              type={showPassword ? 'text' : 'password'}
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              id="signin-code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={6}
+              placeholder="6-digit code"
+              aria-label="Email code"
+              value={code}
+              onChange={(event) => setCode(normalizeEmailCode(event.target.value))}
+              required
+              autoFocus
+              disabled={isLoading}
+              className="w-full h-12 px-4 rounded-md bg-card border border-border text-center text-lg tracking-[0.4em] text-card-foreground placeholder:text-sm placeholder:tracking-normal placeholder:text-muted-foreground outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition"
+            />
+          ) : (
+            <input
+              id="signin-email"
+              type="email"
+              autoComplete="email"
+              placeholder="Email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               required
               disabled={isLoading}
-              className="w-full h-12 px-4 pr-11 rounded-md bg-card border border-border text-card-foreground placeholder:text-muted-foreground outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition"
+              className="w-full h-12 px-4 rounded-md bg-card border border-border text-card-foreground placeholder:text-muted-foreground outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition"
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword(v => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              tabIndex={-1}
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
+          )}
 
           <div className="flex justify-center pt-3">
             <button
               type="submit"
-              disabled={isLoading}
-              aria-label="Sign in"
+              disabled={isLoading || !canSubmit}
+              aria-label={codeSent ? 'Log in' : 'Email me a code'}
               className={`group inline-flex items-center justify-center rounded-full font-medium text-sm transition-all duration-500 ease-out disabled:opacity-40 ${
                 canSubmit
-                  ? 'px-5 py-2 gap-2 bg-[#290a52] text-white border border-[#290a52]'
-                  : 'p-2 text-[#ffb500] border border-[#ffb500]/50 bg-[#ffb500]/5'
+                  ? 'px-5 py-2 gap-2 bg-sidebar text-sidebar-foreground border border-sidebar'
+                  : 'p-2 text-secondary border border-secondary/50 bg-secondary/5'
               }`}
             >
-              {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
+              {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : (
                 <>
-                  <span
-                    className={`overflow-hidden whitespace-nowrap transition-all duration-500 ease-out ${
-                      canSubmit ? 'max-w-[100px] opacity-100' : 'max-w-0 opacity-0'
-                    }`}
-                  >
-                    Submit
+                  <span className={`overflow-hidden whitespace-nowrap transition-all duration-500 ease-out ${canSubmit ? 'max-w-36 opacity-100' : 'max-w-0 opacity-0'}`}>
+                    {codeSent ? 'Log in' : 'Email me a code'}
                   </span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </>
@@ -178,9 +195,13 @@ export default function Auth() {
             </button>
           </div>
 
-          <div className="flex justify-center pt-1">
-            <RecoveryDialog />
-          </div>
+          {codeSent && (
+            <div className="flex justify-center pt-1">
+              <button type="button" onClick={resendCode} disabled={isLoading} className="text-xs text-muted-foreground underline-offset-4 hover:text-secondary hover:underline disabled:opacity-50">
+                Resend code
+              </button>
+            </div>
+          )}
         </form>
 
         <div className="mt-16 text-center">
