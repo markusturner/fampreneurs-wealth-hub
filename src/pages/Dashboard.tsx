@@ -34,6 +34,8 @@ import { OfficeCalendar } from '@/components/family-office/OfficeCalendar'
 import { OfficeTree } from '@/components/family-office/OfficeTree'
 import { OfficeGovernanceDemo } from '@/components/family-office/OfficeGovernanceDemo'
 import { useDfoDemo } from '@/lib/dfo-demo'
+import { DashboardMarkus } from '@/components/markus/DashboardMarkus'
+import { Button } from '@/components/ui/button'
 
 
 const Dashboard = () => {
@@ -51,7 +53,7 @@ const Dashboard = () => {
     location.pathname === '/handoff' ? 'handoff' : new URLSearchParams(location.search).get('tab') === 'estate' ? 'estate' : 'dashboard'
   )
 
-  const [govTab, setGovTab] = useState<'constitution' | 'calendar' | 'tree'>('constitution')
+  const [govTab, setGovTab] = useState<'constitution' | 'calendar' | 'tree' | 'handoff'>('constitution')
   const [officeView, setOfficeView] = useState('banking')
   const [officeBankTab, setOfficeBankTab] = useState('accounts')
   const [officeBankSection, setOfficeBankSection] = useState('Bank & cards')
@@ -100,9 +102,11 @@ const Dashboard = () => {
   }, [user, loading, navigate])
   useEffect(() => {
     const t = new URLSearchParams(location.search).get('tab')
-    if (location.pathname === '/handoff') setActiveTab('handoff')
-    else if (t === 'estate' || t === 'office' || t === 'governance' || t === 'handoff') setActiveTab(t)
-    else setActiveTab('dashboard')
+    if (location.pathname === '/handoff' || t === 'handoff') { setActiveTab('governance'); setGovTab('handoff') }
+    else if (t === 'estate' || t === 'office' || t === 'governance') setActiveTab(t)
+    if (!t && location.pathname !== '/handoff') setActiveTab('dashboard')
+    const view = new URLSearchParams(location.search).get('view')
+    if (view) setOfficeView(view)
   }, [location.pathname, location.search])
 
   if (loading || roleLoading) {
@@ -117,29 +121,18 @@ const Dashboard = () => {
   }
 
   if (!user) return null
+  if (new URLSearchParams(location.search).get('tab') === 'markus') return <DashboardMarkus />
 
   const displayName = profile?.display_name || profile?.first_name || 'Family'
   return (
     <OfficeProvider open={openOffice} inlineControls>
     <div className="px-4 sm:px-6 lg:px-8 pt-3 pb-6 space-y-4 max-w-full overflow-x-clip">
-      {!isMarkusMemberProgram(profile?.program_name) && <div className="flex items-center gap-4"><BackToWelcome /></div>}
-
-      <div className="flex items-center justify-center gap-4">
-        <div className="text-center">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Digital Family Office Dashboard</h1>
-          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-            Your financial overview, key metrics, and recent activity at a glance.
-          </p>
-        </div>
-      </div>
-
-
       <div className="md:hidden">
         <FamilyToggleBar value={activeTab} onChange={setActiveTab} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <OfficeControls />
-        {(isAdminOrOwner || isOwner) && <DfoDemoToggle />}
+        {activeTab === 'estate' && <DfoDemoToggle />}
       </div>
 
       {activeTab === 'estate' ? (
@@ -152,27 +145,28 @@ const Dashboard = () => {
         <LockedPageOverlay locked={successionLocked} programFilter="tffm" title="Legacy InnerCircle Only">
           <div className="space-y-4">
             <div className="flex justify-center">
-              <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-sm">
+              <div className="inline-flex flex-wrap justify-center items-center gap-1 rounded-full border border-border bg-card p-1 shadow-sm">
                 {([
                   { key: 'constitution', label: 'Constitution' },
                   { key: 'calendar', label: 'Calendar' },
                   { key: 'tree', label: 'Family tree' },
+                  { key: 'handoff', label: 'Handoff' },
                 ] as const).map(({ key, label }) => (
-                  <button
+                  <Button variant="ghost"
                     key={key}
                     onClick={() => setGovTab(key)}
                     className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition-all ${
                       govTab === key
-                        ? 'bg-foreground text-primary shadow-sm'
+                        ? 'bg-secondary text-secondary-foreground shadow-sm'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                     }`}
                   >
                     {label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
-            {govTab === 'constitution' ? demo ? <OfficeGovernanceDemo /> : <Documents /> : govTab === 'calendar' ? <OfficeCalendar /> : <OfficeTree />}
+            {govTab === 'constitution' ? demo ? <OfficeGovernanceDemo /> : <Documents /> : govTab === 'calendar' ? <OfficeCalendar /> : govTab === 'tree' ? <OfficeTree /> : <HandoffPanel />}
           </div>
         </LockedPageOverlay>
       ) : activeTab === 'handoff' ? (

@@ -1,4 +1,4 @@
-import { isMarkusMemberProgram, MARKUS_NAV } from '@/lib/markus-member'
+import { isMarkusMemberProgram, hasMarkusCommunityAccess } from '@/lib/markus-member'
 import { MARKUS_NAV_ICONS, isMarkusNavActive } from '@/components/markus/MarkusNav'
 import { useState, useRef, useEffect } from "react"
 import { useNavigate, useLocation } from "react-router-dom"
@@ -18,7 +18,7 @@ import {
   Home,
   LayoutDashboard,
   Landmark,
-  HeartHandshake,
+  Rocket,
   Lock,
   LogOut,
   MessageSquare,
@@ -120,7 +120,7 @@ function SubNavItem({ label, href, active, onClick }: { label: string; href?: st
 
 const DFO_PAGES = [
   { label: 'Dashboard', href: '/dashboard' },
-  { label: 'Family Office', href: '/digital-family-office' },
+  { label: 'Banking', href: '/digital-family-office' },
   { label: 'Family Constitution', href: '/family-constitution' },
   { label: 'Family Calendar', href: '/calendar' },
   { label: 'Family Members', href: '/members' },
@@ -129,7 +129,7 @@ const DFO_PAGES = [
 // Search suggestions with access requirements
 const SEARCH_SUGGESTIONS = [
   { label: 'Dashboard', path: '/dashboard', requiresSubscription: true },
-  { label: 'Family Office', path: '/digital-family-office', requiresSubscription: true },
+  { label: 'Banking', path: '/digital-family-office', requiresSubscription: true },
   { label: 'Family Constitution', path: '/family-constitution', requiresSubscription: true },
   { label: 'Calendar', path: '/calendar', requiresSubscription: true },
   { label: 'Members', path: '/members', requiresSubscription: true },
@@ -205,80 +205,34 @@ export function AppSidebar({ className }: { className?: string }) {
 
 
       <ScrollArea className="flex-1 px-3 py-1">
-        {/* WORKSPACE - show if not family-office-only, OR if user has a program assigned (admin-invited users) */}
-        {isMarkusMember && (
-          <>
-            <div className="mb-1">
-              <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Markus AI</p>
-            </div>
-            <div className="space-y-0.5">
-              {MARKUS_NAV.map(item => item.key === 'dfo' ? (
-                <NavItem key={item.key} label={item.label} icon={MARKUS_NAV_ICONS.dfo} defaultOpen={DFO_PAGES.some(p => p.href === currentPath)}>
-                  {DFO_PAGES.map(p => <SubNavItem key={p.href} label={p.label} href={p.href} active={isActive(p.href)} />)}
-                </NavItem>
-              ) : (
-                <NavItem key={item.key} label={item.label} icon={MARKUS_NAV_ICONS[item.key]} href={item.href} active={isMarkusNavActive(item.href, currentPath, location.search)} />
-              ))}
-            </div>
-          </>
-        )}
-        {!isMarkusMember && (!isFamilyOfficeOnly || isAdmin || isOwner || isFamilyMember || !!profile?.program_name) && (
-          <>
-            <div className="mb-1">
-              <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Markus AI</p>
-            </div>
-            <div className="space-y-0.5 mb-5">
-              <NavItem label="Markus AI" icon={Bot} href={`${primaryHref}${primaryHref.includes('?') ? '&' : '?'}category=coach`} active={currentPath === "/workspace-community" && location.search.includes('category=coach')} />
-              <NavItem label="Voice Call" icon={MARKUS_NAV_ICONS.voice} href="/dashboard/voice" active={isActive("/dashboard/voice")} />
-              <NavItem label="Knowledge Base" icon={MARKUS_NAV_ICONS.knowledge} href="/dashboard/knowledge" active={isActive("/dashboard/knowledge")} />
-              <NavItem label="Memories" icon={MARKUS_NAV_ICONS.memories} href="/dashboard/memories" active={isActive("/dashboard/memories")} />
-            </div>
-            <div className="mb-1">
-              <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Community</p>
-            </div>
-            <div className="space-y-0.5">
-              {canPickCommunity ? (
-                <NavItem label="Community" icon={MessageSquare} defaultOpen={currentPath.includes("/workspace-community")}>
-                  {entitledCommunities.map((community) => (
-                    <SubNavItem
-                      key={community.code}
-                      label={community.label}
-                      href={`/workspace-community?program=${community.code}`}
-                      active={currentPath === "/workspace-community" && location.search.includes(`program=${community.code}`)}
-                    />
-                  ))}
-                </NavItem>
-              ) : (
-                <NavItem
-                  label="Community"
-                  icon={MessageSquare}
-                  href={primaryHref}
-                  active={currentPath === "/workspace-community"}
-                />
-              )}
-              <NavItem label="Content" icon={BookOpen} href={CONTENT_PATH} active={currentPath === CONTENT_PATH || currentPath.startsWith(`${CONTENT_PATH}/`)} />
-              <NavItem label="Members" icon={Users} href="/workspace-members" active={isActive("/workspace-members")} />
-              <NavItem label="Calendar" icon={Calendar} href="/workspace-calendar" active={isActive("/workspace-calendar")} />
+        {(!isFamilyOfficeOnly || isAdmin || isOwner || isFamilyMember || !!profile?.program_name) && <>
+          <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase">Community</p>
+          <div className="space-y-0.5">
+            {!isLite && <NavItem label="Actions" icon={ClipboardList} href="/dashboard?tab=office&view=actions" active={currentPath === '/dashboard' && location.search.includes('view=actions')} />}
+            {!isLite && <>
+              <NavItem label="Markus AI" icon={Bot} href="/dashboard?tab=markus" active={currentPath === '/dashboard' && location.search.includes('tab=markus') && !location.search.includes('tool=')} />
+              <NavItem label="Voice Call" icon={MARKUS_NAV_ICONS.voice} href="/dashboard?tab=markus&tool=voice" active={location.search.includes('tool=voice')} />
+              <NavItem label="Knowledge Base" icon={MARKUS_NAV_ICONS.knowledge} href="/dashboard?tab=markus&tool=knowledge" active={location.search.includes('tool=knowledge')} />
+              <NavItem label="Memories" icon={MARKUS_NAV_ICONS.memories} href="/dashboard?tab=markus&tool=memories" active={location.search.includes('tool=memories')} />
+              <NavItem label="Skills" icon={MARKUS_NAV_ICONS.skills} href="/dashboard?tab=markus&tool=skills" active={location.search.includes('tool=skills')} />
+            </>}
+            {hasMarkusCommunityAccess(profile?.program_name, subscriptionStatus.programs) && <NavItem label="Markus AI Community" icon={MessageSquare} href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} />}
+            {!isMarkusMember && (canPickCommunity ? <NavItem label="Community" icon={MessageSquare} defaultOpen={currentPath.includes('/workspace-community')}>
+              {entitledCommunities.map(community => <SubNavItem key={community.code} label={community.label} href={`/workspace-community?program=${community.code}`} active={currentPath === '/workspace-community' && location.search.includes(`program=${community.code}`)} />)}
+            </NavItem> : <NavItem label="Community" icon={MessageSquare} href={primaryHref} active={currentPath === '/workspace-community'} />)}
+            <NavItem label="Content" icon={BookOpen} href={isMarkusMember ? '/classroom?tab=markus' : CONTENT_PATH} active={currentPath === CONTENT_PATH || currentPath.startsWith(`${CONTENT_PATH}/`)} />
+          </div>
+        </>}
 
-            </div>
-          </>
-        )}
-
-        {/* DIGITAL FAMILY OFFICE — hidden for Lite; Markus members reach it from their own menu */}
-        {!isLite && !isMarkusMember && (
-          <>
-            <div className="mb-1 mt-5">
-              <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Digital Family Office</p>
-            </div>
-            <div className="space-y-0.5">
-              <NavItem label="Family Estate" icon={Users} href="/dashboard?tab=estate" active={currentPath === "/dashboard" && new URLSearchParams(location.search).get('tab') === 'estate'} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
-              <NavItem label="Dashboard" icon={LayoutDashboard} href="/dashboard" active={currentPath === "/dashboard" && !new URLSearchParams(location.search).get('tab')} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
-              <NavItem label="Family Office" icon={Home} href="/digital-family-office" active={isActive("/digital-family-office") || (currentPath === "/dashboard" && new URLSearchParams(location.search).get('tab') === 'office')} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
-              <NavItem label="Governance" icon={Landmark} href="/dashboard?tab=governance" active={currentPath === "/dashboard" && new URLSearchParams(location.search).get('tab') === 'governance'} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
-              <NavItem label="Handoff" icon={HeartHandshake} href="/dashboard?tab=handoff" active={isActive("/handoff") || (currentPath === "/dashboard" && new URLSearchParams(location.search).get('tab') === 'handoff')} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
-            </div>
-          </>
-        )}
+        {!isLite && <>
+          <p className="px-3 py-1.5 mt-5 text-xs font-semibold text-muted-foreground uppercase">Digital Family Office</p>
+          <div className="space-y-0.5">
+            <NavItem label="Family Estate" icon={Users} href="/dashboard?tab=estate" active={currentPath === '/dashboard' && location.search.includes('tab=estate')} locked={!hasTruHeirsAccess} />
+            <NavItem label="Dashboard" icon={LayoutDashboard} href="/dashboard" active={currentPath === '/dashboard' && !location.search} locked={!hasTruHeirsAccess} />
+            <NavItem label="Banking" icon={Landmark} href="/digital-family-office" active={currentPath === '/digital-family-office' || (currentPath === '/dashboard' && location.search.includes('tab=office') && !location.search.includes('view=actions'))} locked={!hasTruHeirsAccess} />
+            {!isMarkusMember && <NavItem label="Governance" icon={Shield} href="/dashboard?tab=governance" active={currentPath === '/dashboard' && (location.search.includes('tab=governance') || location.search.includes('tab=handoff'))} locked={!hasTruHeirsAccess} />}
+          </div>
+        </>}
 
       </ScrollArea>
 
@@ -320,6 +274,7 @@ export function AppSidebar({ className }: { className?: string }) {
               </div>
             </PopoverContent>
           </Popover>
+          {!isLite && <Button variant="ghost" size="icon" title="Getting Started" aria-label="Getting Started" className="h-8 w-8 hover:bg-sidebar-accent/60" onClick={() => navigate('/dashboard/getting-started')}><Rocket className="h-4 w-4" /></Button>}
           <NotificationBell />
         </div>
 

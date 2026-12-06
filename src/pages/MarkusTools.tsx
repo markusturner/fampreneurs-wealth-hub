@@ -36,7 +36,7 @@ export function MarkusVoicePage() {
           <img src={markusPhoto.url} alt="Markus Turner" className="h-36 w-36 rounded-full border-4 border-secondary/60 object-cover shadow-xl" />
           <h2 className="mt-5 font-montserrat text-xl font-bold">Call Markus</h2>
           <p className="mt-2 max-w-md text-sm text-muted-foreground">Ask about your trusts, your assets or your family plan. You will see the words as you both talk, and you can keep going by text after.</p>
-          <MarkusVoiceCall userId={user?.id} projectId={null} onSaved={() => navigate('/workspace-community?program=markusai&category=coach')}
+          <MarkusVoiceCall userId={user?.id} projectId={null} onSaved={() => navigate('/dashboard?tab=markus')}
             trigger={(open) => <Button size="lg" className="mt-6 h-12 gap-2 rounded-full bg-secondary px-8 text-secondary-foreground hover:bg-accent hover:text-accent-foreground" onClick={open}><Phone className="h-4 w-4" />Start voice call</Button>} />
         </div>
       </div>
@@ -224,7 +224,7 @@ export function MarkusSkillsPage() {
     if (error) toast({ title: 'Could not change skill', variant: 'destructive' }); else void reload()
   }
   const edit = (s: StoredMarkusSkill) => setEditing({ rowId: s.rowId, title: s.title, body: s.body, prompt: s.prompt, isActive: s.isActive, personal: s.ownerUserId !== null })
-  const open = (s: StoredMarkusSkill) => navigate(`/workspace-community?program=markusai&category=coach&skill=${s.id}`)
+  const open = (s: StoredMarkusSkill) => navigate(`/dashboard?tab=markus&skill=${s.id}`)
 
   return (
     <MarkusPage title="Skills" description="Pick a skill and Markus starts a new chat that walks you through it. Use the skills from Markus or make your own.">

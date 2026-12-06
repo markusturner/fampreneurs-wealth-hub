@@ -9,9 +9,8 @@ export type FamilyTab = 'estate' | 'dashboard' | 'office' | 'governance' | 'hand
 const items: { label: string; short: string; icon: any; tab: FamilyTab; paths: string[] }[] = [
   { label: 'Family estate', short: 'Estate', icon: Users, tab: 'estate', paths: ['/dashboard?tab=estate'] },
   { label: 'Dashboard', short: 'Home', icon: LayoutDashboard, tab: 'dashboard', paths: ['/dashboard'] },
-  { label: 'Family Office', short: 'Office', icon: Building2, tab: 'office', paths: ['/digital-family-office'] },
-  { label: 'Governance', short: 'Govern', icon: Landmark, tab: 'governance', paths: ['/family-constitution', '/calendar', '/members'] },
-  { label: 'Handoff', short: 'Handoff', icon: HeartHandshake, tab: 'handoff', paths: ['/handoff'] },
+  { label: 'Banking', short: 'Banking', icon: Building2, tab: 'office', paths: ['/digital-family-office'] },
+  { label: 'Governance', short: 'Govern', icon: Landmark, tab: 'governance', paths: ['/dashboard?tab=governance', '/family-constitution', '/calendar', '/members', '/handoff'] },
 ]
 
 interface Props {

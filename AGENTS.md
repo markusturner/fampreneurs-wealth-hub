@@ -61,9 +61,11 @@
 
 ## Markus AI
 - Voice: ai-chat mode voice_session; checkout: signup-create-checkout flow=markus + stripe-webhook. Why: new functions 404.
-- /markus-ai/* chats share useWelcomeChat; notes/memories in markus_user_knowledge. Why: shared history, one gated prefix.
-- Markus-only members finish /markus-ai/start (goals + Terms) before Markus pages. Why: Markus knows goals at first chat.
+- DashboardMarkus renders CoachMarkusChat at /dashboard?tab=markus with in-page tools; all software pages use AppSidebar. Why: private chat opens without community feeds or separate /markus-ai pages.
+- Markus-only members finish /dashboard/start (goals + Terms) before tools; /classroom?tab=markus reuses the existing member-scoped course list. Why: goals and course restrictions remain intact.
 
 ## Family Estate access
 - Family Estate and Access & advisors use one user-scoped family-members query in OfficeProvider; advisors never enter per-person estate totals. Why: family changes must appear consistently without exposing unrelated families.
 - Estate financial totals use the signed-in user's banking records only; demo allocations are disposable and never represent live shared wealth. Why: invitations do not grant consent to view financial balances.
+
+- Family Office Live/Demo controls render only on Estate and share useDfoDemo across all office views; Handoff is a Governance subview after Family tree. Why: mode and navigation must not fork.

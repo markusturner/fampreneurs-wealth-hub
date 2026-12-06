@@ -74,9 +74,9 @@ import { TransactionMonitoring } from '@/components/dashboard/transaction-monito
 import { Banking } from '@/components/banking/Banking'
 import { FinancialReports } from '@/components/dashboard/financial-reports'
 import { FamilyMemberManagement } from '@/components/dashboard/family-member-management'
-import { useDfoDemo, setDfoDemo, DEMO_OFFICE_MEMBERS, DEMO_FAMILY_MEMBERS } from '@/lib/dfo-demo'
+import { useDfoDemo, DEMO_OFFICE_MEMBERS, DEMO_FAMILY_MEMBERS } from '@/lib/dfo-demo'
 import { useIsAdminOrOwner } from '@/hooks/useIsAdminOrOwner'
-import { OfficeProvider, useOptionalOffice, useOffice } from '@/components/family-office/OfficeContext'
+import { OfficeProvider, OfficeControls, useOptionalOffice, useOffice } from '@/components/family-office/OfficeContext'
 import { OfficeReports } from '@/components/family-office/OfficeReports'
 import { OfficeTaxes } from '@/components/family-office/OfficeTaxes'
 import { OfficeActions } from '@/components/family-office/OfficeActions'
@@ -117,27 +117,24 @@ interface CommunityProps {
   bankSection?: string
 }
 
-// The Markus AI chat now lives in the community's Markus AI category.
+// Generators open private Markus chat inside the dashboard.
 function markusChatHref(programName?: string | null, generator?: string) {
-  const base = isMarkusMemberProgram(programName)
-    ? '/workspace-community?program=markusai'
-    : communityAccess(programName).primaryHref
-  return `${base}${base.includes('?') ? '&' : '?'}category=coach${generator ? `&officeGenerator=${generator}` : ''}`
+  return `/dashboard?tab=markus${generator ? `&officeGenerator=${generator}` : ''}`
 }
 
 export default function Community(props: CommunityProps) {
   const office = useOptionalOffice()
   const navigate = useNavigate()
-  const [view, setView] = useState('banking')
+  const [view, setView] = useState(new URLSearchParams(window.location.search).get('view') || 'banking')
   const [bankTab, setBankTab] = useState('accounts')
   const [bankSection, setBankSection] = useState('Bank & cards')
   if (office) return <CommunityContent {...props} />
-  return <OfficeProvider open={(target, tab, section) => {
+  return <OfficeProvider inlineControls open={(target, tab, section) => {
     if (target === 'courses') { navigate('/courses'); return }
     setView(target)
     if (tab) setBankTab(tab)
     if (section) setBankSection(section)
-  }}><div className="md:hidden"><FamilyToggleBar /></div><CommunityContent {...props} view={view} onViewChange={setView} bankTab={bankTab} bankSection={bankSection} /></OfficeProvider>
+  }}><div className="px-4 pt-4"><OfficeControls /></div><div className="md:hidden"><FamilyToggleBar /></div><CommunityContent {...props} view={view} onViewChange={setView} bankTab={bankTab} bankSection={bankSection} /></OfficeProvider>
 }
 
 function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChange, bankTab = 'accounts', bankSection = 'Bank & cards' }: CommunityProps) {
@@ -334,36 +331,12 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
   const aiInsights = generateAIInsights()
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-6 space-y-6 max-w-7xl">
-        {showDemoToggle && canDemo && (
-          <div className="flex items-center justify-end gap-2">
-            <span className="text-xs font-medium text-muted-foreground">View:</span>
-            <div className="inline-flex rounded-full border border-border bg-muted p-0.5">
-              <button
-                type="button"
-                onClick={() => setDfoDemo(false)}
-                className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${!demoMode ? 'bg-[#290a52] text-white' : 'text-muted-foreground'}`}
-              >
-                Live
-              </button>
-              <button
-                type="button"
-                onClick={() => setDfoDemo(true)}
-                className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${demoMode ? 'bg-[#ffb500] text-[#290a52]' : 'text-muted-foreground'}`}
-              >
-                Demo
-              </button>
-            </div>
-            {demoMode && (
-              <Badge variant="outline" className="text-[10px] border-[#ffb500] text-[#290a52]">Sample data - nothing is saved</Badge>
-            )}
-          </div>
-        )}
+    <div className="min-w-0 max-w-full bg-background">
+      <div className="mx-auto w-full min-w-0 max-w-7xl px-4 pt-4 pb-6 space-y-4">
         <Tabs value={view} onValueChange={onViewChange} className="space-y-6 animate-fade-in">
           {/* Responsive Tab Navigation */}
           <div className="w-full">
-            <TabsList className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 w-full h-auto gap-1">
+            <TabsList className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 w-full h-auto gap-1">
               <TabsTrigger value="actions">Actions ({officeActions(inBooks(office.store.accounts, office.books), inBooks(office.store.transactions, office.books), office.store.records).filter(a => !office.store.records.find(r => r.kind === 'office-actions')?.data.done?.[a.id]).length})</TabsTrigger>
               <TabsTrigger value="banking">
                 <CreditCard className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

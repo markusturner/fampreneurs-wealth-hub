@@ -49,6 +49,7 @@ export function HandoffSuccessors() {
   const [steps, setSteps] = useState<string[]>([''])
   const [busy, setBusy] = useState<string | null>(null)
   const [editing, setEditing] = useState<Successor | null>(null)
+  const [stage, setStage] = useState(0)
   const canEdit = !isFamilyOfficeOnly
 
   const load = async () => {
@@ -75,7 +76,7 @@ export function HandoffSuccessors() {
     if (error) { setBusy(null); return toast({ title: 'Could not save', description: error.message, variant: 'destructive' }) }
     try { await invite((data as any).id); toast({ title: `Handoff email sent to ${form.name}` }) }
     catch (e) { toast({ title: 'Saved, but the email failed', description: (e as Error).message, variant: 'destructive' }) }
-    setForm({ name: '', email: '', role: '', deadline: '' }); setSteps([''])
+    setForm({ name: '', email: '', role: '', deadline: '' }); setSteps(['']); setStage(0)
     setBusy(null); load()
   }
 
@@ -106,20 +107,20 @@ export function HandoffSuccessors() {
       {canEdit && (
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2"><Crown className="h-4 w-4 text-accent" /> Name your successors</CardTitle>
-            <CardDescription>Each person gets an email to complete their handoff. If they miss the deadline, they get 3 reminders, then you are alerted.</CardDescription>
+            <CardTitle className="text-base flex items-center gap-2"><Crown className="h-4 w-4 text-accent" /> Prepare a handoff</CardTitle>
+            <CardDescription>{stage === 0 ? 'Choose who will take over and which role they will handle.' : stage === 1 ? 'List the tasks they should finish before taking over.' : 'Check the details below, then send their handoff invitation.'}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
+            <nav aria-label="Handoff steps" className="grid grid-cols-3 gap-2 mb-5">
+              {['Choose a person', 'Add their tasks', 'Review & send'].map((label, index) => <Button key={label} variant={stage === index ? 'secondary' : 'ghost'} className="h-auto min-h-10 whitespace-normal text-xs sm:text-sm" aria-current={stage === index ? 'step' : undefined} onClick={() => setStage(index)}>{index + 1}. {label}</Button>)}
+            </nav>
+            {stage === 0 && <div className="grid gap-3 sm:grid-cols-2 items-end">
               <div className="space-y-1.5"><Label>Name</Label><Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Full name" /></div>
               <div className="space-y-1.5"><Label>Email</Label><Input type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="name@email.com" /></div>
               <div className="space-y-1.5"><Label>Role they take over</Label><Input value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))} placeholder="Chairman, Trustee..." /></div>
               <div className="space-y-1.5"><Label>Deadline</Label><Input type="date" value={form.deadline} min={new Date().toISOString().slice(0, 10)} onChange={e => setForm(f => ({ ...f, deadline: e.target.value }))} /></div>
-              <Button onClick={add} disabled={busy === 'add'}>
-                {busy === 'add' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />} Send handoff
-              </Button>
-            </div>
-            <div className="mt-4 space-y-2">
+            </div>}
+            {stage === 1 && <div className="space-y-2">
               <Label>Steps for this successor</Label>
               {companyDocuments&&<Button variant="outline" size="sm" disabled={demo} onClick={()=>setSteps(current=>[...new Set([...current.filter(Boolean),...companySteps])])}>Add steps from company documents</Button>}
               {steps.map((t, i) => (
@@ -130,6 +131,20 @@ export function HandoffSuccessors() {
                 </div>
               ))}
               <Button variant="outline" size="sm" onClick={() => setSteps(a => [...a, ''])}><Plus className="h-4 w-4 mr-1" /> Add step</Button>
+            </div>}
+            {stage === 2 && <div className="space-y-4 text-sm">
+              <dl className="grid gap-3 sm:grid-cols-2">
+                <div><dt className="text-muted-foreground">Successor</dt><dd className="font-medium break-words">{form.name || 'Not entered'}</dd></div>
+                <div><dt className="text-muted-foreground">Email</dt><dd className="break-all">{form.email || 'Not entered'}</dd></div>
+                <div><dt className="text-muted-foreground">Role</dt><dd>{form.role || 'Not entered'}</dd></div>
+                <div><dt className="text-muted-foreground">Deadline</dt><dd>{form.deadline || 'Not entered'}</dd></div>
+              </dl>
+              <ol className="list-decimal pl-5 space-y-1">{steps.filter(t => t.trim()).map((step, index) => <li key={index}>{step}</li>)}</ol>
+              <p className="text-xs text-muted-foreground">Their invitation includes these tasks and the deadline. Track their progress in My handoffs below.</p>
+            </div>}
+            <div className="mt-5 flex justify-between gap-2">
+              <Button variant="outline" disabled={stage === 0} onClick={() => setStage(current => current - 1)}>Back</Button>
+              {stage < 2 ? <Button variant="secondary" onClick={() => setStage(current => current + 1)}>{stage === 0 ? 'Next: Add tasks' : 'Next: Review'}</Button> : <Button variant="secondary" onClick={add} disabled={demo || busy === 'add'}>{busy === 'add' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Mail className="h-4 w-4 mr-2" />}Send handoff invitation</Button>}
             </div>
           </CardContent>
         </Card>

@@ -1,5 +1,13 @@
 # Roadmap
 
+## Dashboard navigation and Family Office cleanup
+- [x] Open private Markus chat and its tools within the dashboard, apart from community feeds
+- [x] Reorder sidebar, member community/course category, and Getting Started
+- [x] Keep Live/Demo on Estate only; remove repeated titles and fix Banking layout
+- [x] Merge Handoff into Governance after Family tree and clarify the handoff form
+- [x] Run 46 focused tests and sample desktop/phone navigation checks; preview build OK
+- [ ] Verify real signed-in chat and handoff saves; user-managed authentication prevents a test session
+
 ## Remove the Markus AI chat page
 - [x] Delete the /markus-ai chat page, its route, and its menu items on desktop and phone
 - [x] Send former /markus-ai visitors to the dashboard and point skills and voice-call saves at the community chat

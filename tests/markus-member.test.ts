@@ -16,6 +16,7 @@ describe('Markus AI members', () => {
     expect(markusPathAllowed('/digital-family-office', '')).toBe(true)
     expect(markusPathAllowed('/workspace-community', '?program=markusai')).toBe(true)
     expect(markusPathAllowed('/classroom', '')).toBe(false)
+    expect(markusPathAllowed('/classroom', '?tab=markus')).toBe(true)
   })
   it('blocks The Trust Vault community', () => {
     expect(markusPathAllowed('/workspace-community', '?program=tfv')).toBe(false)
@@ -36,8 +37,9 @@ describe('Markus AI members', () => {
     expect(markusPathAllowed('/dashboard/memories', '')).toBe(true)
     expect(markusPathAllowed('/dashboard/skills', '')).toBe(true)
   })
-  it('left menu follows the requested order and has no Markus AI chat page', () => {
-    expect(MARKUS_NAV.map((n) => n.label)).toEqual(['Voice Call', 'Digital Family Office', 'Community', 'Courses', 'Knowledge Base', 'Memories', 'Skills'])
+  it('chat stays within the dashboard without a Markus URL or community destination', () => {
+    expect(MARKUS_NAV.find(n => n.key === 'chat')?.href).toBe('/dashboard?tab=markus')
+    expect(MARKUS_NAV.find(n => n.key === 'courses')?.href).toBe('/classroom?tab=markus')
     expect(MARKUS_NAV.some((n) => n.href.startsWith('/markus-ai'))).toBe(false)
   })
 })

@@ -1,12 +1,12 @@
 import { Link, useLocation } from 'react-router-dom'
-import { BookOpen, Brain, GraduationCap, LayoutDashboard, MessageSquare, Phone, Rocket, Sparkles } from 'lucide-react'
+import { Bot, BookOpen, Brain, GraduationCap, LayoutDashboard, MessageSquare, Phone, Rocket, Sparkles } from 'lucide-react'
 import { MARKUS_GETTING_STARTED, MARKUS_NAV, isMarkusMemberProgram, type MarkusNavKey } from '@/lib/markus-member'
 import { useAuth } from '@/contexts/AuthContext'
 import { useIsAdminOrOwner } from '@/hooks/useIsAdminOrOwner'
 import { cn } from '@/lib/utils'
 
 export const MARKUS_NAV_ICONS: Record<MarkusNavKey, React.ComponentType<{ className?: string }>> = {
-  voice: Phone, dfo: LayoutDashboard, community: MessageSquare,
+  chat: Bot, voice: Phone, dfo: LayoutDashboard, community: MessageSquare,
   courses: GraduationCap, knowledge: BookOpen, memories: Brain, skills: Sparkles,
 }
 

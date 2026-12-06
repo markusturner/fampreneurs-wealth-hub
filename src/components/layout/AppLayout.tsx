@@ -12,16 +12,13 @@ import { LockedPageOverlay } from "@/components/dashboard/LockedPageOverlay"
 import { Loader2 } from "lucide-react"
 import { NotificationBell } from "@/components/dashboard/notification-bell"
 import { FamilyToggleBar } from "./FamilyToggleBar"
-import { DfoDemoToggle } from "@/components/dashboard/dfo-demo-toggle"
 import { WebPushPrompt } from "@/components/dashboard/web-push-prompt"
 import { isMarkusMemberProgram, markusPathAllowed } from "@/lib/markus-member"
 import { MARKUS_ONBOARDING_PATH, markusOnboardedKey } from "@/lib/markus-onboarding"
-import { MarkusSidebar, useShowMarkusNav } from "@/components/markus/MarkusNav"
 import { canCheckMemberSetup } from '@/lib/onboarding-status'
 
 
 const FAMILY_TOGGLE_ROUTES = ['/digital-family-office', '/family-constitution', '/calendar', '/members', '/handoff']
-const DFO_DEMO_ROUTES = ['/dashboard', ...FAMILY_TOGGLE_ROUTES]
 
 // Routes that require TruHeirs subscription (not accessible without it)
 const TRUHEIRS_ROUTES = [
@@ -66,7 +63,6 @@ export function AppLayout({ children }: AppLayoutProps) {
   const { subscriptionStatus } = useSubscription()
   const navigate = useNavigate()
   const location = useLocation()
-  const canUseDfoDemo = isAdminOrOwner || isOwner || profile?.is_admin === true
   
 
   const isTruHeirsRoute = TRUHEIRS_ROUTES.includes(location.pathname)
@@ -78,7 +74,6 @@ export function AppLayout({ children }: AppLayoutProps) {
   // VIP Weekend clients get Digital Family Office only (no community or content)
   const isVipWeekend = /vip weekend/i.test(p?.program_name || '')
   const isMarkusMember = isMarkusMemberProgram(p?.program_name) && !isAdminOrOwner && !isOwner
-  const showMarkusNav = useShowMarkusNav()
   const softwareOnly = (p?.software_only === true || isVipWeekend) && !isAdminOrOwner && !isOwner && !isMarkusMember
   useEffect(() => {
     if (isMarkusMember && !markusPathAllowed(location.pathname, location.search)) navigate('/dashboard', { replace: true })
@@ -199,12 +194,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   return (
     <div className="flex min-h-screen w-full bg-background">
       <WebPushPrompt />
-      {DFO_DEMO_ROUTES.includes(location.pathname) && location.pathname !== '/dashboard' && canUseDfoDemo && (
-        <div className="fixed right-4 top-16 md:top-4 z-[70] rounded-full bg-background/95 shadow-md backdrop-blur-sm">
-          <DfoDemoToggle />
-        </div>
-      )}
-      {showMarkusNav ? <MarkusSidebar className="hidden md:flex" /> : <AppSidebar className="hidden md:flex shrink-0" />}
+      <AppSidebar className="hidden md:flex shrink-0" />
       {/* Main content area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile top bar */}

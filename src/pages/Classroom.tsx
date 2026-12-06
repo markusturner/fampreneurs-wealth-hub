@@ -4,6 +4,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
+import { MarkusCoursesPage } from '@/pages/MarkusTools'
+import { hasMarkusCommunityAccess, isMarkusMemberProgram } from '@/lib/markus-member'
 import { BackToWelcome } from '@/components/layout/BackToWelcome'
 import { Plus, BookOpen, Pencil, Trash2, GripVertical, FileText, Shield, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -145,7 +147,7 @@ export default function Classroom() {
   const [loading, setLoading] = useState(true)
   const [showAddCourse, setShowAddCourse] = useState(false)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
-  const [activeTab, setActiveTab] = useState<'classroom' | 'sops' | 'ai' | 'trust' | 'succession'>(initialTab)
+  const [activeTab, setActiveTab] = useState<'classroom' | 'sops' | 'ai' | 'trust' | 'succession' | 'markus'>(initialTab)
   const { isAdminOrOwner } = useIsAdminOrOwner()
   const { subscriptionStatus } = useSubscription()
   const { toast } = useToast()
@@ -159,6 +161,8 @@ export default function Classroom() {
   const inTrustProgram = programCodes.includes('tfv') || programCodes.includes('tfba')
   const canSeeTrust = isAdminOrOwner || inTrustProgram
   const canSeeSuccession = isAdminOrOwner || inSuccessionProgram
+  const canSeeMarkus = isAdminOrOwner || hasMarkusCommunityAccess(profile?.program_name, subscriptionStatus.programs)
+  const markusOnly = isMarkusMemberProgram(profile?.program_name) && !isAdminOrOwner
 
 
   const sensors = useSensors(
@@ -228,7 +232,8 @@ export default function Classroom() {
     }
   }
 
-  useEffect(() => { fetchCourses() }, [isAdminOrOwner, profile?.program_name])
+  useEffect(() => { if (!markusOnly) fetchCourses() }, [isAdminOrOwner, profile?.program_name])
+  useEffect(() => { if (searchParams.get('tab') === 'markus') setActiveTab('markus') }, [searchParams])
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event
@@ -259,8 +264,8 @@ export default function Classroom() {
   const trustCourses = canSeeTrust ? allTrustCourses : []
 
   const primaryTabs = [
-    { key: 'classroom', label: 'Classroom', icon: BookOpen },
-    { key: 'sops', label: 'SOP Library', icon: FileText },
+    ...(!markusOnly ? [{ key: 'classroom', label: 'Classroom', icon: BookOpen }, { key: 'sops', label: 'SOP Library', icon: FileText }] : []),
+    ...(canSeeMarkus ? [{ key: 'markus', label: 'Markus AI', icon: BookOpen }] : []),
   ] as const
   const toolTabs = [
     ...(canSeeTrust ? [{ key: 'trust' as const, label: 'Trust Creation', icon: Shield }] : []),
@@ -331,7 +336,9 @@ export default function Classroom() {
         </div>
       </div>
 
-      {activeTab === 'sops' ? (
+      {canSeeMarkus && (markusOnly || activeTab === 'markus') ? (
+        <MarkusCoursesPage />
+      ) : activeTab === 'sops' ? (
         <SopLibraryPanel />
       ) : activeTab === 'trust' ? (
         <TrustCreation />
