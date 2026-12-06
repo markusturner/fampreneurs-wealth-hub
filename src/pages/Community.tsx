@@ -137,7 +137,7 @@ export default function Community(props: CommunityProps) {
     setView(target)
     if (tab) setBankTab(tab)
     if (section) setBankSection(section)
-  }}><FamilyToggleBar /><CommunityContent {...props} view={view} onViewChange={setView} bankTab={bankTab} bankSection={bankSection} /></OfficeProvider>
+  }}><div className="md:hidden"><FamilyToggleBar /></div><CommunityContent {...props} view={view} onViewChange={setView} bankTab={bankTab} bankSection={bankSection} /></OfficeProvider>
 }
 
 function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChange, bankTab = 'accounts', bankSection = 'Bank & cards' }: CommunityProps) {

@@ -98,8 +98,11 @@ const Dashboard = () => {
     }
   }, [user, loading, navigate])
   useEffect(() => {
-    if (new URLSearchParams(location.search).get('tab') === 'estate') setActiveTab('estate')
-  }, [location.search])
+    const t = new URLSearchParams(location.search).get('tab')
+    if (location.pathname === '/handoff') setActiveTab('handoff')
+    else if (t === 'estate' || t === 'office' || t === 'governance' || t === 'handoff') setActiveTab(t)
+    else setActiveTab('dashboard')
+  }, [location.pathname, location.search])
 
   if (loading || roleLoading) {
     return (
@@ -130,7 +133,7 @@ const Dashboard = () => {
       </div>
 
 
-      <div>
+      <div className="md:hidden">
         <FamilyToggleBar value={activeTab} onChange={setActiveTab} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">

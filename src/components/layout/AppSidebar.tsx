@@ -10,12 +10,15 @@ import { useSubscription } from "@/hooks/useSubscription"
 import { StripePaymentModal } from "@/components/dashboard/StripePaymentModal"
 import {
   BookOpen,
+  Bot,
   Calendar,
   ChevronDown,
   ClipboardList, FileText,
   HeartPulse,
   Home,
   LayoutDashboard,
+  Landmark,
+  HeartHandshake,
   Lock,
   LogOut,
   MessageSquare,
@@ -222,6 +225,15 @@ export function AppSidebar({ className }: { className?: string }) {
         {!isMarkusMember && (!isFamilyOfficeOnly || isAdmin || isOwner || isFamilyMember || !!profile?.program_name) && (
           <>
             <div className="mb-1">
+              <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Markus AI</p>
+            </div>
+            <div className="space-y-0.5 mb-5">
+              <NavItem label="Markus AI" icon={Bot} href={`${primaryHref}${primaryHref.includes('?') ? '&' : '?'}category=coach`} active={currentPath === "/workspace-community" && location.search.includes('category=coach')} />
+              <NavItem label="Voice Call" icon={MARKUS_NAV_ICONS.voice} href="/markus-ai/voice" active={isActive("/markus-ai/voice")} />
+              <NavItem label="Knowledge Base" icon={MARKUS_NAV_ICONS.knowledge} href="/markus-ai/knowledge" active={isActive("/markus-ai/knowledge")} />
+              <NavItem label="Memories" icon={MARKUS_NAV_ICONS.memories} href="/markus-ai/memories" active={isActive("/markus-ai/memories")} />
+            </div>
+            <div className="mb-1">
               <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Community</p>
             </div>
             <div className="space-y-0.5">
@@ -259,11 +271,11 @@ export function AppSidebar({ className }: { className?: string }) {
               <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Digital Family Office</p>
             </div>
             <div className="space-y-0.5">
-              <NavItem label="Dashboard" icon={LayoutDashboard} href="/dashboard" active={isActive("/dashboard")} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
-              <NavItem label="Family Office" icon={Home} href="/digital-family-office" active={isActive("/digital-family-office")} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
-              <NavItem label="Family Constitution" icon={FileText} href="/family-constitution" active={isActive("/family-constitution")} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
-              <NavItem label="Family Calendar" icon={Calendar} href="/calendar" active={isActive("/calendar")} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
-              <NavItem label="Family Members" icon={Users} href="/members" active={isActive("/members")} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
+              <NavItem label="Family Estate" icon={Users} href="/dashboard?tab=estate" active={currentPath === "/dashboard" && new URLSearchParams(location.search).get('tab') === 'estate'} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
+              <NavItem label="Dashboard" icon={LayoutDashboard} href="/dashboard" active={currentPath === "/dashboard" && !new URLSearchParams(location.search).get('tab')} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
+              <NavItem label="Family Office" icon={Home} href="/digital-family-office" active={isActive("/digital-family-office") || (currentPath === "/dashboard" && new URLSearchParams(location.search).get('tab') === 'office')} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
+              <NavItem label="Governance" icon={Landmark} href="/dashboard?tab=governance" active={currentPath === "/dashboard" && new URLSearchParams(location.search).get('tab') === 'governance'} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
+              <NavItem label="Handoff" icon={HeartHandshake} href="/dashboard?tab=handoff" active={isActive("/handoff") || (currentPath === "/dashboard" && new URLSearchParams(location.search).get('tab') === 'handoff')} locked={!hasTruHeirsAccess} onClick={() => handleLockedClick('fbu')} />
             </div>
           </>
         )}
