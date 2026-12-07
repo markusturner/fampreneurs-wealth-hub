@@ -75,10 +75,10 @@ function NavItem({ label, icon: Icon, href, active, locked, onClick, children, d
 
   return (
     <div>
-      <button
+      <Button variant="ghost" aria-expanded={hasChildren ? open : undefined}
         onClick={handleClick}
         className={cn(
-          "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200",
+          "w-full h-auto flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-normal transition-all duration-200",
           "hover:bg-sidebar-accent/60 group",
           active && !hasChildren && "bg-accent/20 text-accent font-medium",
           locked && "opacity-60",
@@ -91,7 +91,7 @@ function NavItem({ label, icon: Icon, href, active, locked, onClick, children, d
         {hasChildren && !locked && (
           <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
         )}
-      </button>
+      </Button>
       {hasChildren && open && !locked && (
         <div className="ml-4 pl-3 border-l border-sidebar-border space-y-0.5 mt-0.5">
           {children}
@@ -104,22 +104,22 @@ function NavItem({ label, icon: Icon, href, active, locked, onClick, children, d
 function SubNavItem({ label, href, active, onClick }: { label: string; href?: string; active?: boolean; onClick?: () => void }) {
   const navigate = useNavigate()
   return (
-    <button
+    <Button variant="ghost"
       onClick={() => { if (href) navigate(href); else if (onClick) onClick() }}
       className={cn(
-        "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
+        "w-full h-auto justify-start text-left px-3 py-2 rounded-lg text-sm font-normal transition-colors",
         "hover:bg-sidebar-accent/60",
         active && "bg-accent/20 text-accent font-medium"
       )}
     >
       {label}
-    </button>
+    </Button>
   )
 }
 
 const DFO_PAGES = [
   { label: 'Dashboard', href: '/dashboard' },
-  { label: 'Banking', href: '/digital-family-office' },
+  { label: 'Books', href: '/digital-family-office' },
   { label: 'Family Constitution', href: '/family-constitution' },
   { label: 'Family Calendar', href: '/calendar' },
   { label: 'Family Members', href: '/members' },
@@ -128,7 +128,9 @@ const DFO_PAGES = [
 // Search suggestions with access requirements
 const SEARCH_SUGGESTIONS = [
   { label: 'Dashboard', path: '/dashboard', requiresSubscription: true },
-  { label: 'Banking', path: '/digital-family-office', requiresSubscription: true },
+  { label: 'Books', path: '/digital-family-office', requiresSubscription: true },
+  { label: 'Trust administration', path: '/dashboard?tab=office&view=documents', requiresSubscription: true },
+  { label: 'Giving & budget', path: '/dashboard?tab=office&view=giving', requiresSubscription: true },
   { label: 'Family Constitution', path: '/family-constitution', requiresSubscription: true },
   { label: 'Calendar', path: '/calendar', requiresSubscription: true },
   { label: 'Members', path: '/members', requiresSubscription: true },
@@ -147,6 +149,9 @@ export function AppSidebar({ className }: { className?: string }) {
   const { isOwner } = useOwnerRole(user?.id ?? null)
   const { subscriptionStatus } = useSubscription()
   const currentPath = location.pathname
+  const officeView = new URLSearchParams(location.search).get('view') || 'banking'
+  const isBooksPage = currentPath === '/digital-family-office' || (currentPath === '/dashboard' && new URLSearchParams(location.search).get('tab') === 'office')
+  const inBooks = isBooksPage && ['banking', 'reports', 'taxes', 'rules'].includes(officeView)
   const [pricingOpen, setPricingOpen] = useState(false)
   const [pricingProgram, setPricingProgram] = useState<ProgramId | undefined>(undefined)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -225,8 +230,17 @@ export function AppSidebar({ className }: { className?: string }) {
           <div className="space-y-0.5">
             <NavItem label="Family Estate" icon={Users} href="/dashboard?tab=estate" active={currentPath === '/dashboard' && location.search.includes('tab=estate')} locked={!hasTruHeirsAccess} />
             <NavItem label="Dashboard" icon={LayoutDashboard} href="/dashboard" active={currentPath === '/dashboard' && !location.search} locked={!hasTruHeirsAccess} />
-            <NavItem label="Banking" icon={Landmark} href="/digital-family-office" active={currentPath === '/digital-family-office' || (currentPath === '/dashboard' && location.search.includes('tab=office') && !location.search.includes('view=actions'))} locked={!hasTruHeirsAccess} />
+            <NavItem label="Trust administration" icon={FileText} href="/dashboard?tab=office&view=documents" active={isBooksPage && officeView === 'documents'} locked={!hasTruHeirsAccess} />
+            <NavItem label="Books" icon={Landmark} href="/digital-family-office" active={inBooks} defaultOpen={inBooks} locked={!hasTruHeirsAccess}>
+              {[
+                { label: 'Banking', view: 'banking' },
+                { label: 'Reports', view: 'reports' },
+                { label: 'Taxes', view: 'taxes' },
+                { label: 'Rules & activity', view: 'rules' },
+              ].map(item => <SubNavItem key={item.view} label={item.label} href={`/digital-family-office?view=${item.view}`} active={inBooks && officeView === item.view} />)}
+            </NavItem>
             {!isMarkusMember && <NavItem label="Governance" icon={Shield} href="/dashboard?tab=governance" active={currentPath === '/dashboard' && (location.search.includes('tab=governance') || location.search.includes('tab=handoff'))} locked={!hasTruHeirsAccess} />}
+            <NavItem label="Giving & budget" icon={HeartPulse} href="/dashboard?tab=office&view=giving" active={isBooksPage && officeView === 'giving'} locked={!hasTruHeirsAccess} />
           </div>
         </>}
 

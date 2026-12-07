@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import localforage from 'localforage'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -126,9 +126,13 @@ function markusChatHref(programName?: string | null, generator?: string) {
 export default function Community(props: CommunityProps) {
   const office = useOptionalOffice()
   const navigate = useNavigate()
+  const location = useLocation()
   const [view, setView] = useState(new URLSearchParams(window.location.search).get('view') || 'banking')
   const [bankTab, setBankTab] = useState('accounts')
   const [bankSection, setBankSection] = useState('Bank & cards')
+  useEffect(() => {
+    setView(new URLSearchParams(location.search).get('view') || 'banking')
+  }, [location.search])
   if (office) return <CommunityContent {...props} />
   return <OfficeProvider inlineControls open={(target, tab, section) => {
     if (target === 'courses') { navigate('/courses'); return }
@@ -335,7 +339,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
     <div className="min-w-0 max-w-full bg-background">
       <div className="mx-auto w-full min-w-0 max-w-7xl px-4 pt-4 pb-6 space-y-4">
         <Tabs value={view} onValueChange={onViewChange} className="space-y-6 animate-fade-in">
-          {view !== 'actions' && <div className="flex justify-center overflow-x-auto [scrollbar-width:none]">
+          {['banking', 'reports', 'taxes', 'rules'].includes(view) && <div className="md:hidden flex justify-center overflow-x-auto [scrollbar-width:none]">
             <TabsList aria-label="Banking sections" className="inline-flex shrink-0 h-auto gap-1 rounded-full border border-border bg-card p-1 shadow-sm [&_button]:rounded-full [&_button]:px-3 [&_button]:py-1.5 [&_button]:text-xs [&_button]:whitespace-nowrap">
               <TabsTrigger value="banking">
                 <CreditCard className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -345,13 +349,8 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
                 <BarChart3 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span>Reports</span>
               </TabsTrigger>
-              {office.books !== 'Personal' && <TabsTrigger value="taxes">Taxes</TabsTrigger>}
-              <TabsTrigger value="giving">Giving & budget</TabsTrigger>
+              <TabsTrigger value="taxes">Taxes</TabsTrigger>
               <TabsTrigger value="rules">Rules & activity</TabsTrigger>
-              <TabsTrigger value="documents">
-                <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>Trust administration</span>
-              </TabsTrigger>
             </TabsList>
           </div>}
 
@@ -363,7 +362,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
           <TabsContent value="reports" className="space-y-4 sm:space-y-6 animate-fade-in">
             <OfficeReports />
           </TabsContent>
-          {office.books !== 'Personal' && <TabsContent value="taxes"><OfficeTaxes /></TabsContent>}
+          <TabsContent value="taxes"><OfficeTaxes /></TabsContent>
           <TabsContent value="actions" className="space-y-8"><OfficeActions /><GettingStartedChecklist /></TabsContent>
           <TabsContent value="giving"><OfficeGiving /></TabsContent>
           <TabsContent value="rules"><OfficeRules /></TabsContent>

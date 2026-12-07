@@ -32,7 +32,7 @@ const familyEducationModules = [{
   status: "Available",
   lessons: 12,
   duration: "3 hours",
-  color: "text-blue-600"
+  color: "text-accent"
 }, {
   title: "Next Generation Leadership",
   description: "Preparing future leaders for family business success",
@@ -40,7 +40,7 @@ const familyEducationModules = [{
   status: "Available",
   lessons: 10,
   duration: "3 hours",
-  color: "text-green-600"
+  color: "text-success"
 }];
 const heritageResources = [{
   title: "Legal Documents",
@@ -53,13 +53,13 @@ const heritageResources = [{
   description: "Visualize your family connections",
   icon: TreePine,
   category: "Genealogy",
-  color: "text-emerald-600"
+  color: "text-success"
 }, {
   title: "Family Governance",
   description: "Governance policies and family charter docs",
   icon: Scale,
   category: "Governance",
-  color: "text-indigo-600"
+  color: "text-accent"
 }];
 
 export default function Documents() {
@@ -668,15 +668,15 @@ export default function Documents() {
     updateVoteStatuses();
   }, [activeVotes.length, governanceData?.quorumPercentage]);
 
-  return <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 space-y-6 sm:space-y-8 lg:space-y-10">
+  return <div className="constitution-page min-h-screen">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-6 sm:space-y-8">
 
         {/* Family Constitution Header */}
-        <div className="text-center space-y-3 sm:space-y-4 px-2">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2">
+        <div className="text-left space-y-3 border-b border-border pb-6">
+          <h1 className="text-2xl sm:text-3xl font-semibold">
             {governanceData?.constitutionName || "Family Constitution"}
           </h1>
-          <p className="text-sm sm:text-base lg:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed">
             {governanceData?.familyConstitution || "Your comprehensive family governance framework and foundational documents"}
           </p>
           {governanceData?.constitutionDate && (
@@ -686,9 +686,9 @@ export default function Documents() {
           )}
         </div>
 
-        <div className="lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-10">
+        <div className="lg:grid lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
         <ConstitutionNav />
-        <div className="space-y-14 min-w-0">
+        <div className="space-y-10 min-w-0">
         {/* Identity & Core Documents Section */}
         <section id="const-identity" className="scroll-mt-20 space-y-5">
           <div className="px-0 border-b border-border pb-3">
@@ -732,10 +732,10 @@ export default function Documents() {
           </div>
 
           {/* Mission, Vision, Values Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            <Card className="border-l-4 border-l-blue-500">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card className="border-l-4 border-l-accent">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-blue-700">
+                <CardTitle className="flex items-center gap-2 text-foreground">
                   <Shield className="h-5 w-5" />
                   Core Values
                 </CardTitle>
@@ -755,9 +755,9 @@ export default function Documents() {
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-green-500">
+            <Card className="border-l-4 border-l-success">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-green-700">
+                <CardTitle className="flex items-center gap-2 text-foreground">
                   <Eye className="h-5 w-5" />
                   Vision Statement
                 </CardTitle>
@@ -769,9 +769,9 @@ export default function Documents() {
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-purple-500">
+            <Card className="border-l-4 border-l-secondary">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-purple-700">
+                <CardTitle className="flex items-center gap-2 text-foreground">
                   <Users className="h-5 w-5" />
                   Mission Statement
                 </CardTitle>
@@ -789,7 +789,7 @@ export default function Documents() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Crown className="h-5 w-5 text-amber-600" />
+                  <Crown className="h-5 w-5 text-secondary" />
                   Wealth Philosophy
                 </CardTitle>
               </CardHeader>
@@ -803,7 +803,7 @@ export default function Documents() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <BookOpen className="h-5 w-5 text-emerald-600" />
+                  <BookOpen className="h-5 w-5 text-success" />
                   Founding Story
                 </CardTitle>
               </CardHeader>
@@ -820,7 +820,7 @@ export default function Documents() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Scroll className="h-5 w-5 text-indigo-600" />
+                  <Scroll className="h-5 w-5 text-accent" />
                   Legacy Milestones
                 </CardTitle>
               </CardHeader>
@@ -857,14 +857,14 @@ export default function Documents() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5 text-blue-600" />
+                  <Users className="h-5 w-5 text-accent" />
                   Voting Structure
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div>
                   <Label className="text-sm font-medium">Voting Threshold</Label>
-                  <p className="text-2xl font-bold text-blue-600">
+                  <p className="text-2xl font-bold text-accent">
                     {governanceData?.quorumPercentage || 0}%
                   </p>
                 </div>
@@ -888,7 +888,7 @@ export default function Documents() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Shield className="h-5 w-5 text-green-600" />
+                  <Shield className="h-5 w-5 text-success" />
                   Ownership & Eligibility
                 </CardTitle>
               </CardHeader>
@@ -906,7 +906,7 @@ export default function Documents() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-purple-600" />
+                    <Users className="h-5 w-5 text-accent" />
                     Family Council
                   </CardTitle>
                   <CardDescription>
@@ -935,7 +935,7 @@ export default function Documents() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Building2 className="h-5 w-5 text-amber-600" />
+                    <Building2 className="h-5 w-5 text-secondary" />
                     Board of Trustees
                   </CardTitle>
                   <CardDescription>
@@ -966,7 +966,7 @@ export default function Documents() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Crown className="h-5 w-5 text-yellow-600" />
+                  <Crown className="h-5 w-5 text-secondary" />
                   Leadership Roles & Responsibilities
                 </CardTitle>
               </CardHeader>
@@ -996,7 +996,7 @@ export default function Documents() {
 
             <div className="grid gap-6 md:grid-cols-3">
               {/* Family Council - Executive Branch */}
-              <Card className="border-l-4 border-l-blue-500">
+              <Card className="border-l-4 border-l-accent">
                 <CardHeader>
                   <div className="flex items-center gap-3">
                     <Crown className="h-8 w-8 text-blue-500" />
@@ -1039,7 +1039,7 @@ export default function Documents() {
               </Card>
 
               {/* Council of Elders - Judicial Branch */}
-              <Card className="border-l-4 border-l-purple-500">
+              <Card className="border-l-4 border-l-secondary">
                 <CardHeader>
                   <div className="flex items-center gap-3">
                     <Gavel className="h-8 w-8 text-purple-500" />
@@ -1082,7 +1082,7 @@ export default function Documents() {
               </Card>
 
               {/* Family Assembly - Legislative Branch */}
-              <Card className="border-l-4 border-l-green-500">
+              <Card className="border-l-4 border-l-success">
                 <CardHeader>
                   <div className="flex items-center gap-3">
                     <UserCheck className="h-8 w-8 text-green-500" />
@@ -1144,7 +1144,7 @@ export default function Documents() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <GraduationCap className="h-5 w-5 text-blue-600" />
+                  <GraduationCap className="h-5 w-5 text-accent" />
                   Education Framework
                 </CardTitle>
               </CardHeader>
@@ -1205,7 +1205,7 @@ export default function Documents() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <BookOpen className="h-5 w-5 text-indigo-600" />
+                  <BookOpen className="h-5 w-5 text-accent" />
                   Curriculum Tracks
                 </CardTitle>
               </CardHeader>
@@ -1229,7 +1229,7 @@ export default function Documents() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Crown className="h-5 w-5 text-yellow-600" />
+                  <Crown className="h-5 w-5 text-secondary" />
                   Awards & Recognition
                 </CardTitle>
               </CardHeader>
@@ -1272,7 +1272,7 @@ export default function Documents() {
               <Card key={index} className="hover:shadow-lg transition-shadow">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-                    <BookOpen className="h-5 w-5 text-blue-600" />
+                    <BookOpen className="h-5 w-5 text-accent" />
                     {course.title}
                   </CardTitle>
                   <CardDescription className="text-xs sm:text-sm leading-relaxed">
@@ -1336,8 +1336,8 @@ export default function Documents() {
                   }
                 }}
               >
-                <TreePine className="h-6 w-6 sm:h-7 sm:w-7 text-green-600" />
-                <span className="text-xs sm:text-sm font-medium text-center text-green-700 dark:text-green-300">
+                <TreePine className="h-6 w-6 sm:h-7 sm:w-7 text-success" />
+                <span className="text-xs sm:text-sm font-medium text-center text-foreground dark:text-green-300">
                   {constitutionData?.identity?.ancestryTreeUrl ? 'Ancestry.com Tree' : 'Add Ancestry Link'}
                 </span>
               </Button>
@@ -1357,7 +1357,7 @@ export default function Documents() {
             </div>
             
             <Button variant="outline" className="h-auto min-h-[100px] sm:min-h-[120px] p-3 sm:p-4 flex flex-col items-center justify-center gap-2 sm:gap-3" onClick={() => setShowFamilyDocuments(true)}>
-              <FileText className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600" />
+              <FileText className="h-6 w-6 sm:h-7 sm:w-7 text-accent" />
               <span className="text-xs sm:text-sm font-medium text-center">Documents</span>
             </Button>
             
@@ -1525,7 +1525,7 @@ export default function Documents() {
           <DialogContent className="w-[95vw] max-w-2xl max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Gavel className="h-5 w-5 text-blue-600" />
+                <Gavel className="h-5 w-5 text-accent" />
                 Create New Vote
               </DialogTitle>
               <DialogDescription>
@@ -1612,7 +1612,7 @@ export default function Documents() {
           <DialogContent className="w-[95vw] max-w-4xl max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <UserCheck className="h-5 w-5 text-green-600" />
+                <UserCheck className="h-5 w-5 text-success" />
                 Active Votes
               </DialogTitle>
               <DialogDescription>
@@ -1711,7 +1711,7 @@ export default function Documents() {
                                   toast.success('Vote cast: Yes');
                                 }}
                               >
-                                <CheckCircle className="h-4 w-4 mr-2 text-green-600" />
+                                <CheckCircle className="h-4 w-4 mr-2 text-success" />
                                 Vote Yes
                               </Button>
                               <Button 
@@ -1735,7 +1735,7 @@ export default function Documents() {
                           
                           {hasVoted && (
                             <div className="text-sm text-muted-foreground bg-gray-50 p-2 rounded">
-                              Your vote: <strong className={hasVoted === 'yes' ? 'text-green-600' : 'text-red-600'}>
+                              Your vote: <strong className={hasVoted === 'yes' ? 'text-success' : 'text-red-600'}>
                                 {hasVoted.toUpperCase()}
                               </strong>
                             </div>
@@ -1745,7 +1745,7 @@ export default function Documents() {
                           {voteStatus !== 'active' && (
                             <div className={`p-3 rounded-lg border-l-4 ${
                               voteStatus === 'passed' 
-                                ? 'border-l-green-500 bg-green-50' 
+                                ? 'border-l-success bg-green-50' 
                                 : 'border-l-red-500 bg-red-50'
                             }`}>
                               <div className="font-medium text-sm">
@@ -2188,7 +2188,7 @@ export default function Documents() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <TreePine className="h-5 w-5 text-green-600" />
+              <TreePine className="h-5 w-5 text-success" />
               Add Ancestry.com Link
             </DialogTitle>
             <DialogDescription>

@@ -71,3 +71,7 @@
 - Family Office Live/Demo controls render only on Estate and share useDfoDemo across all office views; Handoff is a Governance subview after Family tree. Why: mode and navigation must not fork.
 
 - Actions renders OfficeActions and GettingStartedChecklist without OfficeControls or Banking tabs; legacy Getting Started redirects there. Why: task navigation stays separate from banking views.
+
+## Software presentation
+- Scope the glass surface treatment to AppLayout's software-shell and shared surface-card tokens; keep public pages and flat community messages unchanged so readability and existing page themes remain intact.
+- Books sidebar children open existing office view query parameters; Giving and Trust administration stay separate sidebar destinations using the same OfficeProvider store so navigation does not fork financial data.

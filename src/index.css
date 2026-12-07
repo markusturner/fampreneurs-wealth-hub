@@ -70,6 +70,12 @@ Brand: #290A52, #2EB2FF, #FFB500, #6215C8, #3031CB
     --glass-border: hsl(0 0% 100% / 0.3);
     --glass-shadow: 0 8px 32px hsl(262 86% 19% / 0.08);
     --glass-blur: blur(16px);
+    --software-canvas: 210 28% 97%;
+    --software-glass: 0 0% 100%;
+    --software-edge: 210 22% 85%;
+    --software-wash: linear-gradient(125deg, hsl(var(--accent) / 0.035), transparent 45%, hsl(var(--secondary) / 0.025));
+    --software-shadow: 0 4px 18px -10px hsl(var(--foreground) / 0.16), inset 0 1px 0 hsl(var(--software-glass) / 0.95);
+    --software-sidebar-shadow: inset -1px 0 0 hsl(var(--sidebar-foreground) / 0.12), 4px 0 22px -18px hsl(var(--foreground) / 0.3);
 
     /* Custom gradients */
     --gradient-primary: linear-gradient(135deg, hsl(262 86% 19%) 0%, hsl(270 86% 43%) 50%, hsl(202 100% 59%) 100%);
@@ -142,6 +148,9 @@ Brand: #290A52, #2EB2FF, #FFB500, #6215C8, #3031CB
     --glass-bg: hsl(262 60% 15% / 0.6);
     --glass-border: hsl(0 0% 100% / 0.1);
     --glass-shadow: 0 8px 32px hsl(0 0% 0% / 0.4);
+    --software-canvas: var(--background);
+    --software-glass: var(--card);
+    --software-edge: var(--border);
   }
 }
 
@@ -499,3 +508,45 @@ body:has(.admin-content-card) :is([role="dialog"], [role="alertdialog"]) button:
 .office-chart-panel { position: relative; overflow: hidden; }
 .office-chart-panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--office-chart-edge); }
 .office-glow-line { filter: drop-shadow(0 0 3px hsl(var(--accent) / 0.35)); }
+
+/* Signed-in surfaces only: public pages keep their existing appearance. */
+.software-shell {
+  background-color: hsl(var(--software-canvas));
+  background-image: var(--software-wash);
+  background-attachment: fixed;
+  letter-spacing: 0;
+}
+.software-shell > aside {
+  background: hsl(var(--sidebar-background) / 0.96);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--software-sidebar-shadow);
+}
+.software-shell .surface-card,
+.software-shell section.bg-card,
+.software-shell .office-chart-panel,
+.software-shell [role="tablist"] {
+  background-color: hsl(var(--software-glass) / 0.92);
+  border-color: hsl(var(--software-edge) / 0.7);
+  box-shadow: var(--software-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.software-shell .surface-card .surface-card {
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.constitution-page .surface-card h3 { font-size: 1rem; line-height: 1.5; letter-spacing: 0; }
+.constitution-page .surface-card > div:first-child { padding: 20px 20px 12px; }
+.constitution-page .surface-card > div:nth-child(2) { padding: 0 20px 20px; }
+.constitution-page .surface-card p,
+.constitution-page .surface-card li { line-height: 1.8; overflow-wrap: anywhere; }
+.constitution-page .surface-card li { font-size: 0.8125rem; }
+.constitution-page .surface-card h3 svg { width: 18px; height: 18px; flex-shrink: 0; }
+.constitution-page .surface-card { border-left-width: 1px; }
+.constitution-page [id^="const-"] > div:first-child h2 { line-height: 1.5; }
+@media (prefers-reduced-transparency: reduce) {
+  .software-shell .surface-card, .software-shell section.bg-card, .software-shell [role="tablist"] {
+    background-color: hsl(var(--card));
+    backdrop-filter: none;
+  }
+}

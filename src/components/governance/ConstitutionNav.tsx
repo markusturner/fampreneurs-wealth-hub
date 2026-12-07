@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Button } from '@/components/ui/button'
 
 export const CONSTITUTION_SECTIONS = [
   { id: 'const-identity', label: 'Identity & Documents' },
@@ -9,8 +10,9 @@ export const CONSTITUTION_SECTIONS = [
   { id: 'const-actions', label: 'Quick Actions' },
 ]
 
-export function ConstitutionNav() {
+export function ConstitutionNav({ hideActions = false }: { hideActions?: boolean }) {
   const [active, setActive] = useState(CONSTITUTION_SECTIONS[0].id)
+  const sections = hideActions ? CONSTITUTION_SECTIONS.filter(section => section.id !== 'const-actions') : CONSTITUTION_SECTIONS
 
   useEffect(() => {
     const obs = new IntersectionObserver(
@@ -26,7 +28,7 @@ export function ConstitutionNav() {
 
   const go = (id: string) => {
     setActive(id)
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
   }
 
   return (
@@ -34,30 +36,30 @@ export function ConstitutionNav() {
       {/* Mobile: sticky pill row */}
       <nav className="lg:hidden sticky top-14 z-20 -mx-4 mb-6 bg-background/90 backdrop-blur px-4 py-2 border-b border-border">
         <div className="flex gap-2 overflow-x-auto no-scrollbar">
-          {CONSTITUTION_SECTIONS.map(s => (
-            <button
+          {sections.map(s => (
+            <Button variant="ghost" aria-current={active === s.id ? 'location' : undefined}
               key={s.id}
               onClick={() => go(s.id)}
               className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-colors ${active === s.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}
             >
               {s.label}
-            </button>
+            </Button>
           ))}
         </div>
       </nav>
 
       {/* Desktop: sticky side menu */}
       <aside className="hidden lg:block">
-        <nav className="sticky top-6 space-y-1 border-l border-border">
-          <p className="pl-4 pb-2 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">On this page</p>
-          {CONSTITUTION_SECTIONS.map(s => (
-            <button
+        <nav className="sticky top-6 space-y-1">
+          <p className="px-3 pb-3 text-xs font-semibold text-muted-foreground">Contents</p>
+          {sections.map(s => (
+            <Button variant="ghost" aria-current={active === s.id ? 'location' : undefined}
               key={s.id}
               onClick={() => go(s.id)}
-              className={`-ml-px block w-full border-l-2 py-1.5 pl-4 text-left text-sm transition-colors ${active === s.id ? 'border-accent font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+              className={`h-auto block w-full rounded-lg px-3 py-3 text-left whitespace-normal text-xs leading-5 transition-colors ${active === s.id ? 'bg-accent/10 font-medium text-foreground' : 'font-normal text-muted-foreground hover:text-foreground'}`}
             >
               {s.label}
-            </button>
+            </Button>
           ))}
         </nav>
       </aside>

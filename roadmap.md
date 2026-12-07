@@ -243,3 +243,11 @@
 - [ ] Separate Actions from Banking and embed Getting Started in Actions
 - [ ] Show Markus courses inside Classroom and eligible community above Trust Vault
 - [ ] Verify desktop and phone interactions and save changes
+
+## Books navigation and software glass refresh
+- [x] Rename Banking to Books with nested banking, reports, taxes and rules navigation
+- [x] Move Trust administration below Dashboard and Giving & budget below Governance
+- [x] Make Constitution easier to scan and seven dashboard metrics balanced within two desktop rows
+- [x] Apply subtle glass styling throughout signed-in software and verify navigation and layouts
+
+- Real-account screen checks unavailable because this project uses user-managed sign-in; sample desktop and phone navigation checks passed with no overflow or runtime errors.

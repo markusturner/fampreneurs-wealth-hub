@@ -192,7 +192,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   if (!user) return null
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
+    <div className="software-shell flex min-h-screen w-full bg-background">
       <WebPushPrompt />
       <AppSidebar className="hidden md:flex shrink-0" />
       {/* Main content area */}
