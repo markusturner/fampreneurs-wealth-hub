@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Circle } from 'lucide-react'
-import { MarkusPage, MARKUS_NAV_ICONS } from '@/components/markus/MarkusNav'
+import { ArrowRight } from 'lucide-react'
+import { MARKUS_NAV_ICONS } from '@/components/markus/MarkusNav'
+import { ActionChecklistItem } from '@/components/family-office/ActionChecklistItem'
+import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { useAuth } from '@/contexts/AuthContext'
 import { MARKUS_GETTING_STARTED_STEPS } from '@/lib/markus-member'
-import { cn } from '@/lib/utils'
 
 const storageKey = (userId?: string) => `markus-getting-started:${userId ?? 'guest'}`
 
@@ -34,8 +35,8 @@ export function GettingStartedChecklist() {
   const count = MARKUS_GETTING_STARTED_STEPS.filter((s) => done.includes(s.key)).length
 
   return (
-    <section aria-label="Getting Started"><h2 className="mb-4 text-xl font-semibold">Getting Started</h2>
-      <div className="rounded-lg border border-border bg-card p-5">
+    <section aria-label="Getting Started"><h2 className="mb-4 text-lg font-semibold">Getting Started</h2>
+      <div className="surface-card rounded-lg border border-border bg-card p-5">
         <div className="flex items-center justify-between text-sm font-medium">
           <span>Your progress</span>
           <span className="text-muted-foreground">{count} of {total} done</span>
@@ -47,21 +48,9 @@ export function GettingStartedChecklist() {
           const Icon = MARKUS_NAV_ICONS[step.key]
           const checked = done.includes(step.key)
           return (
-            <li key={step.key} className={cn('flex items-start gap-4 rounded-lg border bg-card p-4 sm:p-5', checked ? 'border-primary/40' : 'border-border')}>
-              <button type="button" onClick={() => toggle(step.key)} aria-label={checked ? `Mark "${step.title}" not done` : `Mark "${step.title}" done`} className="mt-0.5 shrink-0 text-primary">
-                {checked ? <CheckCircle2 className="h-6 w-6" /> : <Circle className="h-6 w-6 text-muted-foreground" />}
-              </button>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  <Icon className="h-3.5 w-3.5" />Step {i + 1}
-                </div>
-                <h2 className={cn('mt-1 font-montserrat text-base font-bold', checked && 'text-muted-foreground line-through')}>{step.title}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{step.body}</p>
-                <Link to={step.href} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-                  {step.action}<ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </li>
+            <ActionChecklistItem key={step.key} title={step.title} detail={step.body} checked={checked}
+              onToggle={() => toggle(step.key)} label={<><Icon className="h-3.5 w-3.5" />Step {i + 1}</>}
+              action={<Button asChild variant="link" className="h-auto p-0 text-foreground whitespace-normal justify-start text-left"><Link to={step.href}>{step.action}<ArrowRight className="h-4 w-4 shrink-0" /></Link></Button>} />
           )
         })}
       </ol>

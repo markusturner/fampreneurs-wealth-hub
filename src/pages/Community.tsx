@@ -80,7 +80,6 @@ import { OfficeProvider, OfficeControls, useOptionalOffice, useOffice } from '@/
 import { OfficeReports } from '@/components/family-office/OfficeReports'
 import { OfficeTaxes } from '@/components/family-office/OfficeTaxes'
 import { OfficeActions } from '@/components/family-office/OfficeActions'
-import { GettingStartedChecklist } from '@/pages/MarkusGettingStarted'
 import { FamilyToggleBar } from '@/components/layout/FamilyToggleBar'
 import { officeActions, inBooks } from '@/lib/family-office'
 import { OfficeGiving } from '@/components/family-office/OfficeGiving'
@@ -363,7 +362,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
             <OfficeReports />
           </TabsContent>
           <TabsContent value="taxes"><OfficeTaxes /></TabsContent>
-          <TabsContent value="actions" className="space-y-8"><OfficeActions /><GettingStartedChecklist /></TabsContent>
+          <TabsContent value="actions"><OfficeActions /></TabsContent>
           <TabsContent value="giving"><OfficeGiving /></TabsContent>
           <TabsContent value="rules"><OfficeRules /></TabsContent>
 
