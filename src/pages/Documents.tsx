@@ -1745,7 +1745,7 @@ export default function Documents() {
                           {voteStatus !== 'active' && (
                             <div className={`p-3 rounded-lg border-l-4 ${
                               voteStatus === 'passed' 
-                                ? 'border-l-success bg-green-50' 
+                                ? 'border-l-success bg-green-50'
                                 : 'border-l-red-500 bg-red-50'
                             }`}>
                               <div className="font-medium text-sm">
