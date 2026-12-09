@@ -367,7 +367,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
           <TabsContent value="rules"><OfficeRules /></TabsContent>
 
           <TabsContent value="documents" className="space-y-6 animate-fade-in">
-            <Tabs value={bankTab === 'access' ? 'access' : 'family-documents'} onValueChange={tab => office.open('documents', tab)}><TabsList className="grid grid-cols-2 w-full max-w-md"><TabsTrigger value="family-documents">Family documents</TabsTrigger><TabsTrigger value="access">Access & advisors</TabsTrigger></TabsList><TabsContent value="family-documents"><DocumentsContent /></TabsContent><TabsContent value="access"><OfficeAccess /></TabsContent></Tabs>
+            <DocumentsContent />
           </TabsContent>
         </Tabs>
       </div>
