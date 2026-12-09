@@ -129,7 +129,7 @@ const DFO_PAGES = [
 const SEARCH_SUGGESTIONS = [
   { label: 'Dashboard', path: '/dashboard', requiresSubscription: true },
   { label: 'Books', path: '/digital-family-office', requiresSubscription: true },
-  { label: 'Trust administration', path: '/dashboard?tab=office&view=documents', requiresSubscription: true },
+  { label: 'Family documents', path: '/dashboard?tab=office&view=documents', requiresSubscription: true },
   { label: 'Giving & budget', path: '/dashboard?tab=office&view=giving', requiresSubscription: true },
   { label: 'Family Constitution', path: '/family-constitution', requiresSubscription: true },
   { label: 'Calendar', path: '/calendar', requiresSubscription: true },
@@ -230,7 +230,7 @@ export function AppSidebar({ className }: { className?: string }) {
           <div className="space-y-0.5">
             <NavItem label="Family Estate" icon={Users} href="/dashboard?tab=estate" active={currentPath === '/dashboard' && location.search.includes('tab=estate')} locked={!hasTruHeirsAccess} />
             <NavItem label="Dashboard" icon={LayoutDashboard} href="/dashboard" active={currentPath === '/dashboard' && !location.search} locked={!hasTruHeirsAccess} />
-            <NavItem label="Trust administration" icon={FileText} href="/dashboard?tab=office&view=documents" active={isBooksPage && officeView === 'documents'} locked={!hasTruHeirsAccess} />
+            <NavItem label="Family documents" icon={FileText} href="/dashboard?tab=office&view=documents" active={isBooksPage && officeView === 'documents'} locked={!hasTruHeirsAccess} />
             <NavItem label="Books" icon={Landmark} href="/digital-family-office" active={inBooks} defaultOpen={inBooks} locked={!hasTruHeirsAccess}>
               {[
                 { label: 'Banking', view: 'banking' },

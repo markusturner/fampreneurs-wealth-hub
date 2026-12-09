@@ -6,17 +6,17 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { AddFamilyOfficeMemberDialog } from '@/components/dashboard/family-office-member-dialog'
 
-export function OfficeAccess() {
+export function OfficeAccess({ embedded = false }: { embedded?: boolean } = {}) {
   const { family, store, open } = useOffice()
   const navigate = useNavigate()
   const [addAdvisor, setAddAdvisor] = useState(false)
   const relatives = family.members.filter(m => !m.office_role)
   const advisors = family.members.filter(m => m.office_role)
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    {!embedded && <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-xl font-semibold">Access & advisors</h2>
       <Button variant="outline" onClick={() => open('estate')}><Users className="size-4" />Family estate</Button>
-    </div>
+    </div>}
     {family.error && <div role="alert" className="text-sm text-destructive">{family.error}<Button variant="link" onClick={() => void family.refresh()}>Try again</Button></div>}
     {family.loading ? <p className="text-sm text-muted-foreground">Loading family access...</p> : <>
       {([{ title: 'Family members', people: relatives, icon: Users }, { title: 'Advisors', people: advisors, icon: BriefcaseBusiness }]).map(({ title, people, icon: Icon }) => <section key={title} className="office-chart-panel rounded-lg border border-border bg-card text-card-foreground p-4 sm:p-6 shadow-sm">
