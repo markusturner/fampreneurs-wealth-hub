@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Authenticated can view categories" ON public.categories;
+CREATE POLICY "Creators and staff can view categories" ON public.categories FOR SELECT TO authenticated USING (auth.uid() = created_by OR public.is_current_user_staff());
