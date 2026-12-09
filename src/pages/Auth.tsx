@@ -139,12 +139,12 @@ export default function Auth() {
         .th-blob-sky { width:45vw; height:45vw; background:hsl(var(--accent)); opacity:0.22; bottom:-15%; right:-5%; animation: th-drift-3 18s ease-in-out infinite; }
       `}</style>
 
-      <div className="relative z-10 w-full max-w-sm min-h-[420px] flex flex-col items-center">
-        <img src="/lovable-uploads/00df4658-d6df-420b-8c0d-7af68820837d.png" alt="TruHeirs" className="h-28 w-auto mx-auto mb-8" />
+      <div className="relative z-10 w-full max-w-sm flex flex-col items-center">
+        <img src="/lovable-uploads/00df4658-d6df-420b-8c0d-7af68820837d.png" alt="TruHeirs" className="h-28 w-auto mx-auto mb-4" />
 
         <div className="text-center">
           <h1 className="font-montserrat text-3xl font-semibold uppercase tracking-[0.18em]">Welcome</h1>
-          <p className="mt-3 text-sm text-muted-foreground">Your family office starts here.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Your family office starts here.</p>
         </div>
 
         {blockReason && (
@@ -154,11 +154,11 @@ export default function Auth() {
           </div>
         )}
 
-        <p className={`mt-6 min-h-[1.25rem] w-full text-center text-xs leading-relaxed text-muted-foreground transition-all duration-500 ease-out ${stage === 'enter' ? 'opacity-0' : 'opacity-100'}`} aria-live="polite">
+        <p className={`min-h-[1.25rem] w-full text-center text-xs leading-relaxed text-muted-foreground transition-all duration-500 ease-out ${stage === 'enter' ? 'mt-0 opacity-0' : 'mt-5 opacity-100'}`} aria-live="polite">
           {stage === 'code' ? `Enter the 6-digit code sent to ${email.trim()}.` : 'Enter your email and wait for a code in your email.'}
         </p>
 
-        <div className="relative w-full mt-4" style={{ minHeight: 150 }}>
+        <div className="relative w-full mt-3 transition-all duration-500 ease-out" style={{ minHeight: stage === 'enter' ? 56 : stage === 'code' ? 140 : 120 }}>
           <div className={`absolute inset-x-0 top-0 flex justify-center transition-all ease-out ${stage === 'enter' ? 'visible translate-y-0 opacity-100 duration-500' : 'invisible translate-y-12 opacity-0 duration-300'}`}>
             <button type="button" onClick={() => setStage('email')} className="group inline-flex items-center gap-2 rounded-full border border-secondary/50 bg-secondary/5 px-7 py-3 text-sm font-medium uppercase tracking-[0.25em] text-foreground transition hover:bg-secondary/15 hover:text-secondary">
               Enter <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -207,7 +207,7 @@ export default function Auth() {
           </form>
         </div>
 
-        <p className="mt-auto pt-10 text-center text-[10px] tracking-[0.35em] text-muted-foreground uppercase">Licensed Members Only</p>
+        <p className="pt-8 text-center text-[10px] tracking-[0.35em] text-muted-foreground uppercase">Licensed Members Only</p>
       </div>
     </main>
   )
