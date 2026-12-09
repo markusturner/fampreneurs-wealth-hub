@@ -66,7 +66,7 @@ export function AdminMassNotification() {
         body: {
           title: title.trim(),
           message: message.trim(),
-          notificationType: 'system_update',
+          notificationType: 'general',
           audience: 'active'
         }
       })

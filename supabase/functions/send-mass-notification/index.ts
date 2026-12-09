@@ -93,7 +93,7 @@ const handler = async (req: Request): Promise<Response> => {
     const notifications = (allUsers || []).map(profile => ({
       user_id: profile.user_id,
       sender_id: user.id,
-      notification_type: notificationType,
+      notification_type: 'general',
       title: title,
       message: message,
       is_read: false
