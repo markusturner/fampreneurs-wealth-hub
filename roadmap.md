@@ -239,10 +239,10 @@
 - [ ] Verify the merged chat and purchase access with real member accounts; user-managed authentication prevents signed-in testing
 
 ## Focused sidebar and page cleanup
-- [ ] Keep Markus tools on one chat toolbar and make All chats an inline left panel
-- [ ] Separate Actions from Banking and embed Getting Started in Actions
-- [ ] Show Markus courses inside Classroom and eligible community above Trust Vault
-- [ ] Verify desktop and phone interactions and save changes
+- [x] Keep Markus tools on one chat toolbar and make All chats an inline left panel
+- [x] Separate Actions from Banking and embed Getting Started in Actions
+- [x] Show Markus courses inside Classroom and eligible community above Trust Vault
+- [x] Verify desktop and phone interactions and save changes
 
 ## Books navigation and software glass refresh
 - [x] Rename Banking to Books with nested banking, reports, taxes and rules navigation
@@ -251,3 +251,12 @@
 - [x] Apply subtle glass styling throughout signed-in software and verify navigation and layouts
 
 - Real-account screen checks unavailable because this project uses user-managed sign-in; sample desktop and phone navigation checks passed with no overflow or runtime errors.
+
+## Finish update alerts, Welcome entry and Actions
+- [x] Put Getting Started first in Actions and use the same checklist design for all actions
+- [x] Welcome shows Enter first, then slides to email-code sign-in and opens the dashboard
+- [x] Add published-update banners, member email summaries and staff-only update exclusions
+- [x] Fix Family Office saves for every current record type
+- [x] Test 34 focused rules and sample Welcome-to-dashboard, Actions and update-banner flows on desktop and phone; no page errors or overflow
+- [ ] Connect Events & Hooks and its signing secret: workspace plan must be Business or Enterprise, and the deployed receiver URL currently returns 404
+- [ ] Verify real email-code delivery and published-update emails; no live event destination is available on the current plan

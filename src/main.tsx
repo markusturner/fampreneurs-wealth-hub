@@ -65,6 +65,7 @@ import TermsOfService from "./pages/TermsOfService";
 import CookiePolicy from "./pages/CookiePolicy";
 
 import { MobileBottomNav } from "@/components/ui/mobile-bottom-nav";
+import { SoftwareUpdateBanner } from "@/components/notifications/SoftwareUpdateBanner";
 import TrustCreation from "./pages/TrustCreation";
 import ProtectionWorkbook from "./pages/ProtectionWorkbook";
 import AssetInventoryPreview from "./pages/AssetInventoryPreview";
@@ -215,6 +216,7 @@ function AppWithNotifications() {
 
       </Routes>
       <MobileBottomNav />
+      <SoftwareUpdateBanner />
     </>
   )
 }

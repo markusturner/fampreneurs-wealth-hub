@@ -11,11 +11,12 @@ export default function Auth() {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
+  const [showLogin, setShowLogin] = useState(false)
   const { toast } = useToast()
   const { session, loading } = useAuth()
 
   useEffect(() => {
-    if (!loading && session) window.location.replace('/welcome')
+    if (!loading && session) window.location.replace('/dashboard')
   }, [loading, session])
 
   const [blockReason] = useState<string | null>(() => {
@@ -79,7 +80,7 @@ export default function Auth() {
       }
       if (data.user || data.session) {
         toast({ title: 'Welcome back!', description: 'Your email code was accepted.' })
-        window.location.replace('/welcome')
+        window.location.replace('/dashboard')
       }
     } catch (error) {
       toast({
@@ -125,88 +126,61 @@ export default function Auth() {
         .th-blob-sky { width:45vw; height:45vw; background:hsl(var(--accent)); opacity:0.22; bottom:-15%; right:-5%; animation: th-drift-3 18s ease-in-out infinite; }
       `}</style>
 
-      <div className="relative z-10 w-full max-w-sm">
-        <div className="text-center mb-8">
-          <img src="/lovable-uploads/00df4658-d6df-420b-8c0d-7af68820837d.png" alt="TruHeirs" className="h-24 w-auto mx-auto" />
-        </div>
+      <div className="relative z-10 w-full max-w-sm min-h-[390px]">
+        <section aria-label="Welcome" className={`absolute inset-x-0 top-0 text-center transition-all duration-500 ease-out ${showLogin ? '-translate-x-10 opacity-0 invisible' : 'translate-x-0 opacity-100 visible'}`}>
+          <img src="/lovable-uploads/00df4658-d6df-420b-8c0d-7af68820837d.png" alt="TruHeirs" className="h-28 w-auto mx-auto mb-8" />
+          <h1 className="font-montserrat text-3xl font-semibold uppercase tracking-[0.18em]">Welcome</h1>
+          <p className="mt-3 text-sm text-muted-foreground">Your family office starts here.</p>
+          <button type="button" onClick={() => setShowLogin(true)} className="group mt-10 inline-flex items-center gap-2 rounded-full border border-secondary/50 bg-secondary/5 px-7 py-3 text-sm font-medium uppercase tracking-[0.25em] text-foreground transition hover:bg-secondary/15 hover:text-secondary">
+            Enter <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </button>
+          <p className="mt-20 text-[10px] tracking-[0.35em] text-muted-foreground uppercase">Licensed Members Only</p>
+        </section>
 
-        {blockReason && (
-          <div role="alert" className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            <p className="font-semibold mb-0.5">Access paused</p>
-            <p>{blockReason}</p>
-          </div>
-        )}
-
-        <p className="mb-4 text-center text-xs leading-relaxed text-muted-foreground" aria-live="polite">
-          {codeSent ? `Enter the 6-digit code sent to ${email.trim()}.` : 'Enter your email and wait for a code in your email.'}
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {codeSent ? (
-            <input
-              id="signin-code"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]*"
-              maxLength={6}
-              placeholder="6-digit code"
-              aria-label="Email code"
-              value={code}
-              onChange={(event) => setCode(normalizeEmailCode(event.target.value))}
-              required
-              autoFocus
-              disabled={isLoading}
-              className="w-full h-12 px-4 rounded-md bg-card border border-border text-center text-lg tracking-[0.4em] text-card-foreground placeholder:text-sm placeholder:tracking-normal placeholder:text-muted-foreground outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition"
-            />
-          ) : (
-            <input
-              id="signin-email"
-              type="email"
-              autoComplete="email"
-              placeholder="Email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              disabled={isLoading}
-              className="w-full h-12 px-4 rounded-md bg-card border border-border text-card-foreground placeholder:text-muted-foreground outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition"
-            />
-          )}
-
-          <div className="flex justify-center pt-3">
-            <button
-              type="submit"
-              disabled={isLoading || !canSubmit}
-              aria-label={codeSent ? 'Log in' : 'Email me a code'}
-              className={`group inline-flex items-center justify-center rounded-full font-medium text-sm transition-all duration-500 ease-out disabled:opacity-40 ${
-                canSubmit
-                  ? 'px-5 py-2 gap-2 bg-sidebar text-sidebar-foreground border border-sidebar'
-                  : 'p-2 text-secondary border border-secondary/50 bg-secondary/5'
-              }`}
-            >
-              {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : (
-                <>
-                  <span className={`overflow-hidden whitespace-nowrap transition-all duration-500 ease-out ${canSubmit ? 'max-w-36 opacity-100' : 'max-w-0 opacity-0'}`}>
-                    {codeSent ? 'Log in' : 'Email me a code'}
-                  </span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </>
-              )}
-            </button>
+        <section aria-label="Email sign in" className={`absolute inset-x-0 top-0 transition-all duration-500 ease-out ${showLogin ? 'translate-x-0 opacity-100 visible' : 'translate-x-10 opacity-0 invisible'}`}>
+          <div className="text-center mb-8">
+            <img src="/lovable-uploads/00df4658-d6df-420b-8c0d-7af68820837d.png" alt="TruHeirs" className="h-24 w-auto mx-auto" />
           </div>
 
-          {codeSent && (
-            <div className="flex justify-center pt-1">
-              <button type="button" onClick={resendCode} disabled={isLoading} className="text-xs text-muted-foreground underline-offset-4 hover:text-secondary hover:underline disabled:opacity-50">
-                Resend code
-              </button>
+          {blockReason && (
+            <div role="alert" className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <p className="font-semibold mb-0.5">Access paused</p>
+              <p>{blockReason}</p>
             </div>
           )}
-        </form>
 
-        <div className="mt-16 text-center">
-          <p className="text-[10px] tracking-[0.35em] text-muted-foreground uppercase">Licensed Members Only</p>
-        </div>
+          <p className="mb-4 text-center text-xs leading-relaxed text-muted-foreground" aria-live="polite">
+            {codeSent ? `Enter the 6-digit code sent to ${email.trim()}.` : 'Enter your email and wait for a code in your email.'}
+          </p>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {codeSent ? (
+              <input id="signin-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={6}
+                placeholder="6-digit code" aria-label="Email code" value={code} onChange={(event) => setCode(normalizeEmailCode(event.target.value))}
+                required autoFocus disabled={isLoading}
+                className="w-full h-12 px-4 rounded-md bg-card border border-border text-center text-lg tracking-[0.4em] text-card-foreground placeholder:text-sm placeholder:tracking-normal placeholder:text-muted-foreground outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition" />
+            ) : (
+              <input id="signin-email" type="email" autoComplete="email" placeholder="Email" aria-label="Email" value={email}
+                onChange={(event) => setEmail(event.target.value)} required disabled={isLoading} autoFocus={showLogin}
+                className="w-full h-12 px-4 rounded-md bg-card border border-border text-card-foreground placeholder:text-muted-foreground outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition" />
+            )}
+
+            <div className="flex justify-center pt-3">
+              <button type="submit" disabled={isLoading || !canSubmit} aria-label={codeSent ? 'Log in' : 'Email me a code'}
+                className={`group inline-flex items-center justify-center rounded-full font-medium text-sm transition-all duration-500 ease-out disabled:opacity-40 ${canSubmit ? 'px-5 py-2 gap-2 bg-sidebar text-sidebar-foreground border border-sidebar' : 'p-2 text-secondary border border-secondary/50 bg-secondary/5'}`}>
+                {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : (
+                  <>
+                    <span className={`overflow-hidden whitespace-nowrap transition-all duration-500 ease-out ${canSubmit ? 'max-w-36 opacity-100' : 'max-w-0 opacity-0'}`}>{codeSent ? 'Log in' : 'Email me a code'}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </>
+                )}
+              </button>
+            </div>
+
+            {codeSent && <div className="flex justify-center pt-1"><button type="button" onClick={resendCode} disabled={isLoading} className="text-xs text-muted-foreground underline-offset-4 hover:text-secondary hover:underline disabled:opacity-50">Resend code</button></div>}
+          </form>
+          <p className="mt-16 text-center text-[10px] tracking-[0.35em] text-muted-foreground uppercase">Licensed Members Only</p>
+        </section>
       </div>
     </main>
   )

@@ -7575,7 +7575,9 @@ export type Database = {
         }
         Returns: number
       }
-      notify_software_update: { Args: { p_event_id: string }; Returns: number }
+      notify_software_update:
+        | { Args: { p_event_id: string }; Returns: number }
+        | { Args: { p_event_id: string; p_summary: string }; Returns: number }
       program_display_name: { Args: { p_code: string }; Returns: string }
       program_group_names: { Args: { p_key: string }; Returns: string[] }
       remove_user_role: {

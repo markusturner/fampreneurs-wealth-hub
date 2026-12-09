@@ -20,6 +20,7 @@ import { mobileEntryPath } from '@/lib/mobile-entry'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useSubscription } from '@/hooks/useSubscription'
 import { SOFTWARE_ENTRY_PATH } from '@/lib/software-navigation'
+import Auth from '@/pages/Auth'
 
 export default function Welcome() {
   const { user, profile, loading, signOut } = useAuth()
@@ -72,10 +73,6 @@ export default function Welcome() {
   }, [loading, welcomeRoleLoading, welcomeRoleError, welcomeIsAdmin, user, profile, navigate])
 
   useEffect(() => {
-    if (!loading && !user) navigate('/auth', { replace: true })
-  }, [user, loading, navigate])
-
-  useEffect(() => {
     if (!isMobile || loading || !user || !profile || roleLoading || ownerLoading || subscriptionStatus.loading) return
     if ((user as any)?.user_metadata?.needs_password_setup || (!isAdmin && !isOwner && !mobileOnboardingReady)) return
     let lastCommunity: string | null = null
@@ -90,10 +87,10 @@ export default function Welcome() {
     }), { replace: true })
   }, [isMobile, mobileOnboardingReady, loading, user, profile, roleLoading, ownerLoading, subscriptionStatus.loading, subscriptionStatus.programs, isAdmin, isOwner, isFamilyOfficeOnly, navigate])
 
-  if (loading || isMobile) {
+  if (loading || (isMobile && user)) {
     return <main className="min-h-screen flex items-center justify-center bg-background text-foreground"><Loader2 className="h-8 w-8 animate-spin text-secondary" /></main>
   }
-  if (!user) return null
+  if (!user) return <Auth />
 
   const firstName = profile?.first_name || 'Member'
   const displayName = profile?.display_name || profile?.first_name || 'Member'
