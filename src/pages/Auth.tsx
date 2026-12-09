@@ -172,7 +172,7 @@ export default function Auth() {
 
             <div className="flex justify-center pt-3">
               <button type="submit" disabled={isLoading || !canSubmit} aria-label="Email me a code"
-                className={`group inline-flex items-center justify-center rounded-full font-medium text-sm transition-all duration-500 ease-out disabled:opacity-40 ${canSubmit ? 'px-5 py-2 gap-2 bg-sidebar text-sidebar-foreground border border-sidebar' : 'p-2 text-secondary border border-secondary/50 bg-secondary/5'}`}>
+                className={`group inline-flex items-center justify-center rounded-full font-medium text-sm transition-all duration-500 ease-out disabled:opacity-60 ${canSubmit ? 'px-6 py-2.5 gap-2 bg-secondary text-secondary-foreground border border-secondary shadow-lg hover:bg-secondary/90' : 'p-2.5 text-secondary border border-secondary bg-secondary/15'}`}>
                 {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : (
                   <>
                     <span className={`overflow-hidden whitespace-nowrap transition-all duration-500 ease-out ${canSubmit ? 'max-w-36 opacity-100' : 'max-w-0 opacity-0'}`}>Email me a code</span>
