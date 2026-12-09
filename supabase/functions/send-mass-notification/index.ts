@@ -11,6 +11,7 @@ interface MassNotificationRequest {
   title: string;
   message: string;
   notificationType: string;
+  audience?: 'all' | 'active';
 }
 
 const handler = async (req: Request): Promise<Response> => {
@@ -68,14 +69,18 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { title, message, notificationType }: MassNotificationRequest = await req.json();
+    const { title, message, notificationType, audience }: MassNotificationRequest = await req.json();
 
     console.log('Sending mass notification:', { title, notificationType });
 
     // Get all users
-    const { data: allUsers, error: usersError } = await supabase
+    let usersQuery = supabase
       .from('profiles')
-      .select('user_id, email, display_name');
+      .select('user_id, email, display_name, program_name');
+    if (audience === 'active') {
+      usersQuery = usersQuery.not('program_name', 'is', null).neq('program_name', '').not('email', 'is', null);
+    }
+    const { data: allUsers, error: usersError } = await usersQuery;
 
     if (usersError) {
       console.error('Error fetching users:', usersError);
@@ -110,9 +115,9 @@ const handler = async (req: Request): Promise<Response> => {
     // Send email notifications
     let emailsSent = 0;
     if (resend && allUsers && allUsers.length > 0) {
-      const emailPromises = allUsers
-        .filter(u => u.email)
-        .map(async (userProfile) => {
+      const recipients = allUsers.filter(u => u.email);
+      for (const userProfile of recipients) {
+        await (async () => {
           try {
             const emailHtml = `
               <!DOCTYPE html>
@@ -131,7 +136,7 @@ const handler = async (req: Request): Promise<Response> => {
                 <body>
                   <div class="container">
                     <div class="header">
-                      <h1 style="margin: 0; font-size: 24px;">🎉 ${title}</h1>
+                      <h1 style="margin: 0; font-size: 24px;">${title}</h1>
                     </div>
                     <div class="content">
                       <p>Hi ${userProfile.display_name || 'there'},</p>
@@ -139,9 +144,9 @@ const handler = async (req: Request): Promise<Response> => {
                         <p style="margin: 0; white-space: pre-wrap;">${message}</p>
                       </div>
                       <p>Log in to your dashboard to explore the latest features and improvements.</p>
-                      <a href="${supabaseUrl.replace('.supabase.co', '.lovable.app')}" class="button">Open Dashboard</a>
+                      <a href="https://truheirs.app" class="button">Open Dashboard</a>
                       <div class="footer">
-                        <p>This is an important update from your Family Office platform.</p>
+                        <p>This is an update from TruHeirs.</p>
                       </div>
                     </div>
                   </div>
@@ -150,7 +155,7 @@ const handler = async (req: Request): Promise<Response> => {
             `;
 
             await resend.emails.send({
-              from: `Family Office <${fromEmail}>`,
+              from: `TruHeirs <${fromEmail}>`,
               to: [userProfile.email],
               subject: title,
               html: emailHtml,
@@ -161,9 +166,9 @@ const handler = async (req: Request): Promise<Response> => {
           } catch (emailError) {
             console.error(`Failed to send email to ${userProfile.email}:`, emailError);
           }
-        });
-
-      await Promise.all(emailPromises);
+        })();
+        await new Promise(r => setTimeout(r, 600));
+      }
       console.log(`Sent ${emailsSent} email notifications`);
     }
 
