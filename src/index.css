@@ -341,9 +341,6 @@ ul[data-type="taskList"] li[data-checked="true"] > div {
 
 /* Shared community message workspace */
 .community-shell { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: hsl(var(--foreground)); background: hsl(var(--card)); }
-.community-topbar { height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: hsl(var(--sidebar-background)); color: hsl(var(--sidebar-foreground)); }
-.community-topbar button { color: inherit; }
-.community-topbar > button { background: transparent; border: 0; box-shadow: none; }
 .community-post-dialog { background: hsl(var(--card)); }
 .community-columns { display: grid; grid-template-columns: 232px minmax(0, 1fr) 272px; flex: 1; min-height: 0; }
 .community-left-rail { border-right: 1px solid hsl(var(--border)); display: flex; flex-direction: column; overflow-y: auto; }
@@ -486,7 +483,7 @@ body:has(.admin-content-card) :is([role="dialog"], [role="alertdialog"]) button:
   .community-scroll { padding: 18px 24px 24px; }
 }
 @media (max-width: 767px) {
-  .community-topbar, .community-left-rail, .community-right-rail { display: none; }
+  .community-left-rail, .community-right-rail { display: none; }
   .community-columns { display: flex; }
   .community-center { width: 100%; }
   .community-mobile-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }

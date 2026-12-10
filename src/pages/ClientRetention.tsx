@@ -31,7 +31,6 @@ import { AdminInviteLinks } from "@/components/dashboard/admin-invite-links"
 import Surveys from "@/pages/Surveys"
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip as RTooltip, BarChart, Bar, Legend } from "recharts"
 import { CoachingCallAttendanceLog } from "@/components/dashboard/coaching-call-attendance-log"
-import { BackToWelcome } from "@/components/layout/BackToWelcome"
 import { CLIENT_QUEUE_STAGES, clientQueueBuckets, clientQueueStage, duplicateClientIds, isActivatedInvite, isPendingClientInvite, programRanOut, daysUntilExpiry, expiryBadgeStyle, type ClientQueueStage, type QueueContract } from "@/lib/client-queue"
 
 type Status = ClientQueueStage
@@ -1542,7 +1541,6 @@ export default function ClientRetention() {
   return (
     <div className="w-full min-w-0 py-4 sm:py-6 px-3 sm:px-4 space-y-4">
       <Helmet><title>{pageView === 'attendance' ? 'Attendance Log' : 'Client Retention'} | TruHeirs Admin</title></Helmet>
-      <BackToWelcome />
 
       <>
       <header className="mb-4 sm:mb-6 flex items-start sm:items-center justify-between flex-wrap gap-3">

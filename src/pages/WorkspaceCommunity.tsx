@@ -23,7 +23,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/contexts/AuthContext'
-import { BackToWelcome } from '@/components/layout/BackToWelcome'
 import { supabase } from '@/integrations/supabase/client'
 import { uploadProgressStore } from '@/lib/uploadProgress'
 import { useToast } from '@/hooks/use-toast'
@@ -1396,9 +1395,6 @@ export default function WorkspaceCommunity() {
   )
   return (
     <div className="community-shell">
-      <div className="community-topbar">
-        <BackToWelcome />
-      </div>
       <div className="community-columns">
         <aside className="community-left-rail">
           <div className="px-5 py-6"><h1 className="text-lg font-bold">TruHeirs</h1><p className="mt-1 text-xs leading-relaxed">{communityName || programName} Community</p></div>

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
@@ -15,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch'
 import { SurveyForm } from '@/components/surveys/SurveyForm'
 import { useToast } from '@/hooks/use-toast'
-import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Sparkles, Loader2, ClipboardList } from 'lucide-react'
+import { ArrowUp, ArrowDown, Plus, Trash2, Sparkles, Loader2, ClipboardList } from 'lucide-react'
 
 interface Survey { id: string; title: string; description: string | null; is_active: boolean; is_weekly: boolean }
 interface Question {
@@ -33,7 +32,6 @@ const TYPES = [
 ]
 
 export default function Surveys({ embedded = false }: { embedded?: boolean }) {
-  const navigate = useNavigate()
   const { user } = useAuth()
   const { isAdminOrOwner, isLoading: roleLoading } = useIsAdminOrOwner()
   const { toast } = useToast()
@@ -166,11 +164,6 @@ export default function Surveys({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className={embedded ? 'space-y-6' : 'container mx-auto max-w-5xl py-4 md:py-8 px-3 sm:px-4 space-y-6 pb-20 md:pb-8'}>
       <div className="flex items-center gap-3">
-        {!embedded && (
-          <Button variant="ghost" size="icon" onClick={() => navigate('/welcome')}>
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-        )}
         <div className="min-w-0 flex-1">
           <h1 className="text-xl md:text-2xl font-bold truncate">Surveys</h1>
           <p className="text-sm text-muted-foreground">Share the link — answers are anonymous</p>

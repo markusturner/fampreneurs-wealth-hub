@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useIsAdminOrOwner } from '@/hooks/useIsAdminOrOwner'
 import { FamilyProtectionPlanForm } from '@/components/trust/FamilyProtectionPlanForm'
-import { BackToWelcome } from '@/components/layout/BackToWelcome'
 import { isVipWeekendProgram } from '@/lib/workbook'
 
 export default function ProtectionWorkbook() {
@@ -22,7 +21,6 @@ export default function ProtectionWorkbook() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
       <EducationalDisclaimer />
-      <BackToWelcome />
       <div className="text-center">
         <h1 className="text-2xl sm:text-3xl font-bold text-foreground">VIP Weekend Mastermind</h1>
         <h2 className="mt-2 text-lg font-semibold text-foreground">Family Protection Workbook</h2>

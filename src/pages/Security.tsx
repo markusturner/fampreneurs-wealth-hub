@@ -27,7 +27,7 @@ const Security = () => {
 
       <header className="border-b border-border bg-background/95 backdrop-blur sticky top-0 z-50">
         <div className="container mx-auto px-4 md:px-6 py-4 flex items-center justify-between">
-          <Button variant="ghost" onClick={() => navigateToRoute('/welcome')} className="flex items-center gap-2">
+          <Button variant="ghost" onClick={() => navigateToRoute('/auth')} className="flex items-center gap-2">
             <ArrowLeft className="w-4 h-4" /> Back
           </Button>
           <div className="flex items-center space-x-2">
@@ -155,7 +155,7 @@ const Security = () => {
           <p className="text-sm text-muted-foreground mb-4">
             Have another security question? Email <a className="underline" href="mailto:privacy@truheirs.com">privacy@truheirs.com</a>.
           </p>
-          <Button onClick={() => navigateToRoute('/welcome')} size="lg" className="text-white hover:opacity-90" style={{ backgroundColor: '#290A52' }}>
+          <Button onClick={() => navigateToRoute('/auth')} size="lg" className="text-white hover:opacity-90" style={{ backgroundColor: '#290A52' }}>
             Return to TruHeirs
           </Button>
         </div>

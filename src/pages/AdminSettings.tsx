@@ -11,16 +11,13 @@ import { CommunityManagerAdmin } from '@/components/dashboard/community-manager-
 import { MarkusKnowledgeAdmin } from '@/components/dashboard/markus-knowledge-admin'
 import { AdminCompliance } from '@/components/dashboard/admin-compliance'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { ArrowLeft, Shield, Zap, Video, Lock, Loader2, MessageCircle, Link2 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Shield, Zap, Video, Lock, Loader2, MessageCircle, Link2 } from 'lucide-react'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useOwnerRole } from '@/hooks/useOwnerRole'
 import { useUserRole } from '@/hooks/useUserRole'
 
 export function AdminSettings() {
   const { profile, user } = useAuth()
-  const navigate = useNavigate()
   const isMobile = useIsMobile()
   const { isAdmin, isLoading: useUserRoleLoading } = useUserRole()
   const { isOwner, isLoading: useOwnerRoleLoading } = useOwnerRole(user?.id || null)
@@ -49,9 +46,6 @@ export function AdminSettings() {
     <div className="mx-auto py-3 md:py-6 px-3 sm:px-6 lg:px-8 space-y-4 md:space-y-6 pb-20 md:pb-6 max-w-[1800px]">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-2 md:gap-4 min-w-0 flex-1">
-          <Button variant="ghost" size={isMobile ? "sm" : "icon"} onClick={() => navigate('/welcome')} className="shrink-0">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
           <div className="min-w-0 flex-1">
             <h1 className="text-xl md:text-3xl font-bold truncate">Admin Settings</h1>
             <p className="text-sm md:text-base text-muted-foreground hidden sm:block">Manage admin tools and configurations</p>
