@@ -17,7 +17,7 @@
 ## Email-code sign-in and software entry
 - [ ] Replace the hosted Magic Link email with the saved 6-digit-code template; custom Supabase OAuth failed with "Unrecognized client_id", so use a supported management route
 - [ ] Fix the failed Supabase account-settings connection or bypass it without changing the app's own Supabase connection
-- [ ] Guide the owner through creating a Supabase personal access token with auth-config access for the secure connection card
+- [ ] Guide the owner through each Supabase personal-access-token form field for the secure connection card
 - [x] Replace the main password form with an email and six-digit code sign-in
 - [x] Simplify Welcome to one Enter button while preserving setup and access rules
 - [x] Show the desktop left navigation with Community above Content and existing categories
