@@ -1,5 +1,9 @@
 project_id = "tbofkvyezmpovoezjyyl"
 
+[auth.email.template.magic_link]
+subject = "Your TruHeirs sign-in code"
+content_path = "./supabase/templates/magic_link.html"
+
 [functions.software-update-notification]
 verify_jwt = false
 
