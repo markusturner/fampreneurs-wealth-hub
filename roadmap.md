@@ -2,15 +2,15 @@
 
 ## Banking mini tutorial
 - [x] Confirm Banking controls and prepare the narrated outline
-- [ ] Approve the outline before narration and animation
-- [ ] Generate narration with the connected ElevenLabs Markus voice and render the walkthrough
+- [x] Approve the outline before narration and animation
+- [ ] Finish animation with the generated connected ElevenLabs Markus narration
 - [ ] Add the Banking player and verify desktop/phone playback and app compilation
 
 ## Knowledge Base mini tutorial
 - [x] Generate narration with the connected ElevenLabs Markus voice
-- [ ] Render the short animated tutorial and add a compact player above Knowledge Base
+- [x] Render the short animated tutorial and add a compact player above Knowledge Base
 - [x] Check native controls, written tutorial, load-error retry and phone layout with the real player
-- [ ] Check finished video playback and app compilation
+- [x] Check finished Knowledge Base video playback above the real form on desktop and phone; app compilation is clean
 
 ## Classroom heading and Markus community menu
 - [x] Give the Markus AI course heading dark text and a matching section label

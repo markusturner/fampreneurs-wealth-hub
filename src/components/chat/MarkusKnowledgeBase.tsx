@@ -6,6 +6,10 @@ import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
+import { KnowledgeBaseTutorial } from '@/components/markus/KnowledgeBaseTutorial'
+import tutorialVideo from '@/assets/videos/knowledge-base-tutorial.mp4.asset.json'
+import tutorialPoster from '@/assets/videos/knowledge-base-tutorial.jpg.asset.json'
+import tutorialCaptions from '@/assets/videos/knowledge-base-tutorial.vtt.asset.json'
 
 type Item = { id: string; title: string; project_id: string | null; source_type: string; created_at: string }
 type Project = { id: string; name: string }
@@ -92,6 +96,7 @@ export function MarkusKnowledgePanel({ userId, projects, projectId }: { userId?:
   const projectName = (id: string | null) => id ? projects.find(p => p.id === id)?.name || 'Project' : 'All chats'
 
   return <div className="space-y-4">
+    <KnowledgeBaseTutorial videoSource={tutorialVideo.url} posterSource={tutorialPoster.url} captionsSource={tutorialCaptions.url} />
     <label className="block text-xs font-medium">Use for
       <select value={scope} onChange={e => setScope(e.target.value)} className="mt-1 block h-10 w-full rounded-md border border-input bg-background px-2 text-sm">
         <option value="">All chats</option>
