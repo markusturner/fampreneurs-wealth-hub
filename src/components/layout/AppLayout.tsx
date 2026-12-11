@@ -213,9 +213,9 @@ export function AppLayout({ children }: AppLayoutProps) {
         </header>
 
         {/* Page content */}
-        <main id="main-content" tabIndex={-1} className={`flex-1 ${location.pathname.startsWith('/classroom/') || location.pathname === '/workspace-community' || location.pathname === '/workspace-community?program=markusai' ? 'overflow-hidden' : 'pb-20 md:pb-0'}`}>
+        <main id="main-content" tabIndex={-1} className={`flex-1 min-w-0 ${location.pathname.startsWith('/classroom/') || location.pathname === '/workspace-community' ? 'overflow-hidden' : 'overflow-x-clip pb-24 md:pb-0'}`}>
           {FAMILY_TOGGLE_ROUTES.includes(location.pathname) && (
-            <div className="md:hidden sticky top-0 z-40 flex items-center justify-center px-4 py-3 sm:px-6 sm:py-4 bg-background/80 backdrop-blur-md border-b border-border/50">
+            <div className="md:hidden sticky top-14 z-40 flex items-center justify-center px-3 py-2.5 sm:px-6 sm:py-3 bg-background/80 backdrop-blur-md border-b border-border/50">
               <FamilyToggleBar />
             </div>
           )}

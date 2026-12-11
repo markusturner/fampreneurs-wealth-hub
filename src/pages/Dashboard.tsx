@@ -125,7 +125,7 @@ const Dashboard = () => {
   const displayName = profile?.display_name || profile?.first_name || 'Family'
   return (
     <OfficeProvider open={openOffice} inlineControls>
-    <div className="px-4 sm:px-6 lg:px-8 pt-3 pb-6 space-y-4 max-w-full overflow-x-clip">
+    <div className="px-3 sm:px-6 lg:px-8 pt-3 pb-6 space-y-4 max-w-full overflow-x-clip">
       <div className="md:hidden">
         <FamilyToggleBar value={activeTab} onChange={setActiveTab} />
       </div>
@@ -144,7 +144,7 @@ const Dashboard = () => {
         <LockedPageOverlay locked={successionLocked} programFilter="tffm" title="Legacy InnerCircle Only">
           <div className="space-y-4">
             <div className="flex justify-center">
-              <div className="inline-flex flex-wrap justify-center items-center gap-1 rounded-full border border-border bg-card p-1 shadow-sm">
+              <div className="inline-flex max-w-full overflow-x-auto [scrollbar-width:none] items-center gap-1 rounded-full border border-border bg-card p-1 shadow-sm">
                 {([
                   { key: 'constitution', label: 'Constitution' },
                   { key: 'calendar', label: 'Calendar' },
@@ -154,7 +154,7 @@ const Dashboard = () => {
                   <Button variant="ghost"
                     key={key}
                     onClick={() => setGovTab(key)}
-                    className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition-all ${
+                    className={`shrink-0 whitespace-nowrap rounded-full px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-all ${
                       govTab === key
                         ? 'bg-secondary text-secondary-foreground shadow-sm'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'

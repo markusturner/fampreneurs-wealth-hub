@@ -284,7 +284,7 @@ export default function Classroom() {
       </div>
 
       {/* Sticky nav: content on the left, tools on the right */}
-      <div className="sticky top-0 z-30 -mx-3 sm:-mx-4 px-3 sm:px-4 py-2 bg-background/85 backdrop-blur border-b border-border">
+      <div className="sticky top-14 md:top-0 z-30 -mx-3 sm:-mx-4 px-3 sm:px-4 py-2 bg-background/85 backdrop-blur border-b border-border">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {primaryTabs.map(({ key, label, icon: Icon }) => {

@@ -336,9 +336,9 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
 
   return (
     <div className="min-w-0 max-w-full bg-background">
-      <div className="mx-auto w-full min-w-0 max-w-7xl px-4 pt-4 pb-6 space-y-4">
+      <div className={`mx-auto w-full min-w-0 max-w-7xl ${showDemoToggle ? 'px-3 sm:px-4 pt-4' : 'px-0 sm:px-2 pt-1'} pb-6 space-y-4`}>
         <Tabs value={view} onValueChange={onViewChange} className="space-y-6 animate-fade-in">
-          {['banking', 'reports', 'taxes', 'rules'].includes(view) && <div className="md:hidden flex justify-center overflow-x-auto [scrollbar-width:none]">
+          {['banking', 'reports', 'taxes', 'rules'].includes(view) && <div className="md:hidden flex justify-start sm:justify-center overflow-x-auto [scrollbar-width:none]">
             <TabsList aria-label="Banking sections" className="inline-flex shrink-0 h-auto gap-1 rounded-full border border-border bg-card p-1 shadow-sm [&_button]:rounded-full [&_button]:px-3 [&_button]:py-1.5 [&_button]:text-xs [&_button]:whitespace-nowrap">
               <TabsTrigger value="banking">
                 <CreditCard className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

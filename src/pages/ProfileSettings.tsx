@@ -45,30 +45,32 @@ export function ProfileSettings() {
       </div>
 
       <Tabs value={settingsTab} onValueChange={setSettingsTab} className="space-y-4 md:space-y-6">
-        <TabsList className={`grid w-full ${isAdminOrOwner ? 'grid-cols-5' : 'grid-cols-4'}`}>
-          <TabsTrigger value="account" className="flex items-center gap-1 md:gap-2 text-sm">
-            <User className="h-4 w-4 shrink-0" />
-            {isMobile ? "Account" : "Account Settings"}
-          </TabsTrigger>
-          <TabsTrigger value="security" className="flex items-center gap-1 md:gap-2 text-sm">
-            <Shield className="h-4 w-4 shrink-0" />
-            Security
-          </TabsTrigger>
-          <TabsTrigger value="privacy" className="flex items-center gap-1 md:gap-2 text-sm">
-            <Lock className="h-4 w-4 shrink-0" />
-            Privacy
-          </TabsTrigger>
-          <TabsTrigger value="affiliate" className="flex items-center gap-1 md:gap-2 text-sm">
-            <Settings className="h-4 w-4 shrink-0" />
-            Referral
-          </TabsTrigger>
-          {isAdminOrOwner && (
-            <TabsTrigger value="affiliate-manager" className="flex items-center gap-1 md:gap-2 text-sm">
-              <Link2 className="h-4 w-4 shrink-0" />
-              {isMobile ? "Links" : "Affiliate Links"}
+        <div className="overflow-x-auto scrollbar-hide -mx-3 px-3 md:mx-0 md:px-0">
+          <TabsList className={`inline-flex w-max min-w-full md:grid md:w-full ${isAdminOrOwner ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
+            <TabsTrigger value="account" className="flex items-center gap-1.5 md:gap-2 text-xs sm:text-sm whitespace-nowrap px-3">
+              <User className="h-4 w-4 shrink-0" />
+              {isMobile ? "Account" : "Account Settings"}
             </TabsTrigger>
-          )}
-        </TabsList>
+            <TabsTrigger value="security" className="flex items-center gap-1.5 md:gap-2 text-xs sm:text-sm whitespace-nowrap px-3">
+              <Shield className="h-4 w-4 shrink-0" />
+              Security
+            </TabsTrigger>
+            <TabsTrigger value="privacy" className="flex items-center gap-1.5 md:gap-2 text-xs sm:text-sm whitespace-nowrap px-3">
+              <Lock className="h-4 w-4 shrink-0" />
+              Privacy
+            </TabsTrigger>
+            <TabsTrigger value="affiliate" className="flex items-center gap-1.5 md:gap-2 text-xs sm:text-sm whitespace-nowrap px-3">
+              <Settings className="h-4 w-4 shrink-0" />
+              Referral
+            </TabsTrigger>
+            {isAdminOrOwner && (
+              <TabsTrigger value="affiliate-manager" className="flex items-center gap-1.5 md:gap-2 text-xs sm:text-sm whitespace-nowrap px-3">
+                <Link2 className="h-4 w-4 shrink-0" />
+                {isMobile ? "Links" : "Affiliate Links"}
+              </TabsTrigger>
+            )}
+          </TabsList>
+        </div>
 
         <TabsContent value="account" className="space-y-4">
           <TruHeirsBillingCard />

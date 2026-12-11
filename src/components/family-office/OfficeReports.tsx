@@ -50,14 +50,14 @@ export function OfficeReports() {
     const items = lines.filter(l => l.section === key), all = items.flatMap(l => l.transactions), isOpen = !closed[key]
     return <Fragment key={key}>
       <tr className="bg-muted/40 border-t border-border"><td colSpan={colCount} className="px-4 py-2.5"><button className="flex items-center gap-1.5 font-semibold" onClick={() => setClosed(c => ({ ...c, [key]: isOpen }))}>{isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}{name}</button></td></tr>
-      {isOpen && (items.length ? items.map(l => <tr key={l.category} className="border-t border-border/50 hover:bg-muted/30"><td className="pl-10 pr-3 py-2.5 sticky left-0 bg-card">{l.category}</td>{cells(l.transactions, l.category, sign)}</tr>) : <tr className="border-t border-border/50"><td colSpan={colCount} className="pl-10 py-2.5 text-muted-foreground">Nothing in this range.</td></tr>)}
+      {isOpen && (items.length ? items.map(l => <tr key={l.category} className="border-t border-border/50 hover:bg-muted/30"><td className="pl-6 sm:pl-10 pr-3 py-2.5 sticky left-0 bg-card">{l.category}</td>{cells(l.transactions, l.category, sign)}</tr>) : <tr className="border-t border-border/50"><td colSpan={colCount} className="pl-6 sm:pl-10 py-2.5 text-muted-foreground">Nothing in this range.</td></tr>)}
       <tr className="border-t border-border bg-muted/20"><td className="px-4 py-2.5 font-semibold sticky left-0 bg-card">Total {name}</td>{cells(all, `Total ${name}`, sign, true)}</tr>
     </Fragment>
   }
   const income = lines.filter(l => l.section === 'Income').flatMap(l => l.transactions)
   const operating = lines.filter(l => l.section !== 'Other income').flatMap(l => l.transactions)
 
-  const bsRow = (name: string, value: number, indent = 2, strong = false) => <div className={`flex justify-between gap-3 py-2.5 px-4 border-t border-border/50 ${strong ? 'font-semibold bg-muted/20' : ''}`} style={{ paddingLeft: `${indent}rem` }}><span>{name}</span><span className="tabular-nums">{fmt(value)}</span></div>
+  const bsRow = (name: string, value: number, indent = 2, strong = false) => <div className={`flex justify-between gap-3 py-2.5 px-3 sm:px-4 border-t border-border/50 ${strong ? 'font-semibold bg-muted/20' : ''}`} style={{ paddingLeft: `${Math.min(indent, 2.5)}rem` }}><span className="min-w-0 break-words">{name}</span><span className="tabular-nums shrink-0">{fmt(value)}</span></div>
   const assetAccounts = shownAccounts.filter(a => accountValue(a) >= 0), debtAccounts = shownAccounts.filter(a => accountValue(a) < 0)
   const otherAssets = totals.assets - assetAccounts.reduce((s, a) => s + accountValue(a), 0)
   const otherDebts = totals.liabilities - debtAccounts.reduce((s, a) => s - accountValue(a), 0)
@@ -74,15 +74,15 @@ export function OfficeReports() {
       </div>
     </div>
 
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-end gap-2.5 sm:gap-3">
       {tab === 'pnl' ? <>
-        <label className="text-xs space-y-1 w-40">From<Input type="date" value={from} onChange={e => setFrom(e.target.value || `${year}-01-01`)} /></label>
-        <label className="text-xs space-y-1 w-40">To<Input type="date" value={to} onChange={e => setTo(e.target.value || today)} /></label>
-        <div className="w-36"><Choice label="Columns" value={columns} options={['Total only', 'By month', 'By quarter', 'By year']} onChange={setColumns} /></div>
-        <div className="w-44"><Choice label="Compare" value={compare} options={['None', 'Previous period', 'Same period last year']} onChange={setCompare} /></div>
-        <div className="w-44"><Choice label="Category" value={category} options={['All categories', ...new Set(selected.map(t => t.category))]} onChange={setCategory} /></div>
-      </> : <label className="text-xs space-y-1 w-40">As of<Input type="date" value={asOf} max={today} onChange={e => setAsOf(e.target.value || today)} /></label>}
-      <div className="w-44"><Choice label="Account" value={account} options={['All accounts', ...accounts.map(a => a.id)]} labels={Object.fromEntries(accounts.map(a => [a.id, a.account_name]))} onChange={setAccount} /></div>
+        <label className="text-xs space-y-1 w-full sm:w-40">From<Input type="date" value={from} onChange={e => setFrom(e.target.value || `${year}-01-01`)} /></label>
+        <label className="text-xs space-y-1 w-full sm:w-40">To<Input type="date" value={to} onChange={e => setTo(e.target.value || today)} /></label>
+        <div className="w-full sm:w-36"><Choice label="Columns" value={columns} options={['Total only', 'By month', 'By quarter', 'By year']} onChange={setColumns} /></div>
+        <div className="w-full sm:w-44"><Choice label="Compare" value={compare} options={['None', 'Previous period', 'Same period last year']} onChange={setCompare} /></div>
+        <div className="w-full sm:w-44"><Choice label="Category" value={category} options={['All categories', ...new Set(selected.map(t => t.category))]} onChange={setCategory} /></div>
+      </> : <label className="text-xs space-y-1 w-full sm:w-40">As of<Input type="date" value={asOf} max={today} onChange={e => setAsOf(e.target.value || today)} /></label>}
+      <div className="w-full sm:w-44"><Choice label="Account" value={account} options={['All accounts', ...accounts.map(a => a.id)]} labels={Object.fromEntries(accounts.map(a => [a.id, a.account_name]))} onChange={setAccount} /></div>
     </div>
 
     <div className="text-center space-y-1 py-2">
@@ -95,7 +95,7 @@ export function OfficeReports() {
     {tab === 'pnl' ? (from > to ? <p role="alert">Choose an end date after the start date.</p> :
       <div className="rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="text-xs text-muted-foreground"><th className="text-left px-4 py-3 font-medium sticky left-0 bg-card min-w-48"></th>{buckets.map(b => <th key={b} className="text-right px-3 py-3 font-medium whitespace-nowrap">{label(b)}</th>)}<th className="text-right px-3 py-3 font-medium">Total</th>{compare !== 'None' && <th className="text-right px-3 py-3 font-medium whitespace-nowrap">Prior</th>}</tr></thead>
+          <thead><tr className="text-xs text-muted-foreground"><th className="text-left px-3 sm:px-4 py-3 font-medium sticky left-0 bg-card min-w-36 sm:min-w-48"></th>{buckets.map(b => <th key={b} className="text-right px-3 py-3 font-medium whitespace-nowrap">{label(b)}</th>)}<th className="text-right px-3 py-3 font-medium">Total</th>{compare !== 'None' && <th className="text-right px-3 py-3 font-medium whitespace-nowrap">Prior</th>}</tr></thead>
           <tbody>
             {section('Income', 'Income', 1)}
             {books !== 'Personal' && <tr className="border-t-2 border-border"><td className="px-4 py-3 font-semibold sticky left-0 bg-card">Gross Profit</td>{cells(income, 'Gross Profit', 1, true)}</tr>}

@@ -415,7 +415,7 @@ export default function TutorialVideos() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b">
+      <div className="sticky top-14 md:top-0 z-40 bg-background/95 backdrop-blur border-b">
         <div className="container flex items-center justify-between h-14 px-4">
           <div className="flex items-center gap-4">
             <Button

@@ -218,12 +218,14 @@ export default function Surveys({ embedded = false }: { embedded?: boolean }) {
         </Card>
       ) : (
         <Tabs defaultValue="results" className="space-y-5">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="results">Results</TabsTrigger>
-            <TabsTrigger value="submissions">Submissions</TabsTrigger>
-            <TabsTrigger value="insights">Insights</TabsTrigger>
-            <TabsTrigger value="edit">Edit</TabsTrigger>
-          </TabsList>
+          <div className="overflow-x-auto scrollbar-hide">
+            <TabsList className="inline-flex w-max min-w-full sm:grid sm:w-full sm:grid-cols-4">
+              <TabsTrigger value="results" className="whitespace-nowrap px-3">Results</TabsTrigger>
+              <TabsTrigger value="submissions" className="whitespace-nowrap px-3">Submissions</TabsTrigger>
+              <TabsTrigger value="insights" className="whitespace-nowrap px-3">Insights</TabsTrigger>
+              <TabsTrigger value="edit" className="whitespace-nowrap px-3">Edit</TabsTrigger>
+            </TabsList>
+          </div>
 
           {/* RESULTS */}
           <TabsContent value="results" className="space-y-4">

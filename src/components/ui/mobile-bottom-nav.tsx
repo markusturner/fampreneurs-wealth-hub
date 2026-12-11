@@ -1,5 +1,5 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Calendar, MessageSquare, BookOpen, LayoutGrid, LayoutDashboard, Home, FileText, Users, Shield, ScrollText, Sprout, Settings, LogOut, ChevronRight, HeartPulse, BarChart3 } from 'lucide-react'
+import { Calendar, MessageSquare, BookOpen, LayoutGrid, LayoutDashboard, FileText, Users, Shield, ScrollText, Sprout, Settings, LogOut, ChevronRight, HeartPulse, BarChart3, ClipboardList, Bot, Landmark, Calculator, ListChecks } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUserRole } from '@/hooks/useUserRole'
@@ -145,17 +145,23 @@ export function MobileBottomNav() {
   
 
   const workspaceItems = (isVipClient || isMarkusMember) ? [] : [
+    ...(!isLite ? [{ name: 'Actions', href: '/dashboard?tab=office&view=actions', icon: ClipboardList }, { name: 'Markus AI', href: '/dashboard?tab=markus', icon: Bot }] : []),
     ...(!isFamilyMember ? [{ name: 'Trust Creation', href: '/trust-creation', icon: ScrollText }] : []),
     ...(!isFamilyMember ? [{ name: 'Succession Planning', href: '/succession-planning', icon: Sprout }] : []),
     { name: 'Members', href: '/workspace-members', icon: Users },
   ]
 
-  const truHeirsItems = [
+  const truHeirsItems = isLite ? [] : [
+    ...(isMarkusMember ? [{ name: 'Actions', href: '/dashboard?tab=office&view=actions', icon: ClipboardList }, { name: 'Markus AI', href: '/dashboard?tab=markus', icon: Bot }] : []),
+    { name: 'Family Estate', href: '/dashboard?tab=estate', icon: Users },
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Family Office', href: '/digital-family-office', icon: Home },
-    { name: 'Family Constitution', href: '/documents', icon: FileText },
-    { name: 'Family Calendar', href: '/calendar', icon: Calendar },
-    { name: 'Family Members', href: '/members', icon: Users },
+    { name: 'Family documents', href: '/dashboard?tab=office&view=documents', icon: FileText },
+    { name: 'Banking', href: '/digital-family-office?view=banking', icon: Landmark },
+    { name: 'Reports', href: '/digital-family-office?view=reports', icon: BarChart3 },
+    { name: 'Taxes', href: '/digital-family-office?view=taxes', icon: Calculator },
+    { name: 'Rules & activity', href: '/digital-family-office?view=rules', icon: ListChecks },
+    ...(!isMarkusMember ? [{ name: 'Governance', href: '/dashboard?tab=governance', icon: Shield }] : []),
+    { name: 'Giving & budget', href: '/dashboard?tab=office&view=giving', icon: HeartPulse },
   ]
 
   const moreItems = [...workspaceItems, ...truHeirsItems]
@@ -166,7 +172,15 @@ export function MobileBottomNav() {
     { name: 'Client Retention', href: '/client-retention', icon: HeartPulse },
   ] : []
 
-  const isMoreActive = [...moreItems, ...adminItems].some(i => location.pathname === i.href)
+  const isMoreItemActive = (href: string) => {
+    const [path, query] = href.split('?')
+    if (location.pathname !== path) return false
+    if (!query) return !location.search
+    const expected = new URLSearchParams(query)
+    const actual = new URLSearchParams(location.search)
+    return Array.from(expected.entries()).every(([k, v]) => actual.get(k) === v)
+  }
+  const isMoreActive = [...moreItems, ...adminItems].some(i => isMoreItemActive(i.href))
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -275,7 +289,7 @@ export function MobileBottomNav() {
                 </div>}
                 {workspaceItems.map((item) => {
                   const Icon = item.icon
-                  const active = location.pathname === item.href
+                  const active = isMoreItemActive(item.href)
                   return (
                     <button
                       key={item.href}
@@ -295,12 +309,12 @@ export function MobileBottomNav() {
                 })}
 
                 {/* Digital Family Office Section */}
-                <div className="pt-2 pb-1 px-3">
+                {truHeirsItems.length > 0 && <div className="pt-2 pb-1 px-3">
                   <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Digital Family Office</p>
-                </div>
+                </div>}
                 {truHeirsItems.map((item) => {
                   const Icon = item.icon
-                  const active = location.pathname === item.href
+                  const active = isMoreItemActive(item.href)
                   return (
                     <button
                       key={item.href}

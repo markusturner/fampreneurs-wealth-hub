@@ -25,7 +25,7 @@ export function DashboardMarkus() {
     {tools.map(({ key, label, icon: Icon }) => <Button key={key} variant={tool === key ? 'secondary' : 'ghost'} size="icon" className="h-10 w-8 sm:w-10" title={label} aria-label={label} aria-pressed={tool === key} onClick={() => select(tool === key ? 'chat' : key)}><Icon className="h-4 w-4" /></Button>)}
   </nav>
   const content = tool === 'voice' ? <MarkusVoicePage /> : tool === 'knowledge' ? <MarkusKnowledgePage /> : tool === 'memories' ? <MarkusMemoriesPage /> : tool === 'skills' ? <MarkusSkillsPage /> : undefined
-  return <div className="flex h-[calc(100dvh-4rem)] min-w-0 flex-col md:h-dvh">
+  return <div className="flex h-[calc(100dvh-8.25rem-env(safe-area-inset-bottom))] min-w-0 flex-col md:h-dvh">
     <CoachMarkusChat welcome hideVoice tools sidebarHistory toolbarActions={toolbar} toolContent={content} />
   </div>
 }
