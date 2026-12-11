@@ -238,7 +238,6 @@ export function AppSidebar({ className }: { className?: string }) {
           <div className="space-y-0.5">
             <NavItem label="Family Estate" icon={Users} href="/dashboard?tab=estate" active={currentPath === '/dashboard' && location.search.includes('tab=estate')} locked={!hasTruHeirsAccess} />
             <NavItem label="Dashboard" icon={LayoutDashboard} href="/dashboard" active={currentPath === '/dashboard' && !location.search} locked={!hasTruHeirsAccess} />
-            <NavItem label="Family documents" icon={FileText} href="/dashboard?tab=office&view=documents" active={isBooksPage && officeView === 'documents'} locked={!hasTruHeirsAccess} />
             <NavItem label="Books" icon={Landmark} href="/digital-family-office" active={inBooks} defaultOpen={inBooks} locked={!hasTruHeirsAccess}>
               {[
                 { label: 'Banking', view: 'banking' },
@@ -247,6 +246,7 @@ export function AppSidebar({ className }: { className?: string }) {
                 { label: 'Rules & activity', view: 'rules' },
               ].map(item => <SubNavItem key={item.view} label={item.label} href={`/digital-family-office?view=${item.view}`} active={inBooks && officeView === item.view} />)}
             </NavItem>
+            <NavItem label="Family documents" icon={FileText} href="/dashboard?tab=office&view=documents" active={isBooksPage && officeView === 'documents'} locked={!hasTruHeirsAccess} />
             {!isMarkusMember && <NavItem label="Governance" icon={Shield} href="/dashboard?tab=governance" active={currentPath === '/dashboard' && (location.search.includes('tab=governance') || location.search.includes('tab=handoff'))} locked={!hasTruHeirsAccess} />}
             <NavItem label="Giving & budget" icon={HeartPulse} href="/dashboard?tab=office&view=giving" active={isBooksPage && officeView === 'giving'} locked={!hasTruHeirsAccess} />
           </div>

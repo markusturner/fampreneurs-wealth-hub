@@ -630,11 +630,13 @@ function DocumentsContent() {
                   <CategoryIcon className={`h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 ${iconColor}`} />
                   <span>{category.title}</span>
                 </CardTitle>
+                {(category.title==='Addresses'||category.title==='Phone Numbers')&&(()=>{const key=category.title==='Addresses'?'sameAddress':'samePhone';return <label className="flex items-center gap-2 text-sm font-normal"><Checkbox checked={!!settings?.data[key]} disabled={store.demo} onCheckedChange={value => void store.saveRecord('office-document-settings', {...settings?.data, [key]:value === true}, settings)} />I use the same {category.title==='Addresses'?'address':'phone number'} for all trusts</label>})()}
                 <p className="text-xs text-muted-foreground">{category.documents.filter(d => d.type === 'text' ? !!textValues[d.name] : !!visibleDocuments[d.name]).length} of {category.documents.length} uploaded or filled</p>
               </CardHeader>
               <CardContent className="pt-0">
                 <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-6 lg:grid-cols-2 min-w-0">
-                  {category.documents.map((document) => {
+                  {(((category.title==='Addresses'&&settings?.data.sameAddress)||(category.title==='Phone Numbers'&&settings?.data.samePhone))?category.documents.slice(0,1):category.documents).map((document) => {
+                    const shared = (category.title==='Addresses'&&!!settings?.data.sameAddress)||(category.title==='Phone Numbers'&&!!settings?.data.samePhone)
                     const DocumentIcon = document.icon
                     const isUploading = uploadingDocument === document.name
                     const isUploaded = visibleDocuments[document.name]
@@ -654,7 +656,7 @@ function DocumentsContent() {
                           }`} />
                           <div className="min-w-0 flex-1">
                             <span className="text-xs sm:text-sm md:text-base font-medium block break-words">
-                              {settings?.data.parentCompany && document.name.startsWith('Holding company') ? document.name.replace('Holding company','Parent company') : document.name}
+                              {shared ? (category.title==='Addresses'?'Address for all trusts':'Phone number for all trusts') : settings?.data.parentCompany && document.name.startsWith('Holding company') ? document.name.replace('Holding company','Parent company') : document.name}
                             </span>
                             {isUploaded && (
                               <span className="text-xs text-success truncate block mt-0.5 sm:mt-1">
@@ -666,7 +668,7 @@ function DocumentsContent() {
                         
                         <div className="flex flex-wrap items-center gap-1 sm:gap-2">
                           {!isUploaded && ['Family Crest','Family Identity Manual'].includes(document.name) && <Button variant="secondary" size="sm" disabled={store.demo} onClick={() => navigate(markusChatHref(profile?.program_name, document.name === 'Family Crest' ? 'crest' : 'identity-manual'))}><PencilIcon />Generate</Button>}
-                          {document.type === 'text' ? <Input className="w-32 sm:w-48" aria-label={document.name} value={textValues[document.name] || ''} disabled={store.demo} onChange={e => setTextValues(v => ({...v,[document.name]:e.target.value}))} onBlur={() => void store.saveRecord('office-document-settings', {...settings?.data, values:textValues}, settings)} /> : isUploaded ? (
+                          {document.type === 'text' ? <Input className="w-32 sm:w-48" aria-label={document.name} value={textValues[document.name] || ''} disabled={store.demo} onChange={e => { const val = e.target.value; setTextValues(v => shared ? {...v, ...Object.fromEntries(category.documents.map(d => [d.name, val]))} : ({...v,[document.name]:val})) }} onBlur={() => void store.saveRecord('office-document-settings', {...settings?.data, values:textValues}, settings)} /> : isUploaded ? (
                             <>
                               <Button
                                 variant="ghost"
