@@ -140,7 +140,7 @@ export function MobileBottomNav() {
   ] : [
     { name: 'Calendar', href: calendarHref, icon: Calendar, isCalendar: true },
     { name: 'Community', href: communityHref, icon: MessageSquare, isCommunity: true },
-    { name: 'Content', href: classroomHref, icon: BookOpen },
+    { name: 'Classroom', href: classroomHref, icon: BookOpen },
   ]
 
 

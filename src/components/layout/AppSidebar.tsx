@@ -142,7 +142,7 @@ const SEARCH_SUGGESTIONS = [
   { label: 'Calendar', path: '/calendar', requiresSubscription: true },
   { label: 'Members', path: '/members', requiresSubscription: true },
   { label: 'Community', path: '/workspace-community', requiresSubscription: false },
-  { label: 'Content', path: CONTENT_PATH, requiresSubscription: false },
+  { label: 'Classroom', path: CONTENT_PATH, requiresSubscription: false },
   { label: 'Profile Settings', path: '/profile-settings', requiresSubscription: false },
   { label: 'Admin Settings', path: '/admin-settings', requiresAdmin: true },
   { label: 'Client Retention', path: '/client-retention', requiresAdmin: true },
@@ -229,7 +229,7 @@ export function AppSidebar({ className }: { className?: string }) {
               {entitledCommunities.map(community => <SubNavItem key={community.code} label={community.label} href={`/workspace-community?program=${community.code}`} active={currentPath === '/workspace-community' && location.search.includes(`program=${community.code}`)} />)}
             </NavItem> : <NavItem label="Community" icon={MessageSquare} href={primaryHref} active={currentPath === '/workspace-community'} />)}
             {isMarkusMember && <NavItem label="Community" icon={MessageSquare} defaultOpen><SubNavItem label="Markus AI" href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} /></NavItem>}
-            <NavItem label="Content" icon={BookOpen} href={isMarkusMember ? '/classroom?tab=markus' : CONTENT_PATH} active={currentPath === CONTENT_PATH || currentPath.startsWith(`${CONTENT_PATH}/`)} />
+            <NavItem label="Classroom" icon={BookOpen} href={isMarkusMember ? '/classroom?tab=markus' : CONTENT_PATH} active={currentPath === CONTENT_PATH || currentPath.startsWith(`${CONTENT_PATH}/`)} />
           </div>
         </>}
 

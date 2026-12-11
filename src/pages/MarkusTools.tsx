@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, GraduationCap, Loader2, Lock, Pencil, Phone, Plus, Search, Trash2, X } from 'lucide-react'
 import markusPhoto from '@/assets/markus_call_photo.png.asset.json'
@@ -290,7 +290,7 @@ type SkillDraft = { rowId?: string; title: string; body: string; prompt: string;
 type Course = { id: string; title: string; description: string | null; image_url: string | null; community_ids: string[]; status: string; progress: number }
 
 // Owners and admins add, edit and delete Markus AI courses here, with the same tools as the program classrooms.
-export function MarkusCoursesPage({ embedded = false }: { embedded?: boolean } = {}) {
+export function MarkusCoursesPage({ embedded = false, sectionHeading }: { embedded?: boolean; sectionHeading?: ReactNode } = {}) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const { isAdminOrOwner } = useIsAdminOrOwner()
@@ -321,6 +321,7 @@ export function MarkusCoursesPage({ embedded = false }: { embedded?: boolean } =
           <Button onClick={() => setAdding(true)} className="gap-2 bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"><Plus className="h-4 w-4" />Add course</Button>
         </div>
       )}
+      {sectionHeading && <div className="mb-4">{sectionHeading}</div>}
       {loading ? <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /> : courses.length === 0 ? (
         <div className="flex flex-col items-center rounded-2xl border border-dashed border-border py-14 text-center">
           <GraduationCap className="h-8 w-8 text-muted-foreground" />
