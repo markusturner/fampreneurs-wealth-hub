@@ -43,7 +43,7 @@ export const MARKUS_GETTING_STARTED = { label: 'Getting Started', href: '/dashbo
 export const MARKUS_GETTING_STARTED_STEPS: { key: MarkusNavKey | 'apps'; title: string; body: string; action: string; href: string }[] = [
   { key: 'community', title: 'Introduce yourself', body: 'Say hello to other members in the private Markus AI community.', action: 'Open Community', href: '/workspace-community?program=markusai' },
   { key: 'apps', title: 'Download apps', body: 'Download the TruHeirs app to access your tools on your phone.', action: 'Open App Store', href: 'https://apps.apple.com/us/app/truheirs/id6755499709' },
-  { key: 'dfo', title: 'Add your banking info', body: 'Connect your bank so the AI bookkeeper can sort your money for you.', action: 'Open Banking', href: '/digital-family-office?view=banking' },
+  { key: 'dfo', title: 'Connect your bank accounts', body: 'Connect your bank so the AI bookkeeper can sort your money for you.', action: 'Open Banking', href: '/digital-family-office?view=banking' },
   { key: 'knowledge', title: 'Add to your Knowledge Base', body: 'Upload notes or files about your family and what you own. Markus uses them to give you better answers.', action: 'Open Knowledge Base', href: '/dashboard?tab=markus&tool=knowledge' },
   { key: 'courses', title: 'Watch a course', body: 'Learn the basics of mapping and protecting your family wealth at your own pace.', action: 'Open Courses', href: '/classroom?tab=markus' },
   { key: 'voice', title: 'Try a voice call', body: 'Talk to Markus out loud, just like a phone call. Your call notes save to your chats.', action: 'Start a call', href: '/dashboard?tab=markus&tool=voice' },
