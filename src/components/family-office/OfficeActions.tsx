@@ -17,9 +17,22 @@ import {
 
 const GOOGLE_PLAY_URL = 'https://play.google.com/store/search?q=TruHeirs&c=apps'
 import { cn } from '@/lib/utils'
+import { useSubscription } from '@/hooks/useSubscription'
+import { useIsAdminOrOwner } from '@/hooks/useIsAdminOrOwner'
+import { isMarkusMemberProgram } from '@/lib/markus-member'
+import { COMMUNITY_OPTIONS, communityAccess } from '@/lib/software-navigation'
 
 export function OfficeActions() {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
+  const { subscriptionStatus } = useSubscription()
+  const { isAdminOrOwner } = useIsAdminOrOwner()
+  // Members are sent to their own community; owners, admins and Markus AI members keep the default step.
+  const memberCommunity = (() => {
+    if (isAdminOrOwner || isMarkusMemberProgram(profile?.program_name)) return undefined
+    const { primaryCode, primaryHref } = communityAccess(profile?.program_name, subscriptionStatus.programs || [], false)
+    const label = COMMUNITY_OPTIONS.find(c => c.code === primaryCode)?.label || 'your'
+    return { label, href: primaryHref }
+  })()
   const { store, books, open } = useOffice()
   const [view, setView] = useState<'To do' | 'Done'>('To do')
   const [legacyDone, setLegacyDone] = useState<string[]>([])
@@ -38,6 +51,7 @@ export function OfficeActions() {
     records: store.records,
     doneMap,
     legacyGettingStartedDone: legacyDone,
+    community: memberCommunity,
   })
   const visible = view === 'Done' ? done : todo
   const totalCount = all.length || 1

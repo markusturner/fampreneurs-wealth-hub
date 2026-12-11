@@ -40,6 +40,7 @@ export function buildUnifiedActions(params: {
   doneMap?: Record<string, unknown>
   legacyGettingStartedDone?: string[]
   now?: Date
+  community?: { label: string; href: string }
 }): {
   all: UnifiedActionItem[]
   todo: UnifiedActionItem[]
@@ -56,9 +57,9 @@ export function buildUnifiedActions(params: {
     return {
       id,
       title: step.title,
-      detail: step.body,
+      detail: step.key === 'community' && params.community ? `Say hello to other members in ${params.community.label} community.` : step.body,
       actionLabel: step.action,
-      href: step.href,
+      href: step.key === 'community' && params.community ? params.community.href : step.href,
       done: Boolean(doneMap[id]) || legacyDone.has(step.key),
       source: 'getting-started',
       stepKey: step.key,
