@@ -100,7 +100,7 @@ function NavItem({ label, icon: Icon, href, active, locked, onClick, children, d
         )}
       </Button>
       {hasChildren && open && !locked && (
-        <div className="ml-4 pl-3 border-l border-sidebar-border space-y-0.5 mt-0.5">
+        <div className="ml-3 pl-2.5 border-l border-sidebar-border space-y-0.5 mt-0.5">
           {children}
         </div>
       )}
@@ -114,7 +114,7 @@ function SubNavItem({ label, href, active, onClick }: { label: string; href?: st
     <Button variant="ghost"
       onClick={() => { if (href) navigate(href); else if (onClick) onClick() }}
       className={cn(
-        "w-full h-auto justify-start text-left px-3 py-2 rounded-lg text-sm font-normal transition-colors",
+        "w-full h-auto justify-start text-left px-2.5 py-2 rounded-lg text-sm font-normal transition-colors",
         "hover:bg-sidebar-accent/60",
         active && "bg-accent/20 text-accent font-medium"
       )}
@@ -207,7 +207,7 @@ export function AppSidebar({ className }: { className?: string }) {
   }
 
   return (
-    <aside className={cn("flex flex-col w-64 h-screen sticky top-0 bg-sidebar text-sidebar-foreground", className)}>
+    <aside className={cn("flex flex-col w-72 h-screen sticky top-0 bg-sidebar text-sidebar-foreground", className)}>
       {/* Logo & Brand */}
       <div className="flex items-center gap-3 px-5 py-5">
         <img src="/lovable-uploads/f9de210b-406b-4d7d-9a44-c0e6e5114825.png" alt="TruHeirs Logo" className="w-10 h-10 object-contain" />
