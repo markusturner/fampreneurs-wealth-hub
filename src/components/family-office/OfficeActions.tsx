@@ -14,6 +14,8 @@ import {
   readLegacyGettingStartedDone,
   type UnifiedActionItem,
 } from '@/lib/unified-actions'
+
+const GOOGLE_PLAY_URL = 'https://play.google.com/store/search?q=TruHeirs&c=apps'
 import { cn } from '@/lib/utils'
 
 export function OfficeActions() {
@@ -93,7 +95,12 @@ export function OfficeActions() {
             onToggle={() => void toggle(item)}
             label={item.done ? 'Completed' : `Step ${i + 1}`}
             action={
-              item.href?.startsWith('https://') ? (
+              item.id === 'gs:apps' ? (
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="outline" size="sm"><a href={item.href} target="_blank" rel="noopener noreferrer">App Store<ArrowRight className="h-4 w-4" /></a></Button>
+                  <Button asChild variant="outline" size="sm"><a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">Google Play<ArrowRight className="h-4 w-4" /></a></Button>
+                </div>
+              ) : item.href?.startsWith('https://') ? (
                 <Button asChild variant="outline" size="sm">
                   <a href={item.href} target="_blank" rel="noopener noreferrer">{item.done ? 'Review' : item.actionLabel}<ArrowRight className="h-4 w-4" /></a>
                 </Button>
