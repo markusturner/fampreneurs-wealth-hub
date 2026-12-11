@@ -1,1 +1,2 @@
 - MarkusChatView sends surface=markus; ai-chat also detects Markus-only profiles and uses MARKUS_MEMBER_PROMPT. Why: members get no app-wide links or program pitches.
+- KnowledgeBaseTutorial uses a CDN video with click-to-play native controls and a transcript; keep it above the Knowledge Base form without changing knowledge storage. Why: members can learn without autoplay or losing their work.

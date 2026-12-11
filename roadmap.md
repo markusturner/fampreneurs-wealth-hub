@@ -1,5 +1,11 @@
 # Roadmap
 
+## Knowledge Base mini tutorial
+- [x] Generate narration with the connected ElevenLabs Markus voice
+- [ ] Render the short animated tutorial and add a compact player above Knowledge Base
+- [x] Check native controls, written tutorial, load-error retry and phone layout with the real player
+- [ ] Check finished video playback and app compilation
+
 ## Classroom heading and Markus community menu
 - [x] Give the Markus AI course heading dark text and a matching section label
 - [x] Show Markus AI above Trust Vault for staff and entitled members, preserving member restrictions

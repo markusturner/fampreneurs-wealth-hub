@@ -1,6 +1,6 @@
 # Knowledge Base mini tutorial
 
-A 60-second motion-graphics walkthrough, using TruHeirs gold, purple and blue with readable white panels. Clear on-screen instructions, without music or narration. Place a compact, click-to-play video above the Knowledge Base form, with phone-friendly controls and no autoplay.
+A 60-second motion-graphics walkthrough, using TruHeirs gold, purple and blue with readable white panels. Clear on-screen instructions with narration using the user’s connected ElevenLabs Markus voice, without background music. Place a compact, click-to-play video above the Knowledge Base form, with phone-friendly controls and no autoplay.
 
 ## Video outline
 
