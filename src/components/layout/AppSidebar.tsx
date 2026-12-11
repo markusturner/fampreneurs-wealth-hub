@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import type { ProgramId } from "@/lib/stripe-programs"
 import { COMMUNITY_OPTIONS, CONTENT_PATH, communityAccess } from "@/lib/software-navigation"
+import { useActionItemsCount } from "@/hooks/useActionItemsCount"
 
 interface NavItemProps {
   label: string
@@ -55,9 +56,10 @@ interface NavItemProps {
   children?: React.ReactNode
   defaultOpen?: boolean
   className?: string
+  badge?: number
 }
 
-function NavItem({ label, icon: Icon, href, active, locked, onClick, children, defaultOpen = false, className: extraClassName }: NavItemProps) {
+function NavItem({ label, icon: Icon, href, active, locked, onClick, children, defaultOpen = false, className: extraClassName, badge }: NavItemProps) {
   const [open, setOpen] = useState(defaultOpen)
   const navigate = useNavigate()
   const hasChildren = !!children
@@ -87,6 +89,11 @@ function NavItem({ label, icon: Icon, href, active, locked, onClick, children, d
       >
         <Icon className={cn("h-4 w-4 flex-shrink-0", active && !hasChildren && "text-accent", extraClassName && extraClassName)} />
         <span className="flex-1 text-left truncate">{label}</span>
+        {badge !== undefined && badge > 0 && (
+          <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-secondary text-secondary-foreground text-[11px] font-bold shadow-sm">
+            {badge}
+          </span>
+        )}
         {locked && <Lock className="h-3.5 w-3.5 text-muted-foreground" />}
         {hasChildren && !locked && (
           <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
@@ -163,6 +170,7 @@ export function AppSidebar({ className }: { className?: string }) {
   const hasTruHeirsAccess = isAdmin || isOwner || profile?.truheirs_access === true || (subscriptionStatus.subscribed || subscriptionStatus.loading)
   // TruHeirs Lite users (FBU community only) — hide Trust, Succession, DFO, Admin
   const isLite = subscriptionStatus.isLite && !isAdmin && !isOwner && profile?.truheirs_access !== true
+  const actionCount = useActionItemsCount(!isLite)
   const isMarkusMember = isMarkusMemberProgram(profile?.program_name) && !isAdmin && !isOwner
   const { communities: entitledCommunities, primaryHref, canPickCommunity } = communityAccess(
     profile?.program_name,
@@ -212,7 +220,7 @@ export function AppSidebar({ className }: { className?: string }) {
         {(!isFamilyOfficeOnly || isAdmin || isOwner || isFamilyMember || !!profile?.program_name) && <>
           <p className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase">Community</p>
           <div className="space-y-0.5">
-            {!isLite && <NavItem label="Actions" icon={ClipboardList} href="/dashboard?tab=office&view=actions" active={currentPath === '/dashboard' && location.search.includes('view=actions')} />}
+            {!isLite && <NavItem label="Actions" icon={ClipboardList} href="/dashboard?tab=office&view=actions" active={currentPath === '/dashboard' && location.search.includes('view=actions')} badge={actionCount} />}
             {!isLite && <>
               <NavItem label="Markus AI" icon={Bot} href="/dashboard?tab=markus" active={currentPath === '/dashboard' && location.search.includes('tab=markus')} />
             </>}

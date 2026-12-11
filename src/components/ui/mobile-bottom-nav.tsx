@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { profileProgramCodes } from '@/lib/programs'
 import { isVipWeekendProgram } from '@/lib/workbook'
 import { isMarkusMemberProgram } from '@/lib/markus-member'
+import { useActionItemsCount } from '@/hooks/useActionItemsCount'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -51,6 +52,7 @@ export function MobileBottomNav() {
 
 
   const isLite = subscriptionStatus.isLite && !isAdmin && !isOwner && profile?.truheirs_access !== true
+  const actionCount = useActionItemsCount(!isLite)
   const isVipClient = isVipWeekendProgram(profile?.program_name) && !isAdmin && !isOwner
   const isMarkusMember = isMarkusMemberProgram(profile?.program_name) && !isAdmin && !isOwner
 
@@ -262,12 +264,15 @@ export function MobileBottomNav() {
               className="flex items-center justify-center min-w-[44px] min-h-[44px] touch-manipulation select-none"
             >
               <div className={cn(
-                "flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-300 pointer-events-none",
+                "relative flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-300 pointer-events-none",
                 isMoreActive
                   ? "bg-card text-foreground shadow-lg"
                   : "text-sidebar-foreground/70 active:scale-95"
               )}>
                 <LayoutGrid className="h-5 w-5 flex-shrink-0" />
+                {actionCount > 0 && !isMoreActive && (
+                  <span className="absolute -top-0.5 right-1 h-2.5 w-2.5 rounded-full bg-secondary ring-2 ring-sidebar" />
+                )}
                 {isMoreActive && (
                   <span className="text-xs font-semibold whitespace-nowrap">
                     More
@@ -303,6 +308,11 @@ export function MobileBottomNav() {
                     >
                       <Icon className="h-4 w-4 flex-shrink-0" />
                       <span className="flex-1 text-left">{item.name}</span>
+                      {item.name === 'Actions' && actionCount > 0 && (
+                        <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-secondary text-secondary-foreground text-[11px] font-bold">
+                          {actionCount}
+                        </span>
+                      )}
                       <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
                     </button>
                   )
@@ -328,6 +338,11 @@ export function MobileBottomNav() {
                     >
                       <Icon className="h-4 w-4 flex-shrink-0" />
                       <span className="flex-1 text-left">{item.name}</span>
+                      {item.name === 'Actions' && actionCount > 0 && (
+                        <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-secondary text-secondary-foreground text-[11px] font-bold">
+                          {actionCount}
+                        </span>
+                      )}
                       <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
                     </button>
                   )

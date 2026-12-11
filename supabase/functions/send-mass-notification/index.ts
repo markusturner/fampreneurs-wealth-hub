@@ -8,9 +8,11 @@ const corsHeaders = {
 };
 
 interface MassNotificationRequest {
-  title: string;
-  message: string;
-  notificationType: string;
+  mode?: 'action_items_alert';
+  items?: { id: string; title: string }[];
+  title?: string;
+  message?: string;
+  notificationType?: string;
   audience?: 'all' | 'active';
 }
 
@@ -55,6 +57,83 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
+    const body: MassNotificationRequest = await req.json();
+
+    if (body.mode === 'action_items_alert') {
+      const items = Array.isArray(body.items) ? body.items.filter(i => i && typeof i.title === 'string').slice(0, 5) : [];
+      if (items.length === 0) {
+        return new Response(JSON.stringify({ skipped: true, reason: 'no_items' }), { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+      }
+
+      // Deduplicate: only send at most once every 24 hours for the same user
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { data: recent } = await supabase
+        .from('notifications')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('link', '/dashboard?tab=office&view=actions')
+        .gte('created_at', since)
+        .limit(1);
+
+      if (recent && recent.length > 0) {
+        return new Response(JSON.stringify({ skipped: true, reason: 'already_notified_today' }), { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+      }
+
+      const alertTitle = items.length === 1 ? 'You have 1 action item to complete' : `You have ${items.length} action items to complete`;
+      const alertMessage = items.map((item, idx) => `${idx + 1}. ${item.title}`).join('\n');
+
+      await supabase.from('notifications').insert({
+        user_id: user.id,
+        sender_id: user.id,
+        notification_type: 'general',
+        title: alertTitle,
+        message: alertMessage,
+        link: '/dashboard?tab=office&view=actions',
+        is_read: false,
+      });
+
+      let emailSent = false;
+      if (resend) {
+        const { data: userProfile } = await supabase
+          .from('profiles')
+          .select('email, display_name, first_name')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        const recipientEmail = userProfile?.email || user.email;
+        if (recipientEmail) {
+          const name = userProfile?.first_name || userProfile?.display_name || 'there';
+          const listHtml = items.map((item) => `<li style="margin:6px 0;">${item.title.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</li>`).join('');
+          const html = `
+            <div style="background:#ffffff;padding:28px;font-family:Arial,Helvetica,sans-serif;color:#290a52;max-width:560px;margin:0 auto;">
+              <h2 style="margin:0 0 8px;font-size:20px;color:#290a52;">${alertTitle}</h2>
+              <p style="margin:0 0 16px;font-size:15px;color:#4b5563;">Hi ${name}, here are your next steps in TruHeirs:</p>
+              <ol style="margin:0 0 22px;padding-left:20px;font-size:15px;color:#1f2937;">${listHtml}</ol>
+              <p style="margin:0 0 20px;">
+                <a href="https://truheirs.app/dashboard?tab=office&view=actions" style="display:inline-block;background:#ffb500;color:#290a52;font-weight:bold;text-decoration:none;padding:12px 24px;border-radius:8px;">Open Actions</a>
+              </p>
+              <p style="margin:0;font-size:12px;color:#6b7280;">TruHeirs Digital Family Office</p>
+            </div>
+          `;
+          try {
+            await resend.emails.send({
+              from: `TruHeirs <${fromEmail}>`,
+              to: [recipientEmail],
+              subject: alertTitle,
+              html,
+            });
+            emailSent = true;
+          } catch (emailErr) {
+            console.error('Failed to send action items email:', emailErr);
+          }
+        }
+      }
+
+      return new Response(JSON.stringify({ success: true, notified: true, emailSent, count: items.length }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      });
+    }
+
     // Check if user is admin
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
@@ -69,7 +148,7 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { title, message, notificationType, audience }: MassNotificationRequest = await req.json();
+    const { title, message, notificationType, audience } = body;
 
     console.log('Sending mass notification:', { title, notificationType });
 
