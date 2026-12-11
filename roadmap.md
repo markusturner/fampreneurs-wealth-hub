@@ -1,5 +1,11 @@
 # Roadmap
 
+## Banking mini tutorial
+- [x] Confirm Banking controls and prepare the narrated outline
+- [ ] Approve the outline before narration and animation
+- [ ] Generate narration with the connected ElevenLabs Markus voice and render the walkthrough
+- [ ] Add the Banking player and verify desktop/phone playback and app compilation
+
 ## Knowledge Base mini tutorial
 - [x] Generate narration with the connected ElevenLabs Markus voice
 - [ ] Render the short animated tutorial and add a compact player above Knowledge Base
