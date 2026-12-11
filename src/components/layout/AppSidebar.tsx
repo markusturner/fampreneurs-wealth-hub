@@ -25,6 +25,8 @@ import {
   Shield,
   Users,
   BarChart3,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -162,6 +164,8 @@ export function AppSidebar({ className }: { className?: string }) {
   const [pricingOpen, setPricingOpen] = useState(false)
   const [pricingProgram, setPricingProgram] = useState<ProgramId | undefined>(undefined)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar-collapsed') === '1')
+  const toggleCollapsed = () => setCollapsed(c => { localStorage.setItem('sidebar-collapsed', c ? '0' : '1'); return !c })
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
 
@@ -206,12 +210,20 @@ export function AppSidebar({ className }: { className?: string }) {
     return "U"
   }
 
+  if (collapsed) return (
+    <aside className={cn("flex flex-col items-center w-14 h-screen sticky top-0 bg-sidebar text-sidebar-foreground py-5 gap-4", className)}>
+      <img src="/lovable-uploads/f9de210b-406b-4d7d-9a44-c0e6e5114825.png" alt="TruHeirs Logo" className="w-8 h-8 object-contain" />
+      <Button variant="ghost" size="icon" aria-label="Open sidebar" title="Open sidebar" onClick={toggleCollapsed}><PanelLeftOpen /></Button>
+    </aside>
+  )
+
   return (
     <aside className={cn("flex flex-col w-72 h-screen sticky top-0 bg-sidebar text-sidebar-foreground", className)}>
       {/* Logo & Brand */}
       <div className="flex items-center gap-3 px-5 py-5">
         <img src="/lovable-uploads/f9de210b-406b-4d7d-9a44-c0e6e5114825.png" alt="TruHeirs Logo" className="w-10 h-10 object-contain" />
         <span className="font-montserrat font-bold text-lg text-sidebar-foreground">TruHeirs</span>
+        <Button variant="ghost" size="icon" className="ml-auto" aria-label="Minimize sidebar" title="Minimize sidebar" onClick={toggleCollapsed}><PanelLeftClose /></Button>
       </div>
 
 
