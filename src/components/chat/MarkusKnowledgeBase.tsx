@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { KnowledgeBaseTutorial } from '@/components/markus/KnowledgeBaseTutorial'
-import tutorialVideo from '@/assets/videos/knowledge-base-tutorial.mp4.asset.json'
+import tutorialVideo from '@/assets/videos/knowledge-base-tutorial-v2.mp4.asset.json'
 import tutorialPoster from '@/assets/videos/knowledge-base-tutorial.jpg.asset.json'
 import tutorialCaptions from '@/assets/videos/knowledge-base-tutorial.vtt.asset.json'
 
