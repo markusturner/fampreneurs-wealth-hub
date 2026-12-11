@@ -1,5 +1,11 @@
 # Roadmap
 
+## Classroom heading and Markus community menu
+- [x] Give the Markus AI course heading dark text and a matching section label
+- [x] Show Markus AI above Trust Vault for staff and entitled members, preserving member restrictions
+- [x] Run six navigation tests and confirm the preview build is clean
+- [ ] Verify the signed-in classroom visually; user-managed authentication prevents a preview test session
+
 ## Dashboard navigation and Family Office cleanup
 - [x] Open private Markus chat and its tools within the dashboard, apart from community feeds
 - [x] Reorder sidebar, member community/course category, and Getting Started

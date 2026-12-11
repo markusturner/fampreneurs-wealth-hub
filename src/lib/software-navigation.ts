@@ -1,4 +1,5 @@
 import { expandProgramCodes, profileProgramCodes, type ProgramCode } from './programs'
+import { hasMarkusCommunityAccess } from './markus-member'
 
 export const SOFTWARE_ENTRY_PATH = '/dashboard'
 export const CONTENT_PATH = '/classroom'
@@ -19,6 +20,7 @@ export function communityAccess(programName?: string | null, programs: string[] 
     : eligible[eligible.length - 1] || 'fbu'
   return {
     communities,
+    canSeeMarkusCommunity: staff || hasMarkusCommunityAccess(programName, programs),
     primaryCode,
     canPickCommunity: staff || communities.length > 1,
     primaryHref: `/workspace-community?program=${primaryCode}`,

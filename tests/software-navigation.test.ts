@@ -24,6 +24,13 @@ test('owners can switch among all communities', () => {
   const access = communityAccess(null, [], true)
   expect(access.canPickCommunity).toBe(true)
   expect(access.communities.map(({ code }) => code)).toEqual(COMMUNITY_OPTIONS.map(({ code }) => code))
+  expect(access.canSeeMarkusCommunity).toBe(true)
+})
+
+test('Markus AI appears for its members without granting access to other program members', () => {
+  expect(communityAccess('Markus AI').canSeeMarkusCommunity).toBe(true)
+  expect(communityAccess('The Trust Vault', ['markusai']).canSeeMarkusCommunity).toBe(true)
+  expect(communityAccess('The Trust Vault', ['tfv']).canSeeMarkusCommunity).toBe(false)
 })
 
 test('Lite members retain direct access to their FBU community', () => {

@@ -1,4 +1,4 @@
-import { isMarkusMemberProgram, hasMarkusCommunityAccess } from '@/lib/markus-member'
+import { isMarkusMemberProgram } from '@/lib/markus-member'
 import { useState, useRef, useEffect } from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 import { cn } from "@/lib/utils"
@@ -172,7 +172,7 @@ export function AppSidebar({ className }: { className?: string }) {
   const isLite = subscriptionStatus.isLite && !isAdmin && !isOwner && profile?.truheirs_access !== true
   const actionCount = useActionItemsCount(!isLite)
   const isMarkusMember = isMarkusMemberProgram(profile?.program_name) && !isAdmin && !isOwner
-  const { communities: entitledCommunities, primaryHref, canPickCommunity } = communityAccess(
+  const { communities: entitledCommunities, primaryHref, canPickCommunity, canSeeMarkusCommunity } = communityAccess(
     profile?.program_name,
     subscriptionStatus.programs || [],
     isAdmin || isOwner,
@@ -224,8 +224,8 @@ export function AppSidebar({ className }: { className?: string }) {
             {!isLite && <>
               <NavItem label="Markus AI" icon={Bot} href="/dashboard?tab=markus" active={currentPath === '/dashboard' && location.search.includes('tab=markus')} />
             </>}
-            {!isMarkusMember && ((canPickCommunity || hasMarkusCommunityAccess(profile?.program_name, subscriptionStatus.programs)) ? <NavItem label="Community" icon={MessageSquare} defaultOpen={currentPath.includes('/workspace-community')}>
-              {hasMarkusCommunityAccess(profile?.program_name, subscriptionStatus.programs) && <SubNavItem label="Markus AI" href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} />}
+            {!isMarkusMember && ((canPickCommunity || canSeeMarkusCommunity) ? <NavItem label="Community" icon={MessageSquare} defaultOpen={currentPath.includes('/workspace-community')}>
+              {canSeeMarkusCommunity && <SubNavItem label="Markus AI" href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} />}
               {entitledCommunities.map(community => <SubNavItem key={community.code} label={community.label} href={`/workspace-community?program=${community.code}`} active={currentPath === '/workspace-community' && location.search.includes(`program=${community.code}`)} />)}
             </NavItem> : <NavItem label="Community" icon={MessageSquare} href={primaryHref} active={currentPath === '/workspace-community'} />)}
             {isMarkusMember && <NavItem label="Community" icon={MessageSquare} defaultOpen><SubNavItem label="Markus AI" href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} /></NavItem>}

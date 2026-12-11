@@ -346,7 +346,7 @@ export default function Classroom() {
       ) : (
         <>
       {canSeeMarkus && <section className="space-y-4" aria-label="Markus AI courses">
-        <div className="flex items-center gap-3"><BookOpen className="h-4 w-4 text-primary" /><h2 className="text-sm font-semibold uppercase text-primary">Markus AI</h2><div className="h-px flex-1 bg-border" /></div>
+        <div className="flex items-center gap-3 text-foreground"><BookOpen className="h-4 w-4 shrink-0" /><h2 className="text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase">Markus AI</h2><div className="h-px flex-1 bg-border" /></div>
         <MarkusCoursesPage embedded />
       </section>}
       {!markusOnly && (loading ? (
