@@ -1,3 +1,4 @@
+import { PageTutorial } from '@/components/tutorials/PageTutorial'
 import { Fragment, useState } from 'react'
 import { useOffice } from './OfficeContext'
 import { accountValue, balanceSheet, inBooks, reportLines, type ReportLine } from '@/lib/family-office'
@@ -62,7 +63,7 @@ export function OfficeReports() {
   const otherAssets = totals.assets - assetAccounts.reduce((s, a) => s + accountValue(a), 0)
   const otherDebts = totals.liabilities - debtAccounts.reduce((s, a) => s - accountValue(a), 0)
 
-  return <div className="space-y-5 min-w-0">
+  return <div className="space-y-5 min-w-0"><PageTutorial topic="reports" />
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="inline-flex rounded-full border border-border bg-card p-1">{(['pnl', 'balance'] as const).map(t => <button key={t} onClick={() => setTab(t)} className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${tab === t ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>{t === 'pnl' ? pnlName : 'Balance Sheet'}</button>)}</div>
       <div className="flex flex-wrap gap-2">

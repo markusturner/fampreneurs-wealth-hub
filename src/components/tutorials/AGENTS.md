@@ -1,0 +1,5 @@
+# Member tutorials
+- Share TutorialDisclosure for hide/reopen behavior and pause media when hidden; preserve the playhead and never autoplay on reopen.
+- TutorialSpeed defaults existing fast recordings to a pitch-preserving relaxed pace and allows a slower choice; new narration should include natural pauses instead of relying only on playback speed.
+- Tutorials use CDN media pointers, native controls, captions and transcripts; teaching must not change private records or bypass page access rules.
+- New page tutorials start folded so task lists and chat composers retain their space; opening the summary exposes the player without starting playback.

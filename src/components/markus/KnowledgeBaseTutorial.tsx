@@ -1,3 +1,6 @@
+import { applyTutorialPace } from '@/lib/tutorial-playback'
+import { TutorialDisclosure } from '@/components/tutorials/TutorialDisclosure'
+import { TutorialSpeed, TUTORIAL_PLAYBACK_RATE } from '@/components/tutorials/TutorialSpeed'
 import { useRef, useState } from 'react'
 import { BookOpen, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -13,7 +16,7 @@ export function KnowledgeBaseTutorial({ videoSource, posterSource, captionsSourc
   const [failed, setFailed] = useState(false)
 
   return (
-    <section aria-labelledby="knowledge-tutorial-heading" className="mb-5 overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-5">
+    <TutorialDisclosure title="Knowledge Base tutorial"><section aria-labelledby="knowledge-tutorial-heading" className="overflow-hidden p-4 sm:p-5">
       <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 overflow-hidden rounded-xl bg-primary">
           <video
@@ -22,7 +25,7 @@ export function KnowledgeBaseTutorial({ videoSource, posterSource, captionsSourc
             poster={posterSource}
             controls
             playsInline
-            preload="none"
+            preload="none" onLoadedMetadata={() => { if (video.current) { applyTutorialPace(video.current, Number(video.current.dataset.tutorialSpeed || TUTORIAL_PLAYBACK_RATE)) } }}
             aria-label="Knowledge Base tutorial narrated by Markus"
             className="aspect-video w-full"
             onError={() => setFailed(true)}
@@ -54,7 +57,8 @@ export function KnowledgeBaseTutorial({ videoSource, posterSource, captionsSourc
           <p>Try it now. Save one helpful note, then ask Markus a question.</p>
         </div>
       </details>
+      <TutorialSpeed video={video} />
       <p className="mt-3 text-[11px] text-muted-foreground">Powered by ElevenLabs</p>
-    </section>
+    </section></TutorialDisclosure>
   )
 }

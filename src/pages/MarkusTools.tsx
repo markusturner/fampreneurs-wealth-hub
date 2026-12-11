@@ -316,13 +316,8 @@ export function MarkusCoursesPage({ embedded = false, sectionHeading }: { embedd
   useEffect(() => { void load() }, [load])
 
   const content = <>
-      {isAdminOrOwner && (
-        <div className="mb-4 flex justify-end">
-          <Button onClick={() => setAdding(true)} className="gap-2 bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"><Plus className="h-4 w-4" />Add course</Button>
-        </div>
-      )}
       {sectionHeading && <div className="mb-4">{sectionHeading}</div>}
-      {loading ? <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /> : courses.length === 0 ? (
+      {loading ? <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /> : courses.length === 0 && !isAdminOrOwner ? (
         <div className="flex flex-col items-center rounded-2xl border border-dashed border-border py-14 text-center">
           <GraduationCap className="h-8 w-8 text-muted-foreground" />
           <p className="mt-3 font-semibold">Courses are coming soon</p>
@@ -346,6 +341,12 @@ export function MarkusCoursesPage({ embedded = false, sectionHeading }: { embedd
               )}
             </div>
           ))}
+          {isAdminOrOwner && (
+            <button type="button" onClick={() => setAdding(true)} className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card p-8 text-muted-foreground transition-colors hover:border-[#2eb2ff] hover:bg-[#2eb2ff]/10">
+              <Plus className="mb-2 h-8 w-8" />
+              <span className="text-sm">New course</span>
+            </button>
+          )}
         </div>
       )}
       <AddCourseDialog open={adding} onOpenChange={setAdding} onCreated={() => void load()} defaultCommunityNames={[MARKUS_COURSE_COMMUNITY]} />

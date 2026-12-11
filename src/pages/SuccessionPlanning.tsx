@@ -1,3 +1,4 @@
+import { PageTutorial } from '@/components/tutorials/PageTutorial'
 import { EducationalDisclaimer } from '@/components/legal/EducationalDisclaimer'
 import { useEffect, useState } from "react"
 import { Helmet } from "react-helmet-async"
@@ -151,6 +152,7 @@ export default function SuccessionPlanning() {
 
   return (
     <div className="p-4 sm:p-6 space-y-6 max-w-6xl mx-auto">
+      <PageTutorial topic="succession-planning" />
       <EducationalDisclaimer />
       <Helmet>
         <title>Succession Planning | TruHeirs</title>

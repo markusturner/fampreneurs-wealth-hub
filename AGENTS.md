@@ -75,3 +75,6 @@
 ## Software presentation
 - Scope the glass surface treatment to AppLayout's software-shell and shared surface-card tokens; keep public pages and flat community messages unchanged so readability and existing page themes remain intact.
 - Books sidebar children open existing office view query parameters; Giving and Trust administration stay separate sidebar destinations using the same OfficeProvider store so navigation does not fork financial data.
+
+## Member tutorials
+- Use src/components/tutorials controls; separate education from records and access gates for safe playback.

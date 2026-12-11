@@ -1,19 +1,16 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MarkusCoursesPage } from '@/pages/MarkusTools'
 import { hasMarkusCommunityAccess, isMarkusMemberProgram } from '@/lib/markus-member'
-import { Plus, BookOpen, Pencil, Trash2, GripVertical, FileText, Shield, Users } from 'lucide-react'
+import { Plus, BookOpen, Pencil, Trash2, GripVertical, Shield, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/use-toast'
 import { AddCourseDialog } from '@/components/classroom/AddCourseDialog'
 import { EditCourseDialog } from '@/components/classroom/EditCourseDialog'
-import SopLibraryPanel from '@/components/classroom/SopLibraryPanel'
-import TrustCreation from '@/pages/TrustCreation'
-import SuccessionPlanning from '@/pages/SuccessionPlanning'
 import { useIsAdminOrOwner } from '@/hooks/useIsAdminOrOwner'
 import { useSubscription } from '@/hooks/useSubscription'
 import { profileProgramCodes, expandProgramCodes, programGroupNames } from '@/lib/programs'
@@ -140,14 +137,12 @@ function SortableCourseCard({ course, isAdminOrOwner, onEdit, onDelete, onClick 
 export default function Classroom() {
   const { user, profile } = useAuth()
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const initialTab = searchParams.get('tab') === 'markus' ? 'classroom' : (searchParams.get('tab') as any) || 'classroom'
   const [courses, setCourses] = useState<Course[]>([])
   const [markusGroupId, setMarkusGroupId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [showAddCourse, setShowAddCourse] = useState(false)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
-  const [activeTab, setActiveTab] = useState<'classroom' | 'sops' | 'ai' | 'trust' | 'succession' | 'markus'>(initialTab)
+  const [newCourseCommunities, setNewCourseCommunities] = useState<string[]>([])
   const { isAdminOrOwner } = useIsAdminOrOwner()
   const { subscriptionStatus } = useSubscription()
   const { toast } = useToast()
@@ -236,7 +231,6 @@ export default function Classroom() {
   }
 
   useEffect(() => { if (!markusOnly) fetchCourses() }, [isAdminOrOwner, profile?.program_name])
-  useEffect(() => { if (searchParams.get('tab') === 'markus') setActiveTab('classroom') }, [searchParams])
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event
@@ -266,10 +260,6 @@ export default function Classroom() {
   const successionCourses = canSeeSuccession ? allSuccessionCourses : []
   const trustCourses = canSeeTrust ? allTrustCourses : []
 
-  const primaryTabs = [
-    { key: 'classroom', label: 'Classroom', icon: BookOpen },
-    ...(!markusOnly ? [{ key: 'sops', label: 'SOP Library', icon: FileText }] : []),
-  ] as const
   const toolTabs = [
     ...(canSeeTrust ? [{ key: 'trust' as const, label: 'Trust Creation', icon: Shield }] : []),
     ...(canSeeSuccession ? [{ key: 'succession' as const, label: 'Succession Planning', icon: Users }] : []),
@@ -283,68 +273,14 @@ export default function Classroom() {
         <p className="text-muted-foreground text-xs sm:text-sm">Access your courses and track your progress</p>
       </div>
 
-      {/* Sticky nav: content on the left, tools on the right */}
-      <div className="sticky top-14 md:top-0 z-30 -mx-3 sm:-mx-4 px-3 sm:px-4 py-2 bg-background/85 backdrop-blur border-b border-border">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {primaryTabs.map(({ key, label, icon: Icon }) => {
-              const active = activeTab === key
-              return (
-                <button
-                  key={key}
-                  onClick={() => setActiveTab(key as any)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-[#290a52] text-white border-[#290a52]'
-                      : 'bg-background text-foreground border-border hover:border-[#2eb2ff] hover:text-[#2eb2ff]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {label}
-                </button>
-              )
-            })}
-          </div>
+      {toolTabs.length > 0 && <div className="flex flex-wrap items-center gap-2">
+        {toolTabs.map(({ key, label, icon: Icon }) => (
+          <Button key={key} variant="outline" className="rounded-full gap-2" onClick={() => navigate(key === 'trust' ? '/trust-creation' : '/succession-planning')}>
+            <Icon className="h-3.5 w-3.5" />{label}
+          </Button>
+        ))}
+      </div>}
 
-          {toolTabs.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 lg:pl-3 lg:border-l lg:border-border">
-            <span className="hidden lg:inline text-[10px] uppercase tracking-[0.2em] text-muted-foreground mr-1">Tools</span>
-            {toolTabs.map(({ key, label, icon: Icon }) => {
-              const active = activeTab === key
-              const handleClick = () => {
-                if (key === 'trust') { navigate('/trust-creation'); return }
-                if (key === 'succession') { navigate('/succession-planning'); return }
-                setActiveTab(key as any)
-              }
-              return (
-                <button
-                  key={key}
-                  onClick={handleClick}
-                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-[#ffb500] text-[#290a52] border-[#ffb500]'
-                      : 'bg-background text-foreground border-border hover:border-[#ffb500] hover:text-[#290a52]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {label}
-                </button>
-              )
-            })}
-          </div>
-          )}
-
-        </div>
-      </div>
-
-      {activeTab === 'sops' ? (
-        <SopLibraryPanel />
-      ) : activeTab === 'trust' ? (
-        <TrustCreation />
-      ) : activeTab === 'succession' ? (
-        <SuccessionPlanning />
-      ) : (
-        <>
       {canSeeMarkus && <section className="space-y-4" aria-label="Markus AI courses">
         <MarkusCoursesPage embedded sectionHeading={<div className="flex items-center gap-3 text-foreground"><BookOpen className="h-4 w-4 shrink-0" /><h2 className="text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase">Markus AI</h2><div className="h-px flex-1 bg-border" /></div>} />
       </section>}
@@ -387,7 +323,7 @@ export default function Classroom() {
                 {isAdminOrOwner && (
                   <Card
                     className="overflow-hidden border-dashed cursor-pointer hover:border-[#2eb2ff] hover:bg-[#2eb2ff]/10 transition-colors"
-                    onClick={() => setShowAddCourse(true)}
+                    onClick={() => { setNewCourseCommunities([]); setShowAddCourse(true) }}
                   >
                     <CardContent className="h-full flex flex-col items-center justify-center p-8 min-h-[280px]">
                       <Plus className="h-8 w-8 text-muted-foreground mb-2" />
@@ -401,7 +337,7 @@ export default function Classroom() {
 
 
             {/* Sleek divider */}
-            {successionCourses.length > 0 && (
+            {(successionCourses.length > 0 || isAdminOrOwner) && (
               <div className="mt-8 sm:mt-10 space-y-3 sm:space-y-4">
                 <div className="flex items-center gap-3">
                   <Users className="h-4 w-4 text-[#ffb500]" />
@@ -420,6 +356,14 @@ export default function Classroom() {
                       onClick={(id) => navigate(`/classroom/${id}`)}
                     />
                   ))}
+                  {isAdminOrOwner && (
+                    <Card className="overflow-hidden border-dashed cursor-pointer hover:border-[#2eb2ff] hover:bg-[#2eb2ff]/10 transition-colors" onClick={() => { setNewCourseCommunities(['The Legacy InnerCircle']); setShowAddCourse(true) }}>
+                      <CardContent className="h-full flex flex-col items-center justify-center p-8 min-h-[280px]">
+                        <Plus className="h-8 w-8 text-muted-foreground mb-2" />
+                        <span className="text-sm text-muted-foreground">New course</span>
+                      </CardContent>
+                    </Card>
+                  )}
                 </div>
               </div>
             )}
@@ -427,10 +371,8 @@ export default function Classroom() {
         </DndContext>
       ))}
 
-      <AddCourseDialog open={showAddCourse} onOpenChange={setShowAddCourse} onCreated={fetchCourses} />
+      <AddCourseDialog open={showAddCourse} onOpenChange={setShowAddCourse} onCreated={fetchCourses} defaultCommunityNames={newCourseCommunities} />
       <EditCourseDialog course={editingCourse} open={!!editingCourse} onOpenChange={(open) => { if (!open) setEditingCourse(null) }} onUpdated={fetchCourses} />
-      </>
-    )}
     </div>
   )
 }

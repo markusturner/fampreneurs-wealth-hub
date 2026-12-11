@@ -1,3 +1,4 @@
+import { PageTutorial } from '@/components/tutorials/PageTutorial'
 import { isMarkusMemberProgram } from "@/lib/markus-member"
 import { EducationalDisclaimer } from '@/components/legal/EducationalDisclaimer'
 import { useEffect, useState } from 'react'
@@ -143,6 +144,7 @@ const Dashboard = () => {
       ) : activeTab === 'governance' ? (
         <LockedPageOverlay locked={successionLocked} programFilter="tffm" title="Legacy InnerCircle Only">
           <div className="space-y-4">
+            {!successionLocked && <PageTutorial topic="governance" />}
             <div className="flex justify-center">
               <div className="inline-flex max-w-full overflow-x-auto [scrollbar-width:none] items-center gap-1 rounded-full border border-border bg-card p-1 shadow-sm">
                 {([

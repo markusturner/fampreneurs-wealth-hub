@@ -1,3 +1,4 @@
+import { PageTutorial } from '@/components/tutorials/PageTutorial'
 import { useSearchParams } from 'react-router-dom'
 import { Bot, Phone, BookOpen, Brain, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -26,6 +27,7 @@ export function DashboardMarkus() {
   </nav>
   const content = tool === 'voice' ? <MarkusVoicePage /> : tool === 'knowledge' ? <MarkusKnowledgePage /> : tool === 'memories' ? <MarkusMemoriesPage /> : tool === 'skills' ? <MarkusSkillsPage /> : undefined
   return <div className="flex h-[calc(100dvh-8.25rem-env(safe-area-inset-bottom))] min-w-0 flex-col md:h-dvh">
+    {tool === 'chat' && <div className="max-h-[45dvh] shrink-0 overflow-y-auto px-3 pt-3"><PageTutorial topic="markus-ai" compact /></div>}
     <CoachMarkusChat welcome hideVoice tools sidebarHistory toolbarActions={toolbar} toolContent={content} />
   </div>
 }

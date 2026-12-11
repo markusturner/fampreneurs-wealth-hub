@@ -1,3 +1,4 @@
+import { PageTutorial } from '@/components/tutorials/PageTutorial'
 import { OfficeAccess } from './OfficeAccess'
 import { useEffect, useId, useState } from 'react'
 import { useOffice } from './OfficeContext'
@@ -23,7 +24,7 @@ export function OfficeEstate(){
  if(showDebt)metrics.push({label:'Debts',value:totals.debt,icon:Landmark,note:'Included in net worth'})
  const [access,setAccess]=useState(false)
  const save=async()=>{if(demo||saving)return;setSaving(true);try{const saved=await store.saveRecord('office-family-details',{...details?.data,name,position,notes,showDebt},details);if(saved)setCustomize(false)}finally{setSaving(false)}}
- return <div className="space-y-5 min-w-0">
+ return <div className="space-y-5 min-w-0"><PageTutorial topic="family-estate" />
    <div className="flex flex-wrap justify-between items-center gap-3"><div><h2 className="text-xl font-semibold">Family estate</h2><p className="text-xs text-muted-foreground mt-1">{demo?'Turner family · Sample data · Nothing is saved':'Family overview · Totals stay private'}</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={()=>setCustomize(true)}><Settings2 className="size-4"/>Customize</Button><Button variant="outline" size="sm" onClick={()=>setAccess(true)}><Users className="size-4"/>Access & advisors<ArrowUpRight className="size-3.5"/></Button></div></div>
    <div className={`grid gap-3 sm:grid-cols-2 ${showDebt?'xl:grid-cols-4':'lg:grid-cols-3'}`}>{metrics.map(({label,value,icon:Icon,note})=><Card key={label} className="office-chart-panel rounded-lg"><CardContent className="p-4"><p className="text-xs font-semibold uppercase flex items-center gap-2"><Icon className="size-4 text-accent"/>{label}</p><p className="text-2xl font-semibold mt-2 break-words">{store.loading?'Loading...':money(value)}</p><p className="text-xs text-muted-foreground mt-1">{note}</p></CardContent></Card>)}</div>
    <section className="office-chart-panel rounded-lg border border-border bg-card text-card-foreground p-4 sm:p-6 shadow-sm">

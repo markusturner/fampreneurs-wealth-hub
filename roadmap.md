@@ -1,10 +1,20 @@
 # Roadmap
 
+## Classroom and expanded tutorials
+- [x] Remove SOP Library and the redundant Classroom tab; match Markus and succession New course cards to Trust Creation
+- [x] Verify slower Knowledge Base/Banking playback and hide/reopen controls on desktop and phone with sample courses
+- [x] Record all twelve Markus narrations at a relaxed pace with pauses
+- [x] Prepare shared players on all twelve pages while completed media renders
+- [x] Verify all twelve shared dropdowns on desktop/phone with fixture media; 244 regression tests pass
+- [x] Approve twelve tutorial topics and connected ElevenLabs account usage
+- [ ] Record and animate all twelve page tutorials with relaxed Markus narration
+- [ ] Mount the twelve finished videos on their pages and check playback after rendering
+
 ## Banking mini tutorial
 - [x] Confirm Banking controls and prepare the narrated outline
 - [x] Approve the outline before narration and animation
-- [ ] Finish animation with the generated connected ElevenLabs Markus narration
-- [ ] Add the Banking player and verify desktop/phone playback and app compilation
+- [x] Finish animation with the generated connected ElevenLabs Markus narration
+- [x] Add the Banking player and verify desktop/phone playback and app compilation
 
 ## Knowledge Base mini tutorial
 - [x] Generate narration with the connected ElevenLabs Markus voice

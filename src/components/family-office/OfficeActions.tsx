@@ -1,3 +1,4 @@
+import { PageTutorial } from '@/components/tutorials/PageTutorial'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
@@ -75,6 +76,7 @@ export function OfficeActions() {
 
   return (
     <section aria-label="Actions" className="space-y-3">
+      <PageTutorial topic="actions" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">
           Actions <span className="text-muted-foreground">({todo.length})</span>

@@ -1,3 +1,4 @@
+import { PageTutorial } from '@/components/tutorials/PageTutorial'
 import { useLegacyInnerCircle } from "@/hooks/useLegacyInnerCircle"
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
@@ -611,6 +612,7 @@ function DocumentsContent() {
 
   return (
     <div className="space-y-4 sm:space-y-6 min-w-0 max-w-full">
+      <PageTutorial topic="family-documents" />
       <div className="animate-fade-in">
         <h3 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2">Family Documents</h3>
         <p className="text-muted-foreground text-sm">Uploaded files stay on this device. Typed details save to your account. Uploads do not fill your Family Constitution automatically.</p>
