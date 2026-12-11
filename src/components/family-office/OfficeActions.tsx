@@ -60,7 +60,7 @@ export function OfficeActions() {
   }
 
   return (
-    <section aria-label="Actions" className="space-y-5">
+    <section aria-label="Actions" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">
           Actions <span className="text-muted-foreground">({todo.length})</span>
@@ -73,18 +73,18 @@ export function OfficeActions() {
         </div>
       </div>
 
-      <div className="surface-card rounded-lg border border-border bg-card p-4 sm:p-5">
+      <div className="surface-card rounded-lg border border-border bg-card px-4 py-3">
         <div className="flex items-center justify-between text-sm font-medium">
           <span>Your progress</span>
           <span className="text-muted-foreground">{done.length} of {all.length} done</span>
         </div>
-        <Progress value={(done.length / totalCount) * 100} className="mt-3 h-2" />
+        <Progress value={(done.length / totalCount) * 100} className="mt-2 h-2" />
         {view === 'To do' && openTotal > todo.length && (
           <p className="mt-2 text-xs text-muted-foreground">Showing your first {todo.length} steps. More appear as you finish these.</p>
         )}
       </div>
 
-      <ol className="space-y-3">
+      <ol className="space-y-2">
         {visible.map((item, i) => (
           <ActionChecklistItem
             key={item.id}
