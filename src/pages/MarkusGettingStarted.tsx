@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Download } from 'lucide-react'
 import { MARKUS_NAV_ICONS } from '@/components/markus/MarkusNav'
 import { ActionChecklistItem } from '@/components/family-office/ActionChecklistItem'
 import { Button } from '@/components/ui/button'
@@ -45,12 +45,12 @@ export function GettingStartedChecklist() {
       </div>
       <ol className="mt-5 space-y-3">
         {MARKUS_GETTING_STARTED_STEPS.map((step, i) => {
-          const Icon = MARKUS_NAV_ICONS[step.key]
+          const Icon = step.key === 'apps' ? Download : MARKUS_NAV_ICONS[step.key]
           const checked = done.includes(step.key)
           return (
             <ActionChecklistItem key={step.key} title={step.title} detail={step.body} checked={checked}
               onToggle={() => toggle(step.key)} label={<><Icon className="h-3.5 w-3.5" />Step {i + 1}</>}
-              action={<Button asChild variant="link" className="h-auto p-0 text-foreground whitespace-normal justify-start text-left"><Link to={step.href}>{step.action}<ArrowRight className="h-4 w-4 shrink-0" /></Link></Button>} />
+              action={<Button asChild variant="link" className="h-auto p-0 text-foreground whitespace-normal justify-start text-left">{step.href.startsWith('https://') ? <a href={step.href} target="_blank" rel="noopener noreferrer">{step.action}<ArrowRight className="h-4 w-4 shrink-0" /></a> : <Link to={step.href}>{step.action}<ArrowRight className="h-4 w-4 shrink-0" /></Link>}</Button>} />
           )
         })}
       </ol>

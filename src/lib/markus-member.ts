@@ -40,12 +40,13 @@ export type MarkusNavKey = typeof MARKUS_NAV[number]['key']
 // Pinned to the bottom of the Markus menu, apart from the main tools.
 export const MARKUS_GETTING_STARTED = { label: 'Getting Started', href: '/dashboard?tab=office&view=actions' } as const
 
-export const MARKUS_GETTING_STARTED_STEPS: { key: MarkusNavKey; title: string; body: string; action: string; href: string }[] = [
-  { key: 'knowledge', title: 'Add to your Knowledge Base', body: 'Upload notes or files about your family and what you own. Markus uses them to give you better answers.', action: 'Open Knowledge Base', href: '/dashboard?tab=markus&tool=knowledge' },
-  { key: 'dfo', title: 'Set up your Digital Family Office', body: 'List your assets so you can see what you own, what it is worth and what is at risk.', action: 'Open Family Office', href: '/dashboard' },
-  { key: 'voice', title: 'Try a voice call', body: 'Talk to Markus out loud, just like a phone call. Your call notes save to your chats.', action: 'Start a call', href: '/dashboard?tab=markus&tool=voice' },
-  { key: 'courses', title: 'Watch a course', body: 'Learn the basics of mapping and protecting your family wealth at your own pace.', action: 'Open Courses', href: '/classroom?tab=markus' },
+export const MARKUS_GETTING_STARTED_STEPS: { key: MarkusNavKey | 'apps'; title: string; body: string; action: string; href: string }[] = [
   { key: 'community', title: 'Introduce yourself', body: 'Say hello to other members in the private Markus AI community.', action: 'Open Community', href: '/workspace-community?program=markusai' },
+  { key: 'apps', title: 'Download apps', body: 'Download the TruHeirs app to access your tools on your phone.', action: 'Open App Store', href: 'https://apps.apple.com/us/app/truheirs/id6755499709' },
+  { key: 'dfo', title: 'Set up your Digital Family Office', body: 'List your assets so you can see what you own, what it is worth and what is at risk.', action: 'Open Family Office', href: '/dashboard' },
+  { key: 'knowledge', title: 'Add to your Knowledge Base', body: 'Upload notes or files about your family and what you own. Markus uses them to give you better answers.', action: 'Open Knowledge Base', href: '/dashboard?tab=markus&tool=knowledge' },
+  { key: 'courses', title: 'Watch a course', body: 'Learn the basics of mapping and protecting your family wealth at your own pace.', action: 'Open Courses', href: '/classroom?tab=markus' },
+  { key: 'voice', title: 'Try a voice call', body: 'Talk to Markus out loud, just like a phone call. Your call notes save to your chats.', action: 'Start a call', href: '/dashboard?tab=markus&tool=voice' },
   { key: 'skills', title: 'Make your own skill', body: 'Create a skill so Markus handles a task the way you like it, every time.', action: 'Open Skills', href: '/dashboard?tab=markus&tool=skills' },
   { key: 'memories', title: 'Check your memories', body: 'See what Markus remembers about you. You can edit, delete or turn memory off.', action: 'Open Memories', href: '/dashboard?tab=markus&tool=memories' },
 ]

@@ -93,7 +93,11 @@ export function OfficeActions() {
             onToggle={() => void toggle(item)}
             label={item.done ? 'Completed' : `Step ${i + 1}`}
             action={
-              item.href ? (
+              item.href?.startsWith('https://') ? (
+                <Button asChild variant="outline" size="sm">
+                  <a href={item.href} target="_blank" rel="noopener noreferrer">{item.done ? 'Review' : item.actionLabel}<ArrowRight className="h-4 w-4" /></a>
+                </Button>
+              ) : item.href ? (
                 <Button asChild variant="outline" size="sm">
                   <Link to={item.href}>{item.done ? 'Review' : item.actionLabel}<ArrowRight className="h-4 w-4" /></Link>
                 </Button>
