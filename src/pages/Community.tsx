@@ -1,3 +1,4 @@
+import { useLegacyInnerCircle } from "@/hooks/useLegacyInnerCircle"
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -145,6 +146,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
   const office = useOffice()
   const { user, profile } = useAuth()
   const { isAdminOrOwner: canDemo } = useIsAdminOrOwner()
+  const isInnerCircle = useLegacyInnerCircle()
   const navigate = useNavigate()
   const { toast } = useToast()
   const [investments, setInvestments] = useState<Investment[]>([])
@@ -363,7 +365,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
           </TabsContent>
           <TabsContent value="taxes"><OfficeTaxes /></TabsContent>
           <TabsContent value="actions"><OfficeActions /></TabsContent>
-          <TabsContent value="giving"><OfficeGiving /></TabsContent>
+          <TabsContent value="giving">{isInnerCircle ? <OfficeGiving /> : <p className="py-12 text-center text-sm text-muted-foreground">Giving & budget is for The Legacy InnerCircle members only.</p>}</TabsContent>
           <TabsContent value="rules"><OfficeRules /></TabsContent>
 
           <TabsContent value="documents" className="space-y-6 animate-fade-in">
@@ -384,6 +386,7 @@ function DocumentsContent() {
   const { toast } = useToast()
   const navigate = useNavigate()
   const { store } = useOffice()
+  const isInnerCircle = useLegacyInnerCircle()
   const settings = store.records.find(r => r.kind === 'office-document-settings')
   const [textValues, setTextValues] = useState<Record<string, string>>({})
   useEffect(() => { setTextValues(settings?.data.values || {}) }, [settings?.id, settings?.version])
@@ -618,7 +621,7 @@ function DocumentsContent() {
       </div>
       
       <div className="grid gap-4 sm:gap-6">
-        {documentCategories.map((category, categoryIndex) => {
+        {documentCategories.filter(c => isInnerCircle || c.title !== 'Legacy Documents').map((category, categoryIndex) => {
           const CategoryIcon = category.icon
           const iconColors: Record<string,string> = {"Trust Documents":"text-accent","Business Documents":"text-foreground","Certificates & Legal":"text-success","EIN Numbers":"text-foreground","Addresses":"text-accent","Phone Numbers":"text-destructive","Legacy Documents":"text-secondary"}
           const iconColor = iconColors[category.title] || 'text-foreground'

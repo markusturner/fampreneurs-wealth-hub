@@ -47,6 +47,7 @@ import {
 import type { ProgramId } from "@/lib/stripe-programs"
 import { COMMUNITY_OPTIONS, CONTENT_PATH, communityAccess } from "@/lib/software-navigation"
 import { useActionItemsCount } from "@/hooks/useActionItemsCount"
+import { useLegacyInnerCircle } from "@/hooks/useLegacyInnerCircle"
 
 interface NavItemProps {
   label: string
@@ -157,6 +158,7 @@ export function AppSidebar({ className }: { className?: string }) {
   const { isAdmin, isFamilyOfficeOnly, isFamilyMember } = useUserRole()
   const { isOwner } = useOwnerRole(user?.id ?? null)
   const { subscriptionStatus } = useSubscription()
+  const isInnerCircle = useLegacyInnerCircle()
   const currentPath = location.pathname
   const officeView = new URLSearchParams(location.search).get('view') || 'banking'
   const isBooksPage = currentPath === '/digital-family-office' || (currentPath === '/dashboard' && new URLSearchParams(location.search).get('tab') === 'office')
@@ -259,8 +261,8 @@ export function AppSidebar({ className }: { className?: string }) {
               ].map(item => <SubNavItem key={item.view} label={item.label} href={`/digital-family-office?view=${item.view}`} active={inBooks && officeView === item.view} />)}
             </NavItem>
             <NavItem label="Family documents" icon={FileText} href="/dashboard?tab=office&view=documents" active={isBooksPage && officeView === 'documents'} locked={!hasTruHeirsAccess} />
-            {!isMarkusMember && <NavItem label="Governance" icon={Shield} href="/dashboard?tab=governance" active={currentPath === '/dashboard' && (location.search.includes('tab=governance') || location.search.includes('tab=handoff'))} locked={!hasTruHeirsAccess} />}
-            <NavItem label="Giving & budget" icon={HeartPulse} href="/dashboard?tab=office&view=giving" active={isBooksPage && officeView === 'giving'} locked={!hasTruHeirsAccess} />
+            {!isMarkusMember && isInnerCircle && <NavItem label="Governance" icon={Shield} href="/dashboard?tab=governance" active={currentPath === '/dashboard' && (location.search.includes('tab=governance') || location.search.includes('tab=handoff'))} locked={!hasTruHeirsAccess} />}
+            {isInnerCircle && <NavItem label="Giving & budget" icon={HeartPulse} href="/dashboard?tab=office&view=giving" active={isBooksPage && officeView === 'giving'} locked={!hasTruHeirsAccess} />}
           </div>
         </>}
 
