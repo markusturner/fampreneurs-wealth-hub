@@ -7,8 +7,8 @@
 - [x] Prepare shared players on all twelve pages while completed media renders
 - [x] Verify all twelve shared dropdowns on desktop/phone with fixture media; 244 regression tests pass
 - [x] Approve twelve tutorial topics and connected ElevenLabs account usage
-- [ ] Record and animate all twelve page tutorials with relaxed Markus narration
-- [ ] Mount the twelve finished videos on their pages and check playback after rendering
+- [x] Record and animate all twelve page tutorials with relaxed Markus narration
+- [x] Mount the twelve finished videos on their pages and check playback, captions, Hide/Show, and desktop/phone layout after rendering; 244 app tests pass
 
 ## Banking mini tutorial
 - [x] Confirm Banking controls and prepare the narrated outline
