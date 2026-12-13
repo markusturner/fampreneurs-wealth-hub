@@ -62,7 +62,7 @@ export default function Auth() {
     return () => window.clearTimeout(id)
   }, [stage])
 
-  const sendCode = async () => {
+  const sendCode = async (resending = false) => {
     const { error } = await requestEmailCode(supabase, email)
     if (error) {
       toast({ title: 'Could not send code', description: error.message, variant: 'destructive' })
@@ -70,7 +70,7 @@ export default function Auth() {
     }
     setCode('')
     setStage('code')
-    toast({ title: 'Check your email', description: `We sent a 6-digit code to ${email.trim()}.` })
+    toast({ title: resending ? 'Code resent' : 'Check your email', description: `We sent a new 6-digit code to ${email.trim()}. Use the latest code to sign in.` })
     return true
   }
 
@@ -108,7 +108,11 @@ export default function Auth() {
 
   const resendCode = async () => {
     setIsLoading(true)
-    try { await sendCode() } finally { setIsLoading(false) }
+    try {
+      await sendCode(true)
+    } catch (error) {
+      toast({ title: 'Could not resend code', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' })
+    } finally { setIsLoading(false) }
   }
 
   return (
@@ -158,7 +162,7 @@ export default function Auth() {
           {stage === 'code' ? `Enter the 6-digit code sent to ${email.trim()}.` : 'Enter your email and wait for a code in your email.'}
         </p>
 
-        <div className="relative w-full mt-3 transition-all duration-500 ease-out" style={{ minHeight: stage === 'enter' ? 56 : stage === 'code' ? 140 : 120 }}>
+        <div className="relative w-full mt-3 transition-all duration-500 ease-out" style={{ minHeight: stage === 'enter' ? 56 : stage === 'code' ? 200 : 120 }}>
           <div className={`absolute inset-x-0 top-0 flex justify-center transition-all ease-out ${stage === 'enter' ? 'visible translate-y-0 opacity-100 duration-500' : 'invisible translate-y-12 opacity-0 duration-300'}`}>
             <button type="button" onClick={() => setStage('email')} className="group inline-flex items-center gap-2 rounded-full border border-secondary/50 bg-secondary/5 px-7 py-3 text-sm font-medium uppercase tracking-[0.25em] text-foreground transition hover:bg-secondary/15 hover:text-secondary">
               Enter <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -201,8 +205,9 @@ export default function Auth() {
               </button>
             </div>
 
-            <div className="flex justify-center pt-1">
-              <button type="button" onClick={resendCode} disabled={isLoading} className="text-xs text-muted-foreground underline-offset-4 hover:text-secondary hover:underline disabled:opacity-50">Resend code</button>
+            <div className="flex flex-col items-center gap-2 pt-1">
+              <p className="text-sm text-muted-foreground">Didn't receive your code?</p>
+              <button type="button" onClick={resendCode} disabled={isLoading} className="inline-flex min-h-11 items-center justify-center rounded-full border border-secondary bg-secondary/15 px-5 text-sm font-semibold text-foreground transition hover:bg-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary disabled:opacity-50">Resend code</button>
             </div>
           </form>
         </div>
