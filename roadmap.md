@@ -293,9 +293,9 @@
 - [ ] Verify real email-code delivery and published-update emails; no live event destination is available on the current plan
 
 ## Course consistency, glass refresh and full walkthrough
-- [ ] Match TruHeirs course cards and staff controls to the other Classroom courses
-- [ ] Strengthen shared signed-in glass styling, retaining white financial sections and flat community messages
-- [ ] Check desktop/phone course controls and glass surfaces
-- [ ] Approve the full software walkthrough outline and connected ElevenLabs usage
-- [ ] Approve an expressive Markus narration sample before rendering
+- [x] Match TruHeirs course cards and staff controls to the other Classroom courses
+- [x] Strengthen shared signed-in glass styling, retaining white financial sections and flat community messages
+- [x] Check desktop/phone shared course cards and glass surfaces with sample data; 244 tests pass and build OK. Real signed-in checks unavailable on user-managed authentication.
+- [x] Approve the full software walkthrough outline and connected ElevenLabs usage
+- [ ] Approve the generated 38-second expressive Markus narration sample before rendering
 - [ ] Render and attach the full walkthrough to the existing TruHeirs Breakdown lesson; check video, captions and playback

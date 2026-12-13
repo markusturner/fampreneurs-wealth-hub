@@ -348,7 +348,7 @@ export function MarkusCoursesPage({ embedded = false, sectionHeading }: { embedd
           <SortableContext items={courses.map(c => c.id)} strategy={rectSortingStrategy}>
         <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course) => (
-            <SortableCourseCard key={course.id} course={course} isAdminOrOwner={isAdminOrOwner} onEdit={setEditingCourse} onDelete={handleDelete} onClick={id => navigate(`/classroom/${id}`)} />
+            <SortableCourseCard key={course.id} course={course} isAdminOrOwner={isAdminOrOwner} onEdit={() => setEditingCourse(course)} onDelete={handleDelete} onClick={id => navigate(`/classroom/${id}`)} />
           ))}
           {isAdminOrOwner && (
             <button type="button" onClick={() => setAdding(true)} className="flex min-h-[280px] flex-col items-center justify-center surface-card rounded-lg border border-dashed border-border bg-card p-8 text-muted-foreground transition-colors hover:border-accent hover:bg-accent/10">

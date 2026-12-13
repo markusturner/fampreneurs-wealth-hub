@@ -221,7 +221,7 @@ export default function Classroom() {
                     key={course.id}
                     course={course}
                     isAdminOrOwner={isAdminOrOwner}
-                    onEdit={setEditingCourse}
+                    onEdit={() => setEditingCourse(course)}
                     onDelete={handleDelete}
                     onClick={(id) => navigate(`/classroom/${id}`)}
                   />
@@ -257,7 +257,7 @@ export default function Classroom() {
                       key={course.id}
                       course={course}
                       isAdminOrOwner={isAdminOrOwner}
-                      onEdit={setEditingCourse}
+                      onEdit={() => setEditingCourse(course)}
                       onDelete={handleDelete}
                       onClick={(id) => navigate(`/classroom/${id}`)}
                     />
