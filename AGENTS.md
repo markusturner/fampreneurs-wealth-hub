@@ -77,4 +77,5 @@
 - Books sidebar children open existing office view query parameters; Giving and Trust administration stay separate sidebar destinations using the same OfficeProvider store so navigation does not fork financial data.
 
 ## Member tutorials
+- Classroom sections reuse SortableCourseCard for shared staff controls and presentation; keep existing course and enrollment records intact.
 - Use src/components/tutorials controls; separate education from records and access gates for safe playback.

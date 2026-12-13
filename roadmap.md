@@ -291,3 +291,11 @@
 - [x] Test 34 focused rules and sample Welcome-to-dashboard, Actions and update-banner flows on desktop and phone; no page errors or overflow
 - [ ] Connect Events & Hooks and its signing secret: workspace plan must be Business or Enterprise, and the deployed receiver URL currently returns 404
 - [ ] Verify real email-code delivery and published-update emails; no live event destination is available on the current plan
+
+## Course consistency, glass refresh and full walkthrough
+- [ ] Match TruHeirs course cards and staff controls to the other Classroom courses
+- [ ] Strengthen shared signed-in glass styling, retaining white financial sections and flat community messages
+- [ ] Check desktop/phone course controls and glass surfaces
+- [ ] Approve the full software walkthrough outline and connected ElevenLabs usage
+- [ ] Approve an expressive Markus narration sample before rendering
+- [ ] Render and attach the full walkthrough to the existing TruHeirs Breakdown lesson; check video, captions and playback

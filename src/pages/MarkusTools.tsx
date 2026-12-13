@@ -22,6 +22,9 @@ import { MARKUS_NAV_ICONS } from '@/components/markus/MarkusNav'
 import { AddCourseDialog } from '@/components/classroom/AddCourseDialog'
 import { EditCourseDialog } from '@/components/classroom/EditCourseDialog'
 import { useIsAdminOrOwner } from '@/hooks/useIsAdminOrOwner'
+import { SortableCourseCard } from '@/components/classroom/SortableCourseCard'
+import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 
 const MARKUS_COURSE_COMMUNITY = 'Markus AI Members'
 
@@ -299,6 +302,23 @@ export function MarkusCoursesPage({ embedded = false, sectionHeading }: { embedd
   const [adding, setAdding] = useState(false)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
 
+  const { toast } = useToast()
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
+  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
+    if (!isAdminOrOwner || !over || active.id === over.id) return
+    const reordered = arrayMove(courses, courses.findIndex(c => c.id === active.id), courses.findIndex(c => c.id === over.id))
+    setCourses(reordered)
+    await Promise.all(reordered.map((course, order_index) => supabase.from('courses').update({ order_index }).eq('id', course.id)))
+  }
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from('courses').delete().eq('id', id)
+    if (error) toast({ title: 'Error', description: 'Failed to delete course', variant: 'destructive' })
+    else { void load(); toast({ title: 'Course deleted' }) }
+  }
+
   const load = useCallback(async () => {
     if (!user?.id) return
     const { data: group } = await supabase.from('community_groups').select('id').eq('name', MARKUS_COURSE_COMMUNITY).maybeSingle()
@@ -324,30 +344,21 @@ export function MarkusCoursesPage({ embedded = false, sectionHeading }: { embedd
           <p className="mt-1 text-sm text-muted-foreground">{isAdminOrOwner ? 'Add a course and it will show up here for Markus AI members.' : 'New lessons will show up here.'}</p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((c) => (
-            <div key={c.id} className="group relative overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-lg">
-              <button onClick={() => navigate(`/classroom/${c.id}`)} className="block w-full text-left">
-                {c.image_url ? <img src={c.image_url} alt="" className="aspect-video w-full object-cover" /> : <div className="flex aspect-video items-center justify-center bg-muted"><GraduationCap className="h-8 w-8 text-muted-foreground" /></div>}
-                <div className="p-4">
-                  <p className="font-montserrat font-semibold">{c.title}</p>
-                  {c.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.description}</p>}
-                  {c.status !== 'published' && <p className="mt-1 text-xs font-medium text-muted-foreground">Draft</p>}
-                  <Progress value={c.progress} className="mt-3 h-1.5" />
-                </div>
-              </button>
-              {isAdminOrOwner && (
-                <Button variant="secondary" size="icon" aria-label={`Edit ${c.title}`} title="Edit or delete course" onClick={() => setEditingCourse(c)} className="absolute right-2 top-2 h-8 w-8 rounded-full shadow"><Pencil className="h-4 w-4" /></Button>
-              )}
-            </div>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={courses.map(c => c.id)} strategy={rectSortingStrategy}>
+        <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {courses.map((course) => (
+            <SortableCourseCard key={course.id} course={course} isAdminOrOwner={isAdminOrOwner} onEdit={setEditingCourse} onDelete={handleDelete} onClick={id => navigate(`/classroom/${id}`)} />
           ))}
           {isAdminOrOwner && (
-            <button type="button" onClick={() => setAdding(true)} className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card p-8 text-muted-foreground transition-colors hover:border-[#2eb2ff] hover:bg-[#2eb2ff]/10">
+            <button type="button" onClick={() => setAdding(true)} className="flex min-h-[280px] flex-col items-center justify-center surface-card rounded-lg border border-dashed border-border bg-card p-8 text-muted-foreground transition-colors hover:border-accent hover:bg-accent/10">
               <Plus className="mb-2 h-8 w-8" />
               <span className="text-sm">New course</span>
             </button>
           )}
         </div>
+          </SortableContext>
+        </DndContext>
       )}
       <AddCourseDialog open={adding} onOpenChange={setAdding} onCreated={() => void load()} defaultCommunityNames={[MARKUS_COURSE_COMMUNITY]} />
       <EditCourseDialog course={editingCourse} open={!!editingCourse} onOpenChange={(o) => { if (!o) setEditingCourse(null) }} onUpdated={() => void load()} onDeleted={() => { setEditingCourse(null); void load() }} />
