@@ -299,4 +299,5 @@
 - [x] Approve the full software walkthrough outline and connected ElevenLabs usage
 - [x] Approve the generated 38-second expressive Markus narration sample before rendering
 - [x] Record the full 8 minute 53 second narration in the approved expressive Markus voice
-- [ ] Finish full walkthrough animation (rendering with approved narration), attach it to the existing TruHeirs Breakdown lesson, and check video/captions/playback
+- [x] Finish the 8:53 walkthrough animation and attach it to the existing TruHeirs Breakdown lesson; real CDN playback, 116 captions, seeking and desktop/phone layout pass, with 244 app tests passing
+- [ ] Verify the full lesson inside a real signed-in course session; user-managed authentication prevents a sandbox test session

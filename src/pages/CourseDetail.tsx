@@ -51,6 +51,7 @@ import { EditResourceDialog } from '@/components/classroom/EditResourceDialog'
 import { EditCourseDialog } from '@/components/classroom/EditCourseDialog'
 import { useIsAdminOrOwner } from '@/hooks/useIsAdminOrOwner'
 import { LessonTranscriptPanel } from '@/components/classroom/LessonTranscriptPanel'
+import { WalkthroughLessonVideo, WALKTHROUGH_VIDEO_URL } from '@/components/tutorials/WalkthroughLessonVideo'
 import { CourseComments } from '@/components/classroom/CourseComments'
 import { LessonRichTextEditor } from '@/components/classroom/LessonRichTextEditor'
 import {
@@ -1526,7 +1527,9 @@ export default function CourseDetail() {
 
 
         {/* Video Player */}
-        {selectedLesson?.video_url ? (
+        {selectedLesson?.video_url === WALKTHROUGH_VIDEO_URL ? (
+          <WalkthroughLessonVideo ref={lessonVideoRef} />
+        ) : selectedLesson?.video_url ? (
           <div className="relative w-full aspect-video bg-black rounded-xl overflow-hidden shadow-lg">
             {(getEmbedUrl(selectedLesson.video_url)?.includes('embed') || getEmbedUrl(selectedLesson.video_url)?.includes('player')) ? (
               <iframe
