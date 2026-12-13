@@ -10,6 +10,7 @@ import { TruHeirsSubscriptionPanel } from './TruHeirsSubscriptionPanel'
 import { supabase } from '@/integrations/supabase/client'
 import { getAgreementTextByProgram } from '@/lib/agreement-texts'
 import { accountFormRecords } from '@/lib/account-form-records'
+import { requestEmailCode } from '@/lib/email-code-auth'
 import { computeContractEndDate, programDurationDays, todayISO } from '@/lib/contract-duration'
 
 import { Loader2, Users, Search, Pencil, Trash2, Eye, UserCog, Mail, Plus, X, Crown, DollarSign, ArrowLeft, ChevronRight, CheckSquare, Phone, Check, FileText, StickyNote, Calendar, Clock, Star, Trophy, MessageSquare, ShieldCheck, Lock, Unlock, Download, Upload, Image, Link2 } from 'lucide-react'
@@ -751,29 +752,19 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
   const handleResendCredentials = async (user: UserProfile) => {
     setResendingCredentialsId(user.user_id)
     try {
-      const { data, error } = await supabase.functions.invoke('admin-reset-user-password', {
-        body: {
-          email: user.email,
-          firstName: user.first_name || '',
-          lastName: user.last_name || ''
-        }
-      })
+      const { error } = await requestEmailCode(supabase, user.email)
 
       if (error) throw error
-      if (data?.error) throw new Error(data.error)
 
       toast({
-        title: "Login reset",
-        description: data?.tempPassword
-          ? `${user.email} — temporary password: ${data.tempPassword}${data?.emailed ? ' (also emailed)' : ' (email not sent)'}`
-          : `Login credentials sent to ${user.email}`,
-        duration: 20000
+        title: "Sign-in code sent",
+        description: `A 6-digit code was sent to ${user.email}. They can enter it at truheirs.app/auth.`,
       })
     } catch (error: any) {
       console.error('Error resending credentials:', error)
       toast({
         title: "Error",
-        description: error.message || "Failed to resend credentials",
+        description: error.message || "Failed to send sign-in code",
         variant: "destructive"
       })
     } finally {
@@ -848,9 +839,7 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
       const u = users.find(usr => usr.user_id === userId)
       if (!u) continue
       try {
-        const { error } = await supabase.functions.invoke('create-user-with-credentials', {
-          body: { email: u.email, firstName: u.first_name || '', lastName: u.last_name || '', role: u.membership_type || 'trustee' }
-        })
+        const { error } = await requestEmailCode(supabase, u.email)
         if (error) throw error
         successCount++
       } catch {
@@ -861,7 +850,7 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
     setSelectedUserIds(new Set())
     toast({
       title: "Bulk Resend Complete",
-      description: `Sent to ${successCount} user(s)${failCount > 0 ? `, ${failCount} failed` : ''}`
+      description: `Sign-in codes sent to ${successCount} user(s)${failCount > 0 ? `, ${failCount} failed` : ''}`
     })
   }
 
@@ -1553,7 +1542,7 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
                 <div className="ml-auto flex gap-2">
                   <Button size="sm" variant="outline" onClick={handleBulkResendCredentials} disabled={bulkResending}>
                     {bulkResending ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Mail className="h-3 w-3 mr-1" />}
-                    Resend Logins
+                    Resend Sign-in Codes
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => setBulkTrustOpen(true)}>
                     <ShieldCheck className="h-3 w-3 mr-1" />
@@ -1789,7 +1778,7 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
                       <Button size="sm" variant="outline" onClick={() => setPreviewUser(detailUser)} className="px-2">
                         <Eye className="h-3.5 w-3.5" />
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => handleResendCredentials(detailUser)} disabled={resendingCredentialsId === detailUser.user_id} className="px-2">
+                      <Button size="sm" variant="outline" onClick={() => handleResendCredentials(detailUser)} disabled={resendingCredentialsId === detailUser.user_id} className="px-2" title="Resend sign-in code" aria-label="Resend sign-in code">
                         {resendingCredentialsId === detailUser.user_id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => setEditingUser(detailUser)} className="px-2">
@@ -2289,7 +2278,7 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         <Button size="sm" variant="ghost" onClick={() => setPreviewUser(user)} title="Preview user view"><Eye className="h-4 w-4" /></Button>
-                        <Button size="sm" variant="ghost" onClick={() => handleResendCredentials(user)} title="Resend login credentials" disabled={resendingCredentialsId === user.user_id}>
+                        <Button size="sm" variant="ghost" onClick={() => handleResendCredentials(user)} title="Resend sign-in code" aria-label="Resend sign-in code" disabled={resendingCredentialsId === user.user_id}>
                           {resendingCredentialsId === user.user_id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => setEditingUser(user)} title="Edit user"><Pencil className="h-4 w-4" /></Button>

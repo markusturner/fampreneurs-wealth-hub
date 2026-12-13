@@ -18,6 +18,25 @@ test('email sign-in normalizes the address and never creates a new account', asy
   expect(calls.signIn).toEqual({ email: 'member@example.com', options: { shouldCreateUser: false } })
 })
 
+test('resending a member code sends OTP requests without resetting a password or ending sessions', async () => {
+  const sent: unknown[] = []
+  let passwordResets = 0
+  let signOuts = 0
+  const client = {
+    auth: {
+      signInWithOtp: async (options: unknown) => { sent.push(options); return { data: {}, error: null } },
+      verifyOtp: async () => ({ data: {}, error: null }),
+      updateUser: async () => { passwordResets++; return { data: {}, error: null } },
+      signOut: async () => { signOuts++; return { error: null } },
+    },
+  }
+  await requestEmailCode(client, ' MEMBER@example.com ')
+  await requestEmailCode(client, ' MEMBER@example.com ')
+  expect(sent).toEqual(Array(2).fill({ email: 'member@example.com', options: { shouldCreateUser: false } }))
+  expect(passwordResets).toBe(0)
+  expect(signOuts).toBe(0)
+})
+
 test('email code accepts six digits and removes spaces or pasted punctuation', async () => {
   const { client, calls } = fixture()
   await verifyEmailCode(client, ' MEMBER@example.com ', '123-456')
