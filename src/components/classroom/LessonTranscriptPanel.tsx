@@ -41,6 +41,7 @@ const LANGUAGES: { code: string; label: string }[] = [
 interface Props {
   lessonId: string
   videoUrl: string | null
+  preparedSource?: TranscriptRow
   /** Optional: element for direct <video>. When present, we sync a subtitle overlay + click-to-seek. */
   videoRef?: React.RefObject<HTMLVideoElement | null>
   isAdminOrOwner?: boolean
@@ -51,9 +52,9 @@ function isDirectMedia(url: string | null): boolean {
   return /\.(mp4|m4a|mp3|wav|webm|ogg|mov|aac|flac)(\?|$)/i.test(url)
 }
 
-export function LessonTranscriptPanel({ lessonId, videoUrl, videoRef, isAdminOrOwner }: Props) {
+export function LessonTranscriptPanel({ lessonId, videoUrl, videoRef, isAdminOrOwner, preparedSource }: Props) {
   const { toast } = useToast()
-  const [source, setSource] = useState<TranscriptRow | null>(null)
+  const [source, setSource] = useState<TranscriptRow | null>(preparedSource ?? null)
   const [translated, setTranslated] = useState<TranscriptRow | null>(null)
   const [language, setLanguage] = useState<string>('__source')
   const [busy, setBusy] = useState(false)
@@ -85,13 +86,14 @@ export function LessonTranscriptPanel({ lessonId, videoUrl, videoRef, isAdminOrO
   }
 
   useEffect(() => {
-    setSource(null); setTranslated(null); setLanguage('__source')
+    setSource(preparedSource ?? null); setTranslated(null); setLanguage('__source')
+    if (preparedSource) return
     loadSource().then((s) => {
       // Auto-kick transcription for direct videos with no transcript yet
       if (!s && canTranscribe) triggerTranscribe()
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lessonId])
+  }, [lessonId, preparedSource])
 
   // Track video time for subtitle sync
   useEffect(() => {
@@ -103,7 +105,7 @@ export function LessonTranscriptPanel({ lessonId, videoUrl, videoRef, isAdminOrO
   }, [videoRef, lessonId])
 
   const triggerTranscribe = async () => {
-    if (!canTranscribe) return
+    if (!canTranscribe || preparedSource) return
     setBusy(true)
     try {
       const { data, error } = await supabase.functions.invoke('transcribe-lesson', {
@@ -178,7 +180,7 @@ export function LessonTranscriptPanel({ lessonId, videoUrl, videoRef, isAdminOrO
               ))}
             </SelectContent>
           </Select>
-          {isAdminOrOwner && canTranscribe && (
+          {isAdminOrOwner && canTranscribe && !preparedSource && (
             <Button size="sm" variant="outline" onClick={triggerTranscribe} disabled={busy}>
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               <span className="ml-1">{source ? 'Re-transcribe' : 'Transcribe'}</span>

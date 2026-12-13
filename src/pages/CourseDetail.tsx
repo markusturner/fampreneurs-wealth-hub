@@ -52,6 +52,7 @@ import { EditCourseDialog } from '@/components/classroom/EditCourseDialog'
 import { useIsAdminOrOwner } from '@/hooks/useIsAdminOrOwner'
 import { LessonTranscriptPanel } from '@/components/classroom/LessonTranscriptPanel'
 import { WalkthroughLessonVideo, WALKTHROUGH_VIDEO_URL } from '@/components/tutorials/WalkthroughLessonVideo'
+import walkthroughTranscript from '@/components/tutorials/walkthrough-transcript.json'
 import { CourseComments } from '@/components/classroom/CourseComments'
 import { LessonRichTextEditor } from '@/components/classroom/LessonRichTextEditor'
 import {
@@ -1560,6 +1561,7 @@ export default function CourseDetail() {
           <LessonTranscriptPanel
             lessonId={selectedLesson.id}
             videoUrl={selectedLesson.video_url}
+            preparedSource={selectedLesson.video_url === WALKTHROUGH_VIDEO_URL ? walkthroughTranscript : undefined}
             videoRef={lessonVideoRef}
             isAdminOrOwner={isAdminOrOwner}
           />

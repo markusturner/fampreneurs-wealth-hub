@@ -1,0 +1,589 @@
+{
+  "language": "__source",
+  "is_source": true,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 2.4,
+      "text": "Welcome to TruHeirs."
+    },
+    {
+      "start": 2.42,
+      "end": 5.51,
+      "text": "Let's make this simple."
+    },
+    {
+      "start": 5.53,
+      "end": 8.26,
+      "text": "This software helps you organize your family's money, planning, and next steps in one place."
+    },
+    {
+      "start": 8.28,
+      "end": 10.51,
+      "text": "You don't have to learn every tool today."
+    },
+    {
+      "start": 10.53,
+      "end": 14.58,
+      "text": "We'll walk through the main areas together, one step at a time."
+    },
+    {
+      "start": 14.6,
+      "end": 20.12,
+      "text": "On a computer, use the navigation on the left."
+    },
+    {
+      "start": 20.14,
+      "end": 23.59,
+      "text": "You can minimize it when you want more room, and open it again whenever you need it."
+    },
+    {
+      "start": 23.61,
+      "end": 29.92,
+      "text": "On your phone, use the bottom navigation and More to find the other areas."
+    },
+    {
+      "start": 29.94,
+      "end": 36.01,
+      "text": "Your membership controls which tools you can open, so your menu may look a little different from this example."
+    },
+    {
+      "start": 36.03,
+      "end": 40.19,
+      "text": "Pause whenever you need to, and try each step before moving on."
+    },
+    {
+      "start": 41.39,
+      "end": 42.56,
+      "text": "Start on Actions."
+    },
+    {
+      "start": 42.58,
+      "end": 48.62,
+      "text": "This is your getting started list, not a second list you have to manage."
+    },
+    {
+      "start": 48.64,
+      "end": 52.22,
+      "text": "It shows up to five priority items at a time."
+    },
+    {
+      "start": 52.24,
+      "end": 56.18,
+      "text": "First, introduce yourself in the community connected to your membership."
+    },
+    {
+      "start": 56.2,
+      "end": 60.7,
+      "text": "Next, download the apps using the store buttons."
+    },
+    {
+      "start": 60.72,
+      "end": 61.8,
+      "text": "Then connect your bank accounts."
+    },
+    {
+      "start": 61.82,
+      "end": 66.28,
+      "text": "After that, add useful context to your Knowledge Base, and watch your courses."
+    },
+    {
+      "start": 66.3,
+      "end": 72.62,
+      "text": "As you finish the first items, the next steps can appear, including trying a voice call."
+    },
+    {
+      "start": 72.64,
+      "end": 75.98,
+      "text": "Use the button beside an item to open the right page."
+    },
+    {
+      "start": 76.0,
+      "end": 78.53999999999999,
+      "text": "Check off work you've actually finished."
+    },
+    {
+      "start": 78.56,
+      "end": 84.26,
+      "text": "A yellow badge in the menu helps you notice when something needs your attention."
+    },
+    {
+      "start": 84.28,
+      "end": 89.56,
+      "text": "You don't have to finish everything today."
+    },
+    {
+      "start": 89.58,
+      "end": 90.18,
+      "text": "Just complete the next useful step."
+    },
+    {
+      "start": 91.38,
+      "end": 93.84,
+      "text": "Now let's open Markus AI."
+    },
+    {
+      "start": 93.86,
+      "end": 96.35,
+      "text": "Start with one clear question."
+    },
+    {
+      "start": 96.37,
+      "end": 101.4,
+      "text": "Tell Markus what you're trying to do, and include the details that matter."
+    },
+    {
+      "start": 101.42,
+      "end": 107.33,
+      "text": "You can open All chats to return to an earlier conversation instead of starting over."
+    },
+    {
+      "start": 107.35,
+      "end": 111.84,
+      "text": "Use projects and folders to keep related conversations together."
+    },
+    {
+      "start": 111.86,
+      "end": 121.77,
+      "text": "In the Knowledge Base, add context you want Markus to use, like your goals, your businesses, and the information you are comfortable sharing."
+    },
+    {
+      "start": 121.79,
+      "end": 124.18,
+      "text": "Keep it accurate and current."
+    },
+    {
+      "start": 124.2,
+      "end": 130.76,
+      "text": "Memories help you review saved context, and Skills give you reusable ways to approach a task."
+    },
+    {
+      "start": 130.78,
+      "end": 137.12,
+      "text": "These tools are inside the Markus area, not separate choices you need to hunt for in the main menu."
+    },
+    {
+      "start": 137.14,
+      "end": 140.53,
+      "text": "Voice Call lets you talk through a question out loud."
+    },
+    {
+      "start": 140.55,
+      "end": 147.91,
+      "text": "Your calls are saved as written conversations so you can review them afterward."
+    },
+    {
+      "start": 147.93,
+      "end": 150.47,
+      "text": "Markus can help you understand and prepare."
+    },
+    {
+      "start": 150.49,
+      "end": 153.85,
+      "text": "He does not replace your judgment, your attorney, or your tax professional."
+    },
+    {
+      "start": 153.87,
+      "end": 159.8,
+      "text": "Always review an answer before acting on it."
+    },
+    {
+      "start": 161.0,
+      "end": 165.06,
+      "text": "Community is where you connect with the members in your program."
+    },
+    {
+      "start": 165.07999999999998,
+      "end": 170.16,
+      "text": "Open your community, choose the category that fits your message, and write your post there."
+    },
+    {
+      "start": 170.18,
+      "end": 175.32999999999998,
+      "text": "You can reply to an existing message to keep the conversation connected."
+    },
+    {
+      "start": 175.35,
+      "end": 178.51,
+      "text": "Use mentions when you need to bring someone's attention to it."
+    },
+    {
+      "start": 178.53,
+      "end": 184.16,
+      "text": "The community you can open depends on your membership."
+    },
+    {
+      "start": 184.18,
+      "end": 185.67,
+      "text": "Classroom is where you find your courses."
+    },
+    {
+      "start": 185.69,
+      "end": 190.08,
+      "text": "Open a course card, choose a module, and select a lesson."
+    },
+    {
+      "start": 190.1,
+      "end": 195.01,
+      "text": "Watch the video, read the supporting information, and mark the lesson complete when you're ready."
+    },
+    {
+      "start": 195.03,
+      "end": 200.35,
+      "text": "Course editing tools are for owners and admins, not member homework."
+    },
+    {
+      "start": 200.37,
+      "end": 206.3,
+      "text": "If a lesson is locked, check your program access rather than looking for a way around it."
+    },
+    {
+      "start": 207.5,
+      "end": 210.57999999999998,
+      "text": "Family Estate gives you a family-focused overview."
+    },
+    {
+      "start": 210.6,
+      "end": 216.93,
+      "text": "Review the people and financial information shown there, and notice whether you're in Live or Demo."
+    },
+    {
+      "start": 216.95,
+      "end": 219.6,
+      "text": "Demo is an example you can explore."
+    },
+    {
+      "start": 219.62,
+      "end": 221.52,
+      "text": "It is not your real money."
+    },
+    {
+      "start": 221.54,
+      "end": 229.5,
+      "text": "The Live and Demo choice on Family Estate carries across the office views, so check it before interpreting a number."
+    },
+    {
+      "start": 229.52,
+      "end": 233.06,
+      "text": "Access and advisors opens an invitation window."
+    },
+    {
+      "start": 233.07999999999998,
+      "end": 240.5,
+      "text": "Adding a person does not automatically give you their private bank balances, and it does not mean every invited person can see yours."
+    },
+    {
+      "start": 240.52,
+      "end": 243.12,
+      "text": "Be thoughtful about access."
+    },
+    {
+      "start": 243.14,
+      "end": 247.36,
+      "text": "Dashboard helps you see your current financial picture and what needs attention."
+    },
+    {
+      "start": 247.38,
+      "end": 251.57,
+      "text": "Read the charts and totals with the selected period in mind."
+    },
+    {
+      "start": 251.59,
+      "end": 260.56,
+      "text": "If there isn't enough dated information for a history chart, the app can't honestly fill in that history."
+    },
+    {
+      "start": 260.58,
+      "end": 262.14,
+      "text": "Start with the records you have, and build from there."
+    },
+    {
+      "start": 263.34,
+      "end": 265.03,
+      "text": "Open Books, then Banking."
+    },
+    {
+      "start": 265.05,
+      "end": 270.15,
+      "text": "Connect accounts that belong to you, using the Connect button and the provider's secure steps."
+    },
+    {
+      "start": 270.17,
+      "end": 274.44,
+      "text": "Never put banking passwords into a chat or a community post."
+    },
+    {
+      "start": 274.46,
+      "end": 277.72,
+      "text": "After connecting, review the Accounts view, then Transactions."
+    },
+    {
+      "start": 277.74,
+      "end": 283.69,
+      "text": "Check the dates, amounts, and categories before treating a record as finished."
+    },
+    {
+      "start": 283.71,
+      "end": 287.75,
+      "text": "Use reconciliation to compare your records with the balance you're checking."
+    },
+    {
+      "start": 287.77,
+      "end": 293.2,
+      "text": "If you're importing a statement, review the file and the proposed entries before saving them."
+    },
+    {
+      "start": 293.22,
+      "end": 296.13,
+      "text": "Reports turns those records into a clearer picture."
+    },
+    {
+      "start": 296.15,
+      "end": 298.85,
+      "text": "Profit and Loss shows income and spending."
+    },
+    {
+      "start": 298.87,
+      "end": 301.85,
+      "text": "Balance Sheet shows assets and liabilities."
+    },
+    {
+      "start": 301.87,
+      "end": 308.1,
+      "text": "Choose your dates and filters first, then expand the sections and click a number to see the transactions behind it."
+    },
+    {
+      "start": 308.12,
+      "end": 312.97,
+      "text": "Save a useful report view or export it when you need a copy."
+    },
+    {
+      "start": 312.99,
+      "end": 316.35,
+      "text": "If something looks wrong, check the underlying Banking record."
+    },
+    {
+      "start": 316.37,
+      "end": 320.71,
+      "text": "Changing the way a report looks doesn't correct a transaction."
+    },
+    {
+      "start": 321.91,
+      "end": 325.47,
+      "text": "Taxes brings your planning checklist and filing guidance together."
+    },
+    {
+      "start": 325.49,
+      "end": 330.97,
+      "text": "The strategy estimates are planning aids, not a promise of what you'll owe."
+    },
+    {
+      "start": 330.99,
+      "end": 335.78,
+      "text": "Use a rate your tax professional gives you, and review the figures with them."
+    },
+    {
+      "start": 335.8,
+      "end": 340.45,
+      "text": "In Tax filing, Free Tax U S A is the personal tax option."
+    },
+    {
+      "start": 340.47,
+      "end": 346.39,
+      "text": "Tax Act is the option shown for filing irrevocable trusts, including Form ten forty one."
+    },
+    {
+      "start": 346.40999999999997,
+      "end": 349.96,
+      "text": "The correct return depends on your situation."
+    },
+    {
+      "start": 349.98,
+      "end": 352.5,
+      "text": "The software does not submit it for you."
+    },
+    {
+      "start": 352.52,
+      "end": 356.3,
+      "text": "Rules and activity helps make your bookkeeping more consistent."
+    },
+    {
+      "start": 356.32,
+      "end": 363.94,
+      "text": "Review category rules, change one that no longer fits, and check the result in Banking."
+    },
+    {
+      "start": 363.96,
+      "end": 367.21,
+      "text": "A transaction marked Only this one stays separate from the general rule."
+    },
+    {
+      "start": 367.23,
+      "end": 371.33,
+      "text": "You can choose a weekly check day and add a reminder to your calendar."
+    },
+    {
+      "start": 371.35,
+      "end": 379.57,
+      "text": "Activity shows recorded work such as imports and bank syncs, but it is not a complete audit of everything you do."
+    },
+    {
+      "start": 380.77,
+      "end": 384.62,
+      "text": "Family documents helps you organize the paperwork in your plan."
+    },
+    {
+      "start": 384.64,
+      "end": 387.97,
+      "text": "Find the correct document slot before choosing a file."
+    },
+    {
+      "start": 387.99,
+      "end": 393.18,
+      "text": "Use the controls to preview, download, or replace a file that's already there."
+    },
+    {
+      "start": 393.2,
+      "end": 395.99,
+      "text": "Keep your own secure copies."
+    },
+    {
+      "start": 396.01,
+      "end": 400.67,
+      "text": "Here is an important detail: these uploaded files stay on this device."
+    },
+    {
+      "start": 400.69,
+      "end": 405.34000000000003,
+      "text": "Don't assume that uploading on your computer makes the same file available on your phone."
+    },
+    {
+      "start": 405.36,
+      "end": 409.44,
+      "text": "Typed planning details and uploaded files are different."
+    },
+    {
+      "start": 409.46,
+      "end": 416.77,
+      "text": "In Addresses and Phone Numbers, you can indicate when you use the same address or phone number for all trust types."
+    },
+    {
+      "start": 416.79,
+      "end": 419.59000000000003,
+      "text": "Check the information before relying on it."
+    },
+    {
+      "start": 419.61,
+      "end": 422.95,
+      "text": "A Generate link opens the related tool where available."
+    },
+    {
+      "start": 422.97,
+      "end": 427.6,
+      "text": "It does not mean every document has already been completed for you."
+    },
+    {
+      "start": 428.8,
+      "end": 433.02,
+      "text": "Trust Creation and Succession Planning are available to eligible members."
+    },
+    {
+      "start": 433.04,
+      "end": 440.02,
+      "text": "In Trust Creation, work through the information requested, keep names and details accurate, and review your saved progress."
+    },
+    {
+      "start": 440.04,
+      "end": 442.76,
+      "text": "Don't rush an answer just to finish a form."
+    },
+    {
+      "start": 442.78,
+      "end": 448.51,
+      "text": "Succession Planning helps you think through how responsibilities and decisions will carry forward."
+    },
+    {
+      "start": 448.53,
+      "end": 452.17,
+      "text": "Work through the sections that apply to your family and business."
+    },
+    {
+      "start": 452.19,
+      "end": 455.84000000000003,
+      "text": "Return to saved work when you need to make a correction."
+    },
+    {
+      "start": 455.86,
+      "end": 462.02,
+      "text": "These tools help you organize and prepare, but legal decisions and final documents need professional review."
+    },
+    {
+      "start": 462.04,
+      "end": 469.04,
+      "text": "If something is unclear, write down the question and discuss it with your attorney or advisor before using the finished paperwork."
+    },
+    {
+      "start": 469.06,
+      "end": 474.61,
+      "text": "Completing a screen is not the same as completing every legal step outside the app."
+    },
+    {
+      "start": 475.81,
+      "end": 480.05,
+      "text": "Governance and Giving and budget are for Legacy InnerCircle members."
+    },
+    {
+      "start": 480.07,
+      "end": 490.42,
+      "text": "In Governance, review the family constitution, explore the family tree, and use Handoff to think through who will take on each responsibility."
+    },
+    {
+      "start": 490.44,
+      "end": 494.09,
+      "text": "Make the instructions clear enough for another person to understand."
+    },
+    {
+      "start": 494.11,
+      "end": 499.42,
+      "text": "Giving and budget helps you review the giving plan and the records you've added."
+    },
+    {
+      "start": 499.44,
+      "end": 503.03,
+      "text": "Keep amounts and supporting details up to date."
+    },
+    {
+      "start": 503.05,
+      "end": 509.34,
+      "text": "Finally, watch the notification bell and your Actions badge for things that need attention."
+    },
+    {
+      "start": 509.36,
+      "end": 513.94,
+      "text": "Profile settings is where you review your account details and preferences."
+    },
+    {
+      "start": 513.96,
+      "end": 521.0,
+      "text": "The page tutorials can be opened when you need help, hidden when you want more space, and reopened later."
+    },
+    {
+      "start": 521.02,
+      "end": 524.39,
+      "text": "There's no need to memorize all of this."
+    },
+    {
+      "start": 524.41,
+      "end": 527.03,
+      "text": "Return to Actions, pick your next item, and take one useful step."
+    },
+    {
+      "start": 527.05,
+      "end": 531.98,
+      "text": "That's how you make the software work for your family."
+    }
+  ],
+  "full_text": "Welcome to TruHeirs. Let's make this simple. This software helps you organize your family's money, planning, and next steps in one place. You don't have to learn every tool today. We'll walk through the main areas together, one step at a time. On a computer, use the navigation on the left. You can minimize it when you want more room, and open it again whenever you need it. On your phone, use the bottom navigation and More to find the other areas. Your membership controls which tools you can open, so your menu may look a little different from this example. Pause whenever you need to, and try each step before moving on. Start on Actions. This is your getting started list, not a second list you have to manage. It shows up to five priority items at a time. First, introduce yourself in the community connected to your membership. Next, download the apps using the store buttons. Then connect your bank accounts. After that, add useful context to your Knowledge Base, and watch your courses. As you finish the first items, the next steps can appear, including trying a voice call. Use the button beside an item to open the right page. Check off work you've actually finished. A yellow badge in the menu helps you notice when something needs your attention. You don't have to finish everything today. Just complete the next useful step. Now let's open Markus AI. Start with one clear question. Tell Markus what you're trying to do, and include the details that matter. You can open All chats to return to an earlier conversation instead of starting over. Use projects and folders to keep related conversations together. In the Knowledge Base, add context you want Markus to use, like your goals, your businesses, and the information you are comfortable sharing. Keep it accurate and current. Memories help you review saved context, and Skills give you reusable ways to approach a task. These tools are inside the Markus area, not separate choices you need to hunt for in the main menu. Voice Call lets you talk through a question out loud. Your calls are saved as written conversations so you can review them afterward. Markus can help you understand and prepare. He does not replace your judgment, your attorney, or your tax professional. Always review an answer before acting on it. Community is where you connect with the members in your program. Open your community, choose the category that fits your message, and write your post there. You can reply to an existing message to keep the conversation connected. Use mentions when you need to bring someone's attention to it. The community you can open depends on your membership. Classroom is where you find your courses. Open a course card, choose a module, and select a lesson. Watch the video, read the supporting information, and mark the lesson complete when you're ready. Course editing tools are for owners and admins, not member homework. If a lesson is locked, check your program access rather than looking for a way around it. Family Estate gives you a family-focused overview. Review the people and financial information shown there, and notice whether you're in Live or Demo. Demo is an example you can explore. It is not your real money. The Live and Demo choice on Family Estate carries across the office views, so check it before interpreting a number. Access and advisors opens an invitation window. Adding a person does not automatically give you their private bank balances, and it does not mean every invited person can see yours. Be thoughtful about access. Dashboard helps you see your current financial picture and what needs attention. Read the charts and totals with the selected period in mind. If there isn't enough dated information for a history chart, the app can't honestly fill in that history. Start with the records you have, and build from there. Open Books, then Banking. Connect accounts that belong to you, using the Connect button and the provider's secure steps. Never put banking passwords into a chat or a community post. After connecting, review the Accounts view, then Transactions. Check the dates, amounts, and categories before treating a record as finished. Use reconciliation to compare your records with the balance you're checking. If you're importing a statement, review the file and the proposed entries before saving them. Reports turns those records into a clearer picture. Profit and Loss shows income and spending. Balance Sheet shows assets and liabilities. Choose your dates and filters first, then expand the sections and click a number to see the transactions behind it. Save a useful report view or export it when you need a copy. If something looks wrong, check the underlying Banking record. Changing the way a report looks doesn't correct a transaction. Taxes brings your planning checklist and filing guidance together. The strategy estimates are planning aids, not a promise of what you'll owe. Use a rate your tax professional gives you, and review the figures with them. In Tax filing, Free Tax U S A is the personal tax option. Tax Act is the option shown for filing irrevocable trusts, including Form ten forty one. The correct return depends on your situation. The software does not submit it for you. Rules and activity helps make your bookkeeping more consistent. Review category rules, change one that no longer fits, and check the result in Banking. A transaction marked Only this one stays separate from the general rule. You can choose a weekly check day and add a reminder to your calendar. Activity shows recorded work such as imports and bank syncs, but it is not a complete audit of everything you do. Family documents helps you organize the paperwork in your plan. Find the correct document slot before choosing a file. Use the controls to preview, download, or replace a file that's already there. Keep your own secure copies. Here is an important detail: these uploaded files stay on this device. Don't assume that uploading on your computer makes the same file available on your phone. Typed planning details and uploaded files are different. In Addresses and Phone Numbers, you can indicate when you use the same address or phone number for all trust types. Check the information before relying on it. A Generate link opens the related tool where available. It does not mean every document has already been completed for you. Trust Creation and Succession Planning are available to eligible members. In Trust Creation, work through the information requested, keep names and details accurate, and review your saved progress. Don't rush an answer just to finish a form. Succession Planning helps you think through how responsibilities and decisions will carry forward. Work through the sections that apply to your family and business. Return to saved work when you need to make a correction. These tools help you organize and prepare, but legal decisions and final documents need professional review. If something is unclear, write down the question and discuss it with your attorney or advisor before using the finished paperwork. Completing a screen is not the same as completing every legal step outside the app. Governance and Giving and budget are for Legacy InnerCircle members. In Governance, review the family constitution, explore the family tree, and use Handoff to think through who will take on each responsibility. Make the instructions clear enough for another person to understand. Giving and budget helps you review the giving plan and the records you've added. Keep amounts and supporting details up to date. Finally, watch the notification bell and your Actions badge for things that need attention. Profile settings is where you review your account details and preferences. The page tutorials can be opened when you need help, hidden when you want more space, and reopened later. There's no need to memorize all of this. Return to Actions, pick your next item, and take one useful step. That's how you make the software work for your family.",
+  "status": "ready",
+  "error": null
+}

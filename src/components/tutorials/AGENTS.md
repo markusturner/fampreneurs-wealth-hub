@@ -4,3 +4,4 @@
 - Tutorials use CDN media pointers, native controls, captions and transcripts; teaching must not change private records or bypass page access rules.
 - New page tutorials start folded so task lists and chat composers retain their space; opening the summary exposes the player without starting playback.
 - The full walkthrough lesson uses its CDN URL to select the captioned native player; preserve the approved narration pace and do not replace later staff video edits.
+- Provide the full walkthrough's finished timed transcript locally and in lesson_transcripts; do not re-transcribe its large CDN video, so reading and translation stay available without another media download.
