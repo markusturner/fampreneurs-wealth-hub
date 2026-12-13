@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -6,13 +6,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
 import { Loader2 } from 'lucide-react'
-import { isCompleteEmailCode, normalizeEmailCode, requestEmailCode, verifyEmailCode } from '@/lib/email-code-auth'
+import { emailCodeErrorMessage, isCompleteEmailCode, normalizeEmailCode, requestEmailCode, verifyEmailCode } from '@/lib/email-code-auth'
 
 export default function AuthFamily() {
   const [isLoading, setIsLoading] = useState(false)
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
+  const [codeError, setCodeError] = useState('')
+  const requestInProgress = useRef(false)
   const [familySecretCode, setFamilySecretCode] = useState('')
   const { toast } = useToast()
 
@@ -57,21 +59,32 @@ export default function AuthFamily() {
     }
     setCodeSent(true)
     setCode('')
+    setCodeError('')
     toast({ title: 'Check your email', description: `We sent a 6-digit code to ${email.trim()}.` })
     return true
   }
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (requestInProgress.current) return
+    requestInProgress.current = true
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     setIsLoading(true)
     try {
       if (!codeSent) {
+        if (submitter?.value === 'existing-code') {
+          if (await validateFamilyCode()) { setCodeSent(true); setCode(''); setCodeError('') }
+          return
+        }
         await sendCode()
         return
       }
       const { data, error } = await verifyEmailCode(supabase, email, code)
       if (error) {
-        toast({ title: 'Could not log in', description: 'That code is invalid or expired. Request a new code and try again.', variant: 'destructive' })
+        const description = emailCodeErrorMessage(error)
+        setCodeError(description)
+        setCode('')
+        toast({ title: 'Code not accepted', description, variant: 'destructive' })
         return
       }
       if (data.user || data.session) {
@@ -81,13 +94,18 @@ export default function AuthFamily() {
     } catch (error) {
       toast({ title: 'Something went wrong', description: error instanceof Error ? error.message : 'Please try again later.', variant: 'destructive' })
     } finally {
+      requestInProgress.current = false
       setIsLoading(false)
     }
   }
 
   const resendCode = async () => {
+    if (requestInProgress.current) return
+    requestInProgress.current = true
     setIsLoading(true)
-    try { await sendCode() } finally { setIsLoading(false) }
+    try { await sendCode() } catch (error) {
+      toast({ title: 'Could not resend code', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' })
+    } finally { requestInProgress.current = false; setIsLoading(false) }
   }
 
   return (
@@ -107,6 +125,7 @@ export default function AuthFamily() {
                 ? `Enter the 6-digit code sent to ${email.trim()}.`
                 : 'Use the email and family secret code from your invitation, then wait for an email code.'}
             </p>
+            {codeError && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{codeError}</p>}
             {codeSent ? (
               <div className="space-y-1.5">
                 <Label htmlFor="signin-code" className="text-sm">Email code</Label>
@@ -143,6 +162,7 @@ export default function AuthFamily() {
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {codeSent ? 'Log in' : 'Email me a code'}
             </Button>
+            {!codeSent && <Button type="submit" name="code-action" value="existing-code" variant="outline" className="w-full" disabled={isLoading}>I already have a code</Button>}
             {codeSent && (
               <button type="button" onClick={resendCode} disabled={isLoading} className="w-full text-xs text-muted-foreground underline-offset-4 hover:text-secondary hover:underline disabled:opacity-50">
                 Resend code

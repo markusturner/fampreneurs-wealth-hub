@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
-import { isCompleteEmailCode, normalizeEmailCode, requestEmailCode, verifyEmailCode } from '@/lib/email-code-auth'
+import { emailCodeErrorMessage, isCompleteEmailCode, normalizeEmailCode, requestEmailCode, verifyEmailCode } from '@/lib/email-code-auth'
 
 type Stage = 'enter' | 'email' | 'code'
 
@@ -13,6 +13,8 @@ export default function Auth() {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [stage, setStage] = useState<Stage>('enter')
+  const [codeError, setCodeError] = useState('')
+  const requestInProgress = useRef(false)
   const { toast } = useToast()
   const { session, loading } = useAuth()
   const emailRef = useRef<HTMLInputElement>(null)
@@ -69,6 +71,7 @@ export default function Auth() {
       return false
     }
     setCode('')
+    setCodeError('')
     setStage('code')
     toast({ title: resending ? 'Code resent' : 'Check your email', description: `We sent a new 6-digit code to ${email.trim()}. Use the latest code to sign in.` })
     return true
@@ -76,6 +79,15 @@ export default function Auth() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (requestInProgress.current) return
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
+    if (stage === 'email' && submitter?.value === 'existing-code') {
+      setCode('')
+      setCodeError('')
+      setStage('code')
+      return
+    }
+    requestInProgress.current = true
     setIsLoading(true)
     try {
       if (stage !== 'code') {
@@ -84,9 +96,12 @@ export default function Auth() {
       }
       const { data, error } = await verifyEmailCode(supabase, email, code)
       if (error) {
+        const description = emailCodeErrorMessage(error)
+        setCodeError(description)
+        setCode('')
         toast({
-          title: 'Could not log in',
-          description: 'That code is invalid or expired. Request a new code and try again.',
+          title: 'Code not accepted',
+          description,
           variant: 'destructive',
         })
         return
@@ -102,17 +117,20 @@ export default function Auth() {
         variant: 'destructive',
       })
     } finally {
+      requestInProgress.current = false
       setIsLoading(false)
     }
   }
 
   const resendCode = async () => {
+    if (requestInProgress.current) return
+    requestInProgress.current = true
     setIsLoading(true)
     try {
       await sendCode(true)
     } catch (error) {
       toast({ title: 'Could not resend code', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' })
-    } finally { setIsLoading(false) }
+    } finally { requestInProgress.current = false; setIsLoading(false) }
   }
 
   return (
@@ -162,7 +180,7 @@ export default function Auth() {
           {stage === 'code' ? `Enter the 6-digit code sent to ${email.trim()}.` : 'Enter your email and wait for a code in your email.'}
         </p>
 
-        <div className="relative w-full mt-3 transition-all duration-500 ease-out" style={{ minHeight: stage === 'enter' ? 56 : stage === 'code' ? 200 : 120 }}>
+        <div className="relative w-full mt-3 transition-all duration-500 ease-out" style={{ minHeight: stage === 'enter' ? 56 : stage === 'code' ? codeError ? 290 : 200 : 175 }}>
           <div className={`absolute inset-x-0 top-0 flex justify-center transition-all ease-out ${stage === 'enter' ? 'visible translate-y-0 opacity-100 duration-500' : 'invisible translate-y-12 opacity-0 duration-300'}`}>
             <button type="button" onClick={() => setStage('email')} className="group inline-flex items-center gap-2 rounded-full border border-secondary/50 bg-secondary/5 px-7 py-3 text-sm font-medium uppercase tracking-[0.25em] text-foreground transition hover:bg-secondary/15 hover:text-secondary">
               Enter <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -185,6 +203,9 @@ export default function Auth() {
                 )}
               </button>
             </div>
+            <div className="flex justify-center">
+              <button type="submit" name="code-action" value="existing-code" disabled={isLoading || !canSubmit} className="min-h-11 rounded-full px-4 text-sm font-medium text-foreground underline underline-offset-4 disabled:opacity-50">I already have a code</button>
+            </div>
           </form>
 
           <form onSubmit={handleSubmit} className={`absolute inset-x-0 top-0 space-y-4 transition-all ease-out ${stage === 'code' ? 'visible translate-y-0 opacity-100 duration-500 delay-150' : 'invisible translate-y-12 opacity-0 duration-300'}`}>
@@ -193,6 +214,7 @@ export default function Auth() {
               required disabled={isLoading}
               className="w-full h-12 px-4 rounded-md bg-card border border-border text-center text-lg tracking-[0.4em] text-card-foreground placeholder:text-sm placeholder:tracking-normal placeholder:text-muted-foreground outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition" />
 
+            {codeError && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{codeError}</p>}
             <div className="flex justify-center pt-3">
               <button type="submit" disabled={isLoading || !canSubmit} aria-label="Log in"
                 className={`group inline-flex items-center justify-center rounded-full font-medium text-sm transition-all duration-500 ease-out disabled:opacity-60 ${canSubmit ? 'px-6 py-2.5 gap-2 bg-secondary text-secondary-foreground border border-secondary shadow-lg hover:bg-secondary/90' : 'p-2.5 text-secondary border border-secondary bg-secondary/15'}`}>

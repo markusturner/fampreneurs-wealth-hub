@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { isCompleteEmailCode, normalizeEmailCode, normalizeLoginEmail, requestEmailCode, verifyEmailCode, type EmailCodeAuthClient } from '../src/lib/email-code-auth'
+import { emailCodeErrorMessage, isCompleteEmailCode, normalizeEmailCode, normalizeLoginEmail, requestEmailCode, verifyEmailCode, type EmailCodeAuthClient } from '../src/lib/email-code-auth'
 
 function fixture() {
   const calls: { signIn?: any; verify?: any } = {}
@@ -50,4 +50,9 @@ test('incomplete email codes never reach the auth service', async () => {
   await expect(verifyEmailCode(client, 'member@example.com', '12345')).rejects.toThrow('6-digit')
   expect(calls.verify).toBeUndefined()
   expect(isCompleteEmailCode('12345')).toBe(false)
+})
+
+test('rejected code guidance does not label network failures as an expired code', () => {
+  expect(emailCodeErrorMessage({ code: 'otp_expired', message: 'token has expired or is invalid' })).toContain('Send a new code')
+  expect(emailCodeErrorMessage({ message: 'Failed to fetch' })).toBe('Failed to fetch')
 })

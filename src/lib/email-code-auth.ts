@@ -24,6 +24,13 @@ export function isCompleteEmailCode(code: string): boolean {
   return /^\d{6}$/.test(code)
 }
 
+export function emailCodeErrorMessage(error: { message: string; code?: string }): string {
+  if (error.code === 'otp_expired' || /token has expired or is invalid/i.test(error.message)) {
+    return 'That code was rejected. Send a new code, then enter the code from the newest email. Do not request another code while entering it.'
+  }
+  return error.message || 'Unable to check your code. Please try again.'
+}
+
 export function requestEmailCode(client: EmailCodeAuthClient, email: string) {
   return client.auth.signInWithOtp({
     email: normalizeLoginEmail(email),
