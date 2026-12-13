@@ -297,5 +297,6 @@
 - [x] Strengthen shared signed-in glass styling, retaining white financial sections and flat community messages
 - [x] Check desktop/phone shared course cards and glass surfaces with sample data; 244 tests pass and build OK. Real signed-in checks unavailable on user-managed authentication.
 - [x] Approve the full software walkthrough outline and connected ElevenLabs usage
-- [ ] Approve the generated 38-second expressive Markus narration sample before rendering
-- [ ] Render and attach the full walkthrough to the existing TruHeirs Breakdown lesson; check video, captions and playback
+- [x] Approve the generated 38-second expressive Markus narration sample before rendering
+- [x] Record the full 8 minute 53 second narration in the approved expressive Markus voice
+- [ ] Finish full walkthrough animation (rendering with approved narration), attach it to the existing TruHeirs Breakdown lesson, and check video/captions/playback
