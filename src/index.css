@@ -553,6 +553,19 @@ body:has(.admin-content-card) :is([role="dialog"], [role="alertdialog"]) button:
   -webkit-backdrop-filter: none;
   box-shadow: none;
 }
+/* Community conversations keep their flat Discord-style rows, not glass cards. */
+.software-shell .community-message-list .community-message,
+.software-shell .community-right-rail .shadow-sm {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.software-shell .community-message-list .community-message-selected {
+  background-color: hsl(var(--secondary) / 0.12);
+}
 .constitution-page .surface-card h3 { font-size: 1rem; line-height: 1.5; letter-spacing: 0; }
 .constitution-page .surface-card > div:first-child { padding: 20px 20px 12px; }
 .constitution-page .surface-card > div:nth-child(2) { padding: 0 20px 20px; }
