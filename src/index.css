@@ -70,12 +70,13 @@ Brand: #290A52, #2EB2FF, #FFB500, #6215C8, #3031CB
     --glass-border: hsl(0 0% 100% / 0.3);
     --glass-shadow: 0 8px 32px hsl(262 86% 19% / 0.08);
     --glass-blur: blur(16px);
-    --software-canvas: 245 30% 97%;
+    --software-canvas: 244 42% 95%;
     --software-glass: 0 0% 100%;
-    --software-edge: 210 22% 85%;
-    --software-wash: radial-gradient(ellipse at 5% 0%, hsl(var(--accent) / 0.22), transparent 48%), radial-gradient(ellipse at 95% 35%, hsl(var(--foreground) / 0.10), transparent 50%), radial-gradient(ellipse at 60% 100%, hsl(var(--secondary) / 0.16), transparent 45%);
-    --software-shadow: 0 10px 32px -16px hsl(var(--foreground) / 0.2), 0 2px 6px -3px hsl(var(--foreground) / 0.08), inset 0 1px 0 hsl(var(--software-glass) / 0.98);
-    --software-sidebar-shadow: inset -1px 0 0 hsl(var(--sidebar-foreground) / 0.12), 4px 0 22px -18px hsl(var(--foreground) / 0.3);
+    --software-edge: 210 55% 82%;
+    --software-wash: radial-gradient(ellipse at 4% 0%, hsl(var(--accent) / 0.34), transparent 48%), radial-gradient(ellipse at 96% 28%, hsl(var(--foreground) / 0.14), transparent 48%), radial-gradient(ellipse at 65% 100%, hsl(var(--secondary) / 0.22), transparent 46%);
+    --software-card-sheen: linear-gradient(135deg, hsl(var(--software-glass) / 0.9), hsl(var(--accent) / 0.09) 58%, hsl(var(--secondary) / 0.07));
+    --software-shadow: 0 20px 48px -26px hsl(var(--foreground) / 0.38), 0 5px 18px -10px hsl(var(--foreground) / 0.14), inset 0 1px 0 hsl(var(--software-glass) / 0.98), inset 0 0 0 1px hsl(var(--software-glass) / 0.38);
+    --software-sidebar-shadow: inset -1px 0 0 hsl(var(--sidebar-foreground) / 0.16), 10px 0 34px -22px hsl(var(--foreground) / 0.5);
 
     /* Custom gradients */
     --gradient-primary: linear-gradient(135deg, hsl(262 86% 19%) 0%, hsl(270 86% 43%) 50%, hsl(202 100% 59%) 100%);
@@ -510,26 +511,28 @@ body:has(.admin-content-card) :is([role="dialog"], [role="alertdialog"]) button:
 .software-shell {
   background-color: hsl(var(--software-canvas));
   background-image: var(--software-wash);
+  background-attachment: fixed;
   letter-spacing: 0;
 }
+/* Page-level backgrounds must not cover the shell's tinted glass canvas. */
+.software-shell #main-content > .bg-background {
+  background-color: transparent;
+}
 .software-shell > aside {
-  background: linear-gradient(155deg, hsl(var(--sidebar-background) / 0.94), hsl(var(--sidebar-background) / 0.99));
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: linear-gradient(155deg, hsl(var(--sidebar-background) / 0.9), hsl(var(--sidebar-background) / 0.97));
+  backdrop-filter: blur(24px) saturate(125%);
+  -webkit-backdrop-filter: blur(24px) saturate(125%);
   box-shadow: var(--software-sidebar-shadow);
 }
 .software-shell .surface-card,
 .software-shell [class*="bg-card"],
 .software-shell [role="tablist"] {
-  background-color: hsl(var(--software-glass) / 0.66);
+  background-color: hsl(var(--software-glass) / 0.56);
+  background-image: var(--software-card-sheen);
+  border-color: hsl(var(--software-edge) / 0.78);
   box-shadow: var(--software-shadow);
-  backdrop-filter: blur(18px) saturate(115%);
-  -webkit-backdrop-filter: blur(18px) saturate(115%);
-}
-/* Shared cards and tab strips carry the glass edge. */
-.software-shell .surface-card,
-.software-shell [role="tablist"] {
-  border-color: hsl(var(--software-edge) / 0.55);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
 }
 /* Financial figures retain a solid white reading surface. */
 .software-shell .office-chart-panel,
@@ -537,6 +540,7 @@ body:has(.admin-content-card) :is([role="dialog"], [role="alertdialog"]) button:
 .software-shell td[class*="bg-card"],
 .software-shell th[class*="bg-card"] {
   background-color: hsl(var(--card));
+  background-image: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }

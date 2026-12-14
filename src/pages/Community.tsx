@@ -338,7 +338,7 @@ function CommunityContent({ showDemoToggle = true, view = 'banking', onViewChang
   const aiInsights = generateAIInsights()
 
   return (
-    <div className="min-w-0 max-w-full bg-background">
+    <div className="min-w-0 max-w-full bg-transparent">
       <div className={`mx-auto w-full min-w-0 max-w-7xl ${showDemoToggle ? 'px-3 sm:px-4 pt-4' : 'px-0 sm:px-2 pt-1'} pb-6 space-y-4`}>
         <Tabs value={view} onValueChange={onViewChange} className="space-y-6 animate-fade-in">
           {['banking', 'reports', 'taxes', 'rules'].includes(view) && <div className="md:hidden flex justify-start sm:justify-center overflow-x-auto [scrollbar-width:none]">
