@@ -423,13 +423,12 @@ export function CommunityEventsSection({ program, compact }: Props) {
 
   if (compact) {
     const upcoming = instances.filter(e => !isPast(new Date(e.instance_at)))
-    const nextKey = upcoming[0] ? `${upcoming[0].id}-${upcoming[0].instance_at}` : null
     return (
-    <div className="space-y-2">
+    <div className="community-upcoming-events">
       {upcoming.slice(0, 2).map(e => (
-        <Button key={`${e.id}-${e.instance_at}`} variant="outline" onClick={() => setDetail(e)} className={`community-event-card h-auto w-full justify-start gap-3 rounded-lg bg-card p-3 text-left whitespace-normal ${`${e.id}-${e.instance_at}` === nextKey ? 'border-[#ffb500] shadow-[0_0_14px_rgba(255,181,0,0.65)] ring-1 ring-[#ffb500]' : ''}`}>
-          <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[3px] bg-muted text-xs font-semibold"><span>{format(new Date(e.instance_at), 'MMM')}</span><span className="text-lg">{format(new Date(e.instance_at), 'd')}</span></span>
-          <span className="min-w-0"><span className="block text-xs font-semibold">{e.title}</span><span className="block text-[10px] text-muted-foreground">{format(new Date(e.instance_at), 'h:mm a')}</span></span>
+        <Button key={`${e.id}-${e.instance_at}`} variant="ghost" onClick={() => setDetail(e)} className="community-upcoming-event h-auto w-full justify-start gap-3 rounded-md p-2 text-left whitespace-normal text-foreground">
+          <span className="flex h-11 w-10 shrink-0 flex-col items-center justify-center rounded-md bg-muted text-foreground"><span className="text-[10px] font-medium uppercase tracking-wide">{format(new Date(e.instance_at), 'MMM')}</span><span className="text-lg font-semibold leading-tight">{format(new Date(e.instance_at), 'd')}</span></span>
+          <span className="min-w-0 flex-1"><span className="block text-xs font-medium leading-relaxed break-words">{e.title}</span><span className="mt-1 flex items-center gap-1.5 text-[11px] font-normal text-muted-foreground"><Clock className="h-3 w-3" />{format(new Date(e.instance_at), 'EEE, h:mm a')}</span></span>
         </Button>
       ))}
       {!loading && !instances.some(e => !isPast(new Date(e.instance_at))) && <p className="text-xs text-muted-foreground">No upcoming events.</p>}

@@ -566,6 +566,24 @@ body:has(.admin-content-card) :is([role="dialog"], [role="alertdialog"]) button:
 .software-shell .community-message-list .community-message-selected {
   background-color: hsl(var(--secondary) / 0.12);
 }
+/* Upcoming events are an agenda, not another stack of glass cards. */
+.community-upcoming-events { display: flex; flex-direction: column; gap: 4px; }
+.software-shell .community-upcoming-event {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transform: none;
+}
+.software-shell .community-upcoming-event:hover {
+  background: hsl(var(--muted) / .6);
+  color: hsl(var(--foreground));
+  box-shadow: none;
+}
+.community-upcoming-event + .community-upcoming-event {
+  border-top: 1px solid hsl(var(--border) / .6);
+}
 .constitution-page .surface-card h3 { font-size: 1rem; line-height: 1.5; letter-spacing: 0; }
 .constitution-page .surface-card > div:first-child { padding: 20px 20px 12px; }
 .constitution-page .surface-card > div:nth-child(2) { padding: 0 20px 20px; }
