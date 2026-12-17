@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { emailCodeErrorMessage, isCompleteEmailCode, normalizeEmailCode, normalizeLoginEmail, requestEmailCode, verifyEmailCode, type EmailCodeAuthClient } from '../src/lib/email-code-auth'
+import { emailCodeErrorMessage, isCompleteEmailCode, normalizeEmailCode, normalizeLoginEmail, requestEmailCode, requestEmailCodes, verifyEmailCode, type EmailCodeAuthClient } from '../src/lib/email-code-auth'
 
 function fixture() {
   const calls: { signIn?: any; verify?: any } = {}
@@ -35,6 +35,28 @@ test('resending a member code sends OTP requests without resetting a password or
   expect(sent).toEqual(Array(2).fill({ email: 'member@example.com', options: { shouldCreateUser: false } }))
   expect(passwordResets).toBe(0)
   expect(signOuts).toBe(0)
+})
+
+test('linked-account resend tries every unique email even when one request fails', async () => {
+  const sent: string[] = []
+  const client: EmailCodeAuthClient = {
+    auth: {
+      signInWithOtp: async ({ email }) => {
+        sent.push(email)
+        return email === 'first@example.com'
+          ? { data: {}, error: { message: 'Temporary email failure' } }
+          : { data: {}, error: null }
+      },
+      verifyOtp: async () => ({ data: {}, error: null }),
+    },
+  }
+  const results = await requestEmailCodes(client, [
+    'First@example.com',
+    'second@example.com',
+    'first@example.com',
+  ])
+  expect(sent).toEqual(['first@example.com', 'second@example.com'])
+  expect(results.map((result) => result.error?.message ?? null)).toEqual(['Temporary email failure', null])
 })
 
 test('email code accepts six digits and removes spaces or pasted punctuation', async () => {

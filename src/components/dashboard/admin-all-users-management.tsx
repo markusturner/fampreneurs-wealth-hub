@@ -10,7 +10,8 @@ import { TruHeirsSubscriptionPanel } from './TruHeirsSubscriptionPanel'
 import { supabase } from '@/integrations/supabase/client'
 import { getAgreementTextByProgram } from '@/lib/agreement-texts'
 import { accountFormRecords } from '@/lib/account-form-records'
-import { requestEmailCode } from '@/lib/email-code-auth'
+import { requestEmailCodes } from '@/lib/email-code-auth'
+import { accountRecordCredentialEmails } from '@/lib/account-record-recipients'
 import { computeContractEndDate, programDurationDays, todayISO } from '@/lib/contract-duration'
 
 import { Loader2, Users, Search, Pencil, Trash2, Eye, UserCog, Mail, Plus, X, Crown, DollarSign, ArrowLeft, ChevronRight, CheckSquare, Phone, Check, FileText, StickyNote, Calendar, Clock, Star, Trophy, MessageSquare, ShieldCheck, Lock, Unlock, Download, Upload, Image, Link2 } from 'lucide-react'
@@ -752,13 +753,18 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
   const handleResendCredentials = async (user: UserProfile) => {
     setResendingCredentialsId(user.user_id)
     try {
-      const { error } = await requestEmailCode(supabase, user.email)
+      const emails = accountRecordCredentialEmails(user, users)
+      const results = await requestEmailCodes(supabase, emails)
+      const sent = results.filter((result) => !result.error).map((result) => result.email)
+      const failed = results.filter((result) => result.error)
 
-      if (error) throw error
+      if (sent.length === 0) {
+        throw new Error(failed[0]?.error?.message || 'No email address is available for this account.')
+      }
 
       toast({
-        title: "Sign-in code sent",
-        description: `A 6-digit code was sent to ${user.email}. They can enter it at truheirs.app/auth.`,
+        title: sent.length === 1 ? "Sign-in code sent" : "Sign-in codes sent",
+        description: `A new 6-digit code was sent to ${sent.join(', ')}. Use the newest code at truheirs.app/auth.${failed.length ? ` Could not send to ${failed.map((result) => result.email).join(', ')}.` : ''}`,
       })
     } catch (error: any) {
       console.error('Error resending credentials:', error)
@@ -833,24 +839,18 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
   const handleBulkResendCredentials = async () => {
     if (selectedUserIds.size === 0) return
     setBulkResending(true)
-    let successCount = 0
-    let failCount = 0
-    for (const userId of selectedUserIds) {
-      const u = users.find(usr => usr.user_id === userId)
-      if (!u) continue
-      try {
-        const { error } = await requestEmailCode(supabase, u.email)
-        if (error) throw error
-        successCount++
-      } catch {
-        failCount++
-      }
-    }
+    const emails = Array.from(selectedUserIds).flatMap((userId) => {
+      const selectedUser = users.find((user) => user.user_id === userId)
+      return selectedUser ? accountRecordCredentialEmails(selectedUser, users) : []
+    })
+    const results = await requestEmailCodes(supabase, emails)
+    const successCount = results.filter((result) => !result.error).length
+    const failCount = results.length - successCount
     setBulkResending(false)
     setSelectedUserIds(new Set())
     toast({
       title: "Bulk Resend Complete",
-      description: `Sign-in codes sent to ${successCount} user(s)${failCount > 0 ? `, ${failCount} failed` : ''}`
+      description: `Sign-in codes sent to ${successCount} email ${successCount === 1 ? 'address' : 'addresses'}${failCount > 0 ? `, ${failCount} failed` : ''}`
     })
   }
 

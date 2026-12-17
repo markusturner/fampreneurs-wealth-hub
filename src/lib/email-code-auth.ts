@@ -38,6 +38,29 @@ export function requestEmailCode(client: EmailCodeAuthClient, email: string) {
   })
 }
 
+export type EmailCodeRequestResult = {
+  email: string
+  error: { message: string } | null
+}
+
+// Try every address even when one request fails, and never send twice to the same email.
+export async function requestEmailCodes(client: EmailCodeAuthClient, emails: string[]): Promise<EmailCodeRequestResult[]> {
+  const uniqueEmails = Array.from(new Set(emails.map(normalizeLoginEmail).filter(Boolean)))
+  const results: EmailCodeRequestResult[] = []
+  for (const email of uniqueEmails) {
+    try {
+      const { error } = await requestEmailCode(client, email)
+      results.push({ email, error })
+    } catch (error) {
+      results.push({
+        email,
+        error: { message: error instanceof Error ? error.message : 'Unable to send a sign-in code.' },
+      })
+    }
+  }
+  return results
+}
+
 export async function verifyEmailCode(client: EmailCodeAuthClient, email: string, code: string) {
   const token = normalizeEmailCode(code)
   if (!isCompleteEmailCode(token)) throw new Error('Enter the 6-digit code from your email.')
