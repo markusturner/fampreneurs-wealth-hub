@@ -1,5 +1,11 @@
 # Roadmap
 
+## Markus Turner AI three-tier offer
+- [ ] Part 1: Replace sales-page cards, add billing toggle/comparison, and update features/FAQ/checkout presentation
+- [ ] Part 1: Create four Stripe prices and test checkout first; blocked until test-mode Stripe access is available, never replace live credentials
+- [ ] Verify desktop and phone plan selection, comparison tabs and Private application links
+- [ ] Part 2: Await explicit approval before changing app access; first present current access and intended files/tables
+
 ## Classroom and expanded tutorials
 - [x] Remove SOP Library and the redundant Classroom tab; match Markus and succession New course cards to Trust Creation
 - [x] Verify slower Knowledge Base/Banking playback and hide/reopen controls on desktop and phone with sample courses

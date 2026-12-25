@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { FunctionsHttpError } from '@supabase/supabase-js'
-import { Loader2, CheckCircle2, ArrowRight, Bot, Phone, LayoutDashboard, ShieldAlert, FileLock2, Users, MessageSquare, Smartphone, Sparkles, Check } from 'lucide-react'
+import { CheckCircle2, ArrowRight, Bot, Phone, LayoutDashboard, ShieldAlert, FileLock2, Users, MessageSquare, Smartphone, Sparkles, Check } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import estate from '@/assets/markus-estate-dusk.jpg'
 import markusPhoto from '@/assets/markus_call_photo.png.asset.json'
@@ -21,21 +20,21 @@ const VSL_CHAPTERS: VslChapter[] = [
   { t: 849, title: 'Get started tonight' },
 ]
 import brandLogo from '@/assets/famlytics-truheirs-logo.png.asset.json'
-import { supabase } from '@/integrations/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
-import { MARKUS_PLANS, type MarkusPlan } from '@/lib/markus-member'
+import MarkusOffer from '@/components/markus/MarkusOffer'
+import { MARKUS_OFFER, MARKUS_PRIVATE_URL, offerPlan, offerPrice, parseOfferPlan, type MarkusOfferPlan } from '@/lib/markus-offer'
 
 const FEATURES = [
   { icon: Bot, title: 'A digital AI clone of Markus, on call 24/7', body: 'Ask the AI version of Markus anything, day or night, and get clear answers in plain English. It thinks the way Markus teaches, remembers your family and your goals, and never makes you start over.', wide: true },
-  { icon: Phone, title: 'Talk to Markus by voice', body: 'Tap call and hear Markus in his own voice. Every call turns into a written chat you can come back to.' },
+  { icon: Phone, title: 'Talk to Markus by voice (Pro)', body: "Pro includes 60 minutes per month in Markus's AI voice. Every call turns into a written chat you can come back to." },
   { icon: LayoutDashboard, title: 'Your whole net worth on one screen', body: 'Bank accounts, investments, real estate and businesses, all in one private Digital Family Office.' },
   { icon: ShieldAlert, title: 'See what is exposed before it costs you', body: 'Spot the assets left open to lawsuits, probate and estate taxes, and know what to ask about first.' },
   { icon: FileLock2, title: 'A private vault for what matters', body: 'Upload deeds, policies and statements. Markus reads them so his answers fit your real situation.' },
-  { icon: Users, title: 'Bring your family into the plan', body: 'Family calendar, family members and a family constitution, so the next generation knows the plan.', wide: true },
+  { icon: Users, title: 'Bring your family into the plan (Pro)', body: 'Pro includes up to 5 family members and a family calendar, so the next generation knows the plan.', wide: true },
   { icon: MessageSquare, title: 'A private room of serious families', body: 'Join the Markus AI Members community and learn from families building the same kind of legacy.' },
   { icon: Smartphone, title: 'In your pocket on iPhone', body: 'Everything comes with the TruHeirs app, so your family office goes where you go.' },
 ]
@@ -47,17 +46,19 @@ const PAINS = [
 ]
 
 const STEPS = [
-  { n: '01', title: 'Pick your plan', body: 'Monthly or annual. Checkout takes about two minutes.' },
-  { n: '02', title: 'Get your login', body: 'Your login arrives by email right away. Choose your own password on first sign-in.' },
+  { n: '01', title: 'Pick your plan', body: 'Choose Plus or Pro with monthly or annual billing. For hands-on help, apply for Private and book a call.' },
+  { n: '02', title: 'Get your login', body: 'After checkout, sign in with your email and a 6-digit code. Private starts with an application call.' },
   { n: '03', title: 'Map and ask', body: 'Add your assets, upload your documents and start asking Markus anything.' },
 ]
 
 const FAQS = [
-  { q: 'What is Markus AI exactly?', a: 'Markus AI is a digital AI clone of Markus Turner. It is trained on how he teaches and thinks, so you get his way of protecting family wealth by text or voice, any time. Want to talk to the real Markus?', link: { href: 'https://calendly.com/turnermarkus50/pea-yt', label: 'Book a call with him here.' } },
+  { q: 'What is Markus AI exactly?', a: 'Markus AI is a digital AI clone of Markus Turner. It is trained on how he teaches and thinks, so you get his way of protecting family wealth by text, any time. Pro also includes 60 minutes of AI voice calls per month. Want to talk to the real Markus?', link: { href: MARKUS_PRIVATE_URL, label: 'Book a call with him here.' } },
+  { q: 'What is the difference between Plus and Pro?', a: 'Plus is $297 per month or $2,970 per year for 1 person, with text chat, a net worth dashboard, an exposure check, a private document vault, community and the iPhone app. Pro is $497 per month or $4,970 per year, with everything in Plus, up to 5 family members, trust and company tracking, 60 minutes of AI voice per month, Books, advisor access, and a family tree and calendar. Annual billing includes 2 months free.' },
+  { q: 'How do I join Private?', a: 'Private is for families who want hands-on help from Markus and his team. Apply, then book a call to see if it is a fit. The call is where you discuss your family and the help you need.', link: { href: MARKUS_PRIVATE_URL, label: 'Apply Now.' } },
   { q: 'Does this include setting up my private trust?', a: 'No. Markus AI is your always-on family office and advisor. Done-with-you private trust setup is part of The Private Estate Accelerator, The Trust Vault and the VIP Weekend.' },
   { q: 'Who is Markus AI built for?', a: 'Families who own real assets, like property, businesses and investments, and want to protect them and pass them down the right way.' },
   { q: 'Is my information private?', a: 'Yes. Your chats, notes and documents are tied to your own account and are not shared with other members.' },
-  { q: 'How fast can I start?', a: 'Right after checkout. Your login arrives by email, and you can talk to Markus the same day.' },
+  { q: 'How fast can I start?', a: 'Plus and Pro begin after checkout, with sign-in using your email and a 6-digit code. Private begins with an application and a call to see if it is a fit.' },
 ]
 
 const DISCLAIMERS = [
@@ -110,9 +111,7 @@ const goldBtn = 'bg-secondary text-secondary-foreground hover:bg-accent hover:te
 
 export default function MarkusLanding() {
   useSeo('Markus AI | Your AI Family Office', 'Markus AI is a digital AI clone of Markus Turner: a 24/7 trust and estate advisor and private family office that maps every asset you own.')
-  const navigate = useNavigate()
   const [params] = useSearchParams()
-  const go = (plan: MarkusPlan) => navigate(`/markusturnerai/checkout?plan=${plan}`)
   const toPlans = () => document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth' })
 
   return (
@@ -185,7 +184,7 @@ export default function MarkusLanding() {
           <blockquote className="mt-4 font-montserrat text-2xl font-semibold leading-snug sm:text-3xl">"My name is Markus Turner, a Family Wealth Architect, helping asset-rich families protect what they've built and pass it down for generations."</blockquote>
           <p className="mt-6 text-muted-foreground">Markus AI is a digital AI clone of Markus, built from how he teaches, thinks and talks. It is like having him on call for your family, any time you need him.</p>
           <ul className="mt-6 space-y-3 text-sm">
-            {['Answers in plain English, not legal jargon', 'Knows your family and your assets', 'Available 24/7, even by voice'].map((t) => (
+            {['Answers in plain English, not legal jargon', 'Knows your family and your assets', 'Text chat 24/7, with voice calls on Pro'].map((t) => (
               <li key={t} className="flex items-center gap-3"><Check className="h-4 w-4 text-secondary" />{t}</li>
             ))}
           </ul>
@@ -206,35 +205,7 @@ export default function MarkusLanding() {
         </div>
       </section>
 
-      {/* Plans */}
-      <section id="plans" className="relative overflow-hidden border-t border-border/60 py-24">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,hsl(var(--secondary)/0.12),transparent_60%)]" />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_bottom_left,hsl(var(--accent)/0.12),transparent_60%)]" />
-        <div className="mx-auto max-w-4xl px-6">
-          <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-secondary">Membership</p>
-          <h2 className="mt-3 text-center font-montserrat text-3xl font-bold sm:text-4xl">Choose your plan</h2>
-          <div className="mx-auto mt-12 grid max-w-3xl gap-5 md:grid-cols-2">
-            {(['monthly', 'annual'] as MarkusPlan[]).map((key) => {
-              const p = MARKUS_PLANS[key]
-              const best = key === 'annual'
-              return (
-                <div key={key} className={`relative flex flex-col rounded-3xl border p-8 ${best ? 'border-secondary bg-card shadow-2xl shadow-secondary/20' : 'border-border bg-card/50'}`}>
-                  {best && <span className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-secondary px-5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-secondary-foreground shadow-lg shadow-secondary/40 ring-2 ring-background">Best value - save $3,003</span>}
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">{p.label}</p>
-                  <p className="mt-4 font-montserrat text-5xl font-bold">{p.price}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{p.per}</p>
-                  <ul className="mt-6 flex-1 space-y-2.5 text-sm">
-                    {['Markus AI, 24/7 by text and voice', 'Digital Family Office', 'Private document vault', 'Markus AI Members community', 'TruHeirs iPhone app'].map((t) => (
-                      <li key={t} className="flex items-center gap-2.5"><Check className="h-4 w-4 shrink-0 text-secondary" />{t}</li>
-                    ))}
-                  </ul>
-                  <Button size="lg" className={`mt-8 h-12 w-full text-base ${best ? goldBtn : 'bg-foreground text-background hover:bg-accent hover:text-accent-foreground'}`} onClick={() => go(key)}>Start {p.label}</Button>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
+      <MarkusOffer />
 
       {/* FAQ */}
       <section className="mx-auto max-w-3xl px-6 pb-24">
@@ -273,25 +244,16 @@ export function MarkusCheckout() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { toast } = useToast()
-  const initial = (params.get('plan') === 'monthly' ? 'monthly' : 'annual') as MarkusPlan
-  const [plan, setPlan] = useState<MarkusPlan>(initial)
+  const initial = parseOfferPlan(params.get('plan'))
+  const [plan, setPlan] = useState<MarkusOfferPlan>(offerPlan(initial.tier, initial.billing))
+  const selected = parseOfferPlan(plan)
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', assetRange: '', biggestConcern: '' })
-  const [busy, setBusy] = useState(false)
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.assetRange) { toast({ title: 'Pick your asset range', variant: 'destructive' }); return }
-    setBusy(true)
-    const { data, error } = await supabase.functions.invoke('signup-create-checkout', { body: { flow: 'markus', plan, ...form } })
-    if (error || !data?.url) {
-      let msg = error?.message || 'Please try again.'
-      if (error instanceof FunctionsHttpError) { try { msg = (await error.context.json()).error || msg } catch {} }
-      setBusy(false)
-      toast({ title: 'Could not start checkout', description: msg, variant: 'destructive' })
-      return
-    }
-    window.location.href = data.url
+    toast({ title: 'Checkout is not ready yet', description: 'New plan payments are paused until Stripe test-mode checks are complete.' })
   }
 
   return (
@@ -301,10 +263,10 @@ export function MarkusCheckout() {
         <h1 className="mt-4 text-2xl font-bold">Start your Markus AI membership</h1>
         <p className="mt-1 text-sm text-muted-foreground">A few quick details, then secure card payment.</p>
         <div className="mt-6 grid grid-cols-2 gap-3">
-          {(['monthly', 'annual'] as MarkusPlan[]).map((key) => (
-            <button key={key} type="button" onClick={() => setPlan(key)} className={`rounded-lg border p-3 text-left ${plan === key ? 'border-secondary' : 'border-border'}`}>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">{MARKUS_PLANS[key].label}</p>
-              <p className="text-lg font-bold">{MARKUS_PLANS[key].price}<span className="text-xs font-normal text-muted-foreground"> {MARKUS_PLANS[key].per}</span></p>
+          {(['plus_monthly', 'plus_annual', 'pro_monthly', 'pro_annual'] as MarkusOfferPlan[]).map((key) => (
+            <button key={key} type="button" aria-pressed={plan === key} onClick={() => setPlan(key)} className={`rounded-lg border p-3 text-left ${plan === key ? 'border-secondary' : 'border-border'}`}>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">{MARKUS_OFFER[parseOfferPlan(key).tier].name} {parseOfferPlan(key).billing === 'annual' ? 'Annual' : 'Monthly'}</p>
+              <p className="text-lg font-bold">{offerPrice(parseOfferPlan(key).tier, parseOfferPlan(key).billing)}<span className="text-xs font-normal text-muted-foreground"> {parseOfferPlan(key).billing === 'annual' ? 'per year' : 'per month'}</span></p>
             </button>
           ))}
         </div>
@@ -324,10 +286,10 @@ export function MarkusCheckout() {
             </div>
           </div>
           <div><Label htmlFor="bc">What is your biggest concern about protecting your family's wealth?</Label><Textarea id="bc" required maxLength={1000} rows={3} value={form.biggestConcern} onChange={set('biggestConcern')} /></div>
-          <Button type="submit" disabled={busy} className="w-full bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground">
-            {busy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Starting checkout...</> : `Continue to payment (${MARKUS_PLANS[plan].price} ${MARKUS_PLANS[plan].per})`}
+          <Button type="submit" disabled className="w-full bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground">
+            Continue to payment ({offerPrice(selected.tier, selected.billing)} {selected.billing === 'annual' ? 'per year' : 'per month'})
           </Button>
-          <p className="text-center text-xs text-muted-foreground">Payments are processed securely by Stripe.</p>
+          <p role="status" className="text-center text-sm text-muted-foreground">New plan payments are paused while Stripe test-mode checkout is verified. No payment will be taken.</p>
         </form>
       </main>
     </Shell>
@@ -341,7 +303,7 @@ export function MarkusThankYou() {
       <main className="mx-auto max-w-lg py-16 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-secondary" />
         <h1 className="mt-4 text-3xl font-bold">You're in.</h1>
-        <p className="mt-3 text-muted-foreground">Check your email in the next few minutes. We sent your login and a temporary password. When you sign in, you'll choose your own password.</p>
+        <p className="mt-3 text-muted-foreground">Use your email on the sign-in page to request a 6-digit code. You do not need a temporary password.</p>
         <Button asChild className="mt-8 bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"><Link to="/auth">Go to sign in</Link></Button>
       </main>
     </Shell>
