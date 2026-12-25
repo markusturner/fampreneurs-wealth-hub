@@ -1,9 +1,10 @@
 # Roadmap
 
 ## Markus Turner AI three-tier offer
-- [ ] Part 1: Replace sales-page cards, add billing toggle/comparison, and update features/FAQ/checkout presentation
+- [x] Part 1: Replace sales-page cards, add billing toggle/comparison, and update features/FAQ/checkout presentation
 - [ ] Part 1: Create four Stripe prices and test checkout first; blocked until test-mode Stripe access is available, never replace live credentials
-- [ ] Verify desktop and phone plan selection, comparison tabs and Private application links
+- [x] Confirm saved store key works: Stripe prices read successfully and return live-mode records; no test-mode key is configured
+- [x] Verify desktop and phone plan selection, comparison tabs and Private application links; 20 focused pricing/member tests pass, preview build OK
 - [ ] Part 2: Await explicit approval before changing app access; first present current access and intended files/tables
 
 ## Classroom and expanded tutorials
