@@ -61,20 +61,20 @@ export default function MarkusOffer() {
         <span className="text-xs font-semibold text-secondary">2 months free</span>
       </div>
       <div className="mt-12 grid gap-7 md:grid-cols-3">
-        {(['plus', 'pro'] as const).map(tier => <article key={tier} aria-label={`${MARKUS_OFFER[tier].name} plan`} className={`relative flex flex-col rounded-3xl border p-6 sm:p-8 ${tier === 'pro' ? 'border-secondary bg-card shadow-2xl shadow-secondary/20' : 'border-border bg-card/50'}`}>
+        {(['plus', 'pro'] as const).map(tier => <article key={tier} aria-label={`${MARKUS_OFFER[tier].name} plan`} className={`relative flex flex-col rounded-3xl border p-6 sm:p-7 ${tier === 'pro' ? 'border-secondary bg-card shadow-2xl shadow-secondary/20' : 'border-border bg-card/50'}`}>
           {tier === 'pro' && <span className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-secondary px-5 py-1.5 text-xs font-extrabold text-secondary-foreground ring-2 ring-background">Most complete</span>}
           <h3 className="font-montserrat text-xl font-bold">{MARKUS_OFFER[tier].name}</h3>
           <p className="mt-4 font-montserrat text-4xl font-bold">{offerPrice(tier, billing)}</p>
           <p className="mt-1 text-sm text-muted-foreground">{billing === 'annual' ? 'per year' : 'per month'}</p>
-          <p className="mt-5 text-sm font-semibold">{MARKUS_OFFER[tier].line}</p>
-          <ul className="mb-8 mt-6 flex-1 space-y-3 text-sm text-muted-foreground">{MARKUS_OFFER[tier].features.map(feature => <li key={feature} className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />{feature}</li>)}</ul>
+          <p className="mt-4 text-sm font-semibold">{MARKUS_OFFER[tier].line}</p>
+          <ul className="mb-6 mt-4 flex-1 space-y-2 text-sm text-muted-foreground">{MARKUS_OFFER[tier].features.map(feature => <li key={feature} className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />{feature}</li>)}</ul>
           <JoinButton tier={tier} billing={billing} />
         </article>)}
-        <article aria-label="Invite Only plan" className="flex flex-col rounded-3xl border border-border bg-card/50 p-6 sm:p-8">
+        <article aria-label="Invite Only plan" className="flex flex-col rounded-3xl border border-border bg-card/50 p-6 sm:p-7">
           <span className="mb-4 w-fit rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">By application</span>
           <h3 className="font-montserrat text-xl font-bold">{MARKUS_INVITE_ONLY.name}</h3>
-          <p className="mt-5 font-montserrat text-2xl font-semibold leading-snug">{MARKUS_INVITE_ONLY.line}</p>
-          <ul className="mb-8 mt-6 flex-1 space-y-3 text-sm text-muted-foreground">{MARKUS_INVITE_ONLY.features.map(feature => <li key={feature} className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />{feature}</li>)}</ul>
+          <p className="mt-4 font-montserrat text-2xl font-semibold leading-snug">{MARKUS_INVITE_ONLY.line}</p>
+          <ul className="mb-6 mt-4 flex-1 space-y-2 text-sm text-muted-foreground">{MARKUS_INVITE_ONLY.features.map(feature => <li key={feature} className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />{feature}</li>)}</ul>
           <JoinButton tier="private" billing={billing} />
         </article>
       </div>

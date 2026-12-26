@@ -13,7 +13,7 @@ export const MARKUS_OFFER = {
   pro: {
     name: 'Pro', monthly: 497, annual: 4970,
     line: 'Run your family, trusts and companies.',
-    features: ['Everything in Plus', 'Up to 5 family members', 'Track trusts and companies', 'Talk to Markus AI by voice (60 minutes per month)', 'AI bookkeeping guidance to organize and categorize transactions', 'Reconciliation guidance by voice, plus tools to check bank balances', 'Financial reporting: profit & loss and balance sheets', 'Tax strategy: estimate taxes and prepare records for your CPA', 'Advisor access', 'Family tree and family calendar'],
+    features: ['Everything in Plus', 'Up to 5 family members', 'Track trusts and companies', 'Markus AI voice calls (60 min/mo)', 'AI bookkeeping', 'Voice reconciliation', 'Financial reporting', 'Tax strategy', 'Advisor access', 'Family tree and calendar'],
   },
 } as const
 
