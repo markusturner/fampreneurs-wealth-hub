@@ -37,19 +37,48 @@ export function CommunityMembersList({ program, compact = false, onlineIds }: { 
       if (!program) return
 
       const assignedProgramName = PROGRAM_GROUP_MAP[program]
-      if (!assignedProgramName) {
-        setMembers([])
-        return
-      }
+      let programProfiles: MemberProfile[] | null = null
 
-      const { data: programProfiles } = await supabase
-        .from('profiles')
-        .select('user_id, display_name, avatar_url, membership_type, is_admin, is_moderator')
-        .ilike('program_name', `%${assignedProgramName}%`)
-        .not('program_name', 'ilike', '%(VIP Weekend)%')
-        .not('display_name', 'is', null)
-        .or('needs_profile_completion.is.null,needs_profile_completion.eq.false')
-        .order('display_name')
+      if (assignedProgramName) {
+        const { data } = await supabase
+          .from('profiles')
+          .select('user_id, display_name, avatar_url, membership_type, is_admin, is_moderator')
+          .ilike('program_name', `%${assignedProgramName}%`)
+          .not('program_name', 'ilike', '%(VIP Weekend)%')
+          .not('display_name', 'is', null)
+          .or('needs_profile_completion.is.null,needs_profile_completion.eq.false')
+          .order('display_name')
+        programProfiles = data
+      } else {
+        const { data: group } = await supabase
+          .from('community_groups')
+          .select('id')
+          .eq('name', program)
+          .maybeSingle()
+        if (!group?.id) {
+          setMembers([])
+          return
+        }
+
+        const { data: memberships } = await supabase
+          .from('group_memberships')
+          .select('user_id')
+          .eq('group_id', group.id)
+        const memberIds = (memberships || []).map(member => member.user_id)
+        if (memberIds.length === 0) {
+          setMembers([])
+          return
+        }
+
+        const { data } = await supabase
+          .from('profiles')
+          .select('user_id, display_name, avatar_url, membership_type, is_admin, is_moderator')
+          .in('user_id', memberIds)
+          .not('display_name', 'is', null)
+          .or('needs_profile_completion.is.null,needs_profile_completion.eq.false')
+          .order('display_name')
+        programProfiles = data
+      }
 
       if (!programProfiles || programProfiles.length === 0) {
         setMembers([])

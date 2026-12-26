@@ -1,5 +1,11 @@
 # Roadmap
 
+## Custom communities
+- [x] Add The Deal Boardroom and move Business Acquisition into it while preserving current member access
+- [x] Build classroom sections and desktop/mobile community navigation from community groups
+- [x] Support custom community posts, events, members, mentions, notifications, and settings
+- [ ] Verify signed-in screens; user-managed authentication prevents a sandbox test session
+
 ## Markus Turner AI three-tier offer
 - [x] General AI column: checkmark only for answering questions
 - [x] Part 2: record Plus or Pro on purchase and lock Pro features for Plus in pages, server and database

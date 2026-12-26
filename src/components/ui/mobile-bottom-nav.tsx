@@ -10,6 +10,8 @@ import { profileProgramCodes } from '@/lib/programs'
 import { isVipWeekendProgram } from '@/lib/workbook'
 import { isMarkusMemberProgram } from '@/lib/markus-member'
 import { useActionItemsCount } from '@/hooks/useActionItemsCount'
+import { useCommunityGroups } from '@/hooks/useCommunityGroups'
+import { communityProgramHref, isCustomCommunityGroup } from '@/lib/community-groups'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -38,6 +40,8 @@ export function MobileBottomNav() {
   const { subscriptionStatus } = useSubscription()
   const [moreOpen, setMoreOpen] = useState(false)
   const [communityPickerOpen, setCommunityPickerOpen] = useState(false)
+  const { groups: communityGroups } = useCommunityGroups()
+  const customCommunities = communityGroups.filter(isCustomCommunityGroup).map(group => ({ slug: group.name, label: group.name }))
 
   // Radix can leave the page unclickable for a moment after a sheet closes; clear it immediately.
   useEffect(() => {
@@ -73,7 +77,7 @@ export function MobileBottomNav() {
 
   // Determine which communities the user can access
   const getUserCommunities = () => {
-    if (isAdmin || isOwner) return ALL_COMMUNITIES
+    if (isAdmin || isOwner) return [...ALL_COMMUNITIES, ...customCommunities]
 
     const accessible = new Set<string>()
 
@@ -88,13 +92,13 @@ export function MobileBottomNav() {
     // Fallback to derived slug
     if (accessible.size === 0) accessible.add(programSlug)
 
-    return ALL_COMMUNITIES.filter(c => accessible.has(c.slug)).slice(0, 1)
+    return [...ALL_COMMUNITIES.filter(c => accessible.has(c.slug)).slice(0, 1), ...customCommunities]
   }
 
   const userCommunities = getUserCommunities()
 
   const handleCommunityClick = (e?: React.MouseEvent) => {
-    if ((isAdmin || isOwner) && userCommunities.length > 1) {
+    if (userCommunities.length > 1) {
       e?.preventDefault()
       setCommunityPickerOpen(true)
     }
@@ -116,8 +120,8 @@ export function MobileBottomNav() {
     || userCommunities[0]?.slug
     || programSlug
 
-  const communityHref = `/workspace-community?program=${activeCommunitySlug}`
-  const calendarHref = `/workspace-community?program=${activeCommunitySlug}&view=events`
+  const communityHref = communityProgramHref(activeCommunitySlug)
+  const calendarHref = `${communityHref}&view=events`
 
   const classroomHref = '/classroom'
 
@@ -197,7 +201,7 @@ export function MobileBottomNav() {
 
             const Icon = item.icon
 
-            if ((item as any).isCommunity && (isAdmin || isOwner) && userCommunities.length > 1) {
+            if ((item as any).isCommunity && userCommunities.length > 1) {
               return (
                 <button
                   key={item.name}
@@ -409,12 +413,12 @@ export function MobileBottomNav() {
           <h3 className="text-sm font-semibold text-foreground px-3 mb-3">Choose Community</h3>
           <div className="space-y-1 overflow-y-auto flex-1">
             {userCommunities.map((community) => {
-              const isCurrentCommunity = location.pathname === '/workspace-community' && location.search.includes(`program=${community.slug}`)
+              const isCurrentCommunity = location.pathname === '/workspace-community' && new URLSearchParams(location.search).get('program') === community.slug
               return (
                 <button
                   key={community.slug}
                   onClick={() => {
-                    navigate(`/workspace-community?program=${community.slug}`)
+                    navigate(communityProgramHref(community.slug))
                     setCommunityPickerOpen(false)
                   }}
                   className={cn(

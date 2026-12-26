@@ -45,9 +45,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { ProgramId } from "@/lib/stripe-programs"
-import { COMMUNITY_OPTIONS, CONTENT_PATH, communityAccess } from "@/lib/software-navigation"
+import { CONTENT_PATH, communityAccess } from "@/lib/software-navigation"
 import { useActionItemsCount } from "@/hooks/useActionItemsCount"
 import { useLegacyInnerCircle } from "@/hooks/useLegacyInnerCircle"
+import { useCommunityGroups } from "@/hooks/useCommunityGroups"
+import { communityProgramHref, isCustomCommunityGroup } from "@/lib/community-groups"
 
 interface NavItemProps {
   label: string
@@ -178,11 +180,18 @@ export function AppSidebar({ className }: { className?: string }) {
   const isLite = subscriptionStatus.isLite && !isAdmin && !isOwner && profile?.truheirs_access !== true
   const actionCount = useActionItemsCount(!isLite)
   const isMarkusMember = isMarkusMemberProgram(profile?.program_name) && !isAdmin && !isOwner
+  const { groups: communityGroups } = useCommunityGroups()
   const { communities: entitledCommunities, primaryHref, canPickCommunity, canSeeMarkusCommunity } = communityAccess(
     profile?.program_name,
     subscriptionStatus.programs || [],
     isAdmin || isOwner,
   )
+  const customCommunities = communityGroups.filter(isCustomCommunityGroup)
+  const activeCommunityProgram = new URLSearchParams(location.search).get('program')
+  const hasCommunityPicker = canPickCommunity || canSeeMarkusCommunity || customCommunities.length > 0
+  const communityHomeHref = entitledCommunities.length === 0 && customCommunities.length > 0
+    ? communityProgramHref(customCommunities[0].name)
+    : primaryHref
 
   const filteredSuggestions = SEARCH_SUGGESTIONS.filter(s => {
     // Filter by access
@@ -238,10 +247,11 @@ export function AppSidebar({ className }: { className?: string }) {
             {!isLite && <>
               <NavItem label="Markus AI" icon={Bot} href="/dashboard?tab=markus" active={currentPath === '/dashboard' && location.search.includes('tab=markus')} />
             </>}
-            {!isMarkusMember && ((canPickCommunity || canSeeMarkusCommunity) ? <NavItem label="Community" icon={MessageSquare} defaultOpen={currentPath.includes('/workspace-community')}>
+            {!isMarkusMember && (hasCommunityPicker ? <NavItem label="Community" icon={MessageSquare} defaultOpen={currentPath.includes('/workspace-community')}>
               {canSeeMarkusCommunity && <SubNavItem label="Markus AI" href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} />}
-              {entitledCommunities.map(community => <SubNavItem key={community.code} label={community.label} href={`/workspace-community?program=${community.code}`} active={currentPath === '/workspace-community' && location.search.includes(`program=${community.code}`)} />)}
-            </NavItem> : <NavItem label="Community" icon={MessageSquare} href={primaryHref} active={currentPath === '/workspace-community'} />)}
+              {entitledCommunities.map(community => <SubNavItem key={community.code} label={community.label} href={communityProgramHref(community.code)} active={currentPath === '/workspace-community' && activeCommunityProgram === community.code} />)}
+              {customCommunities.map(community => <SubNavItem key={community.id} label={community.name} href={communityProgramHref(community.name)} active={currentPath === '/workspace-community' && activeCommunityProgram === community.name} />)}
+            </NavItem> : <NavItem label="Community" icon={MessageSquare} href={communityHomeHref} active={currentPath === '/workspace-community'} />)}
             {isMarkusMember && <NavItem label="Community" icon={MessageSquare} defaultOpen><SubNavItem label="Markus AI" href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} /></NavItem>}
             <NavItem label="Classroom" icon={BookOpen} href={isMarkusMember ? '/classroom?tab=markus' : CONTENT_PATH} active={currentPath === CONTENT_PATH || currentPath.startsWith(`${CONTENT_PATH}/`)} />
           </div>

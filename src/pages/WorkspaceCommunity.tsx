@@ -67,6 +67,8 @@ import { NotificationBell } from '@/components/dashboard/notification-bell'
 import { BookOpen, ArrowUp, ArrowUpRight, ChevronRight, Flag, UserX } from 'lucide-react'
 import { ReportContentDialog, type ReportTarget } from '@/components/legal/ReportContentDialog'
 import { useUserBlocks } from '@/hooks/useUserBlocks'
+import { useCommunityGroups } from '@/hooks/useCommunityGroups'
+import { isCustomCommunityGroup } from '@/lib/community-groups'
 
 
 interface Post {
@@ -177,8 +179,10 @@ export default function WorkspaceCommunity() {
   const navigate = useNavigate()
   const program = searchParams.get('program') || ''
   const postParam = searchParams.get('post') || ''
-  const programName = PROGRAM_NAMES[program] || 'Community'
+  const programName = PROGRAM_NAMES[program] || program || 'Community'
   const programDesc = PROGRAM_DESCRIPTIONS[program] || ''
+  const { groups: communityGroups, loading: communityGroupsLoading } = useCommunityGroups()
+  const customCommunityNames = communityGroups.filter(isCustomCommunityGroup).map(group => group.name)
   const [communityView, setCommunityView] = useCommunityView()
 
   // If we have a post param but no program, look up the post's program and redirect
@@ -295,6 +299,7 @@ export default function WorkspaceCommunity() {
   // No program selected yet = loading state, don't block
   const hasProgramAccess = !program || isAdmin || isOwner || entitledPrograms.includes(program as any)
     || (program === MARKUS_COMMUNITY && hasMarkusCommunityAccess(profile?.program_name, subscriptionStatus.programs || []))
+    || customCommunityNames.includes(program)
 
   const fetchPosts = useCallback(async () => {
     try {
@@ -418,7 +423,38 @@ export default function WorkspaceCommunity() {
     if (!program) return []
 
     const assignedProgramName = PROGRAM_NAMES[program]
-    if (!assignedProgramName) return []
+
+    if (!assignedProgramName) {
+      const { data: group } = await supabase
+        .from('community_groups')
+        .select('id')
+        .eq('name', program)
+        .maybeSingle()
+      if (!group?.id) return []
+
+      const { data: memberships } = await supabase
+        .from('group_memberships')
+        .select('user_id')
+        .eq('group_id', group.id)
+      const memberIds = (memberships || []).map(member => member.user_id)
+      if (memberIds.length === 0) return []
+
+      const { data: memberProfiles } = await supabase
+        .from('profiles')
+        .select('user_id')
+        .in('user_id', memberIds)
+        .not('display_name', 'is', null)
+        .or('needs_profile_completion.is.null,needs_profile_completion.eq.false')
+      const eligibleIds = (memberProfiles || []).map(profile => profile.user_id)
+      if (eligibleIds.length === 0) return []
+
+      const { data: onboarded } = await supabase
+        .from('onboarding_responses')
+        .select('user_id')
+        .in('user_id', eligibleIds)
+      const onboardedIds = new Set((onboarded || []).map(response => response.user_id))
+      return eligibleIds.filter(id => onboardedIds.has(id))
+    }
 
     // Get users assigned to this program who have completed their profile (not just invited)
     // program_name may be a comma-separated list, so use ilike to match within the string
@@ -623,7 +659,7 @@ export default function WorkspaceCommunity() {
 
       const insertedPostIds: string[] = []
       if (postToAll && (isAdmin || isOwner)) {
-        const allPrograms = Object.keys(PROGRAM_NAMES)
+        const allPrograms = Array.from(new Set([...Object.keys(PROGRAM_NAMES), ...customCommunityNames]))
         const inserts = allPrograms.map(prog => ({ ...basePayload, program: prog }))
         const { data, error } = await supabase.from('community_posts').insert(inserts as any).select('id')
         if (error) throw error
@@ -872,7 +908,7 @@ export default function WorkspaceCommunity() {
       let updateQuery = supabase
         .from('community_groups')
         .update({ image_url: publicUrl })
-      updateQuery = groupId ? updateQuery.eq('id', groupId) : updateQuery.eq('name', PROGRAM_NAMES[program])
+      updateQuery = groupId ? updateQuery.eq('id', groupId) : updateQuery.eq('name', programName)
       const { error: updateError } = await updateQuery
 
       if (updateError) throw updateError
@@ -896,7 +932,7 @@ export default function WorkspaceCommunity() {
           name: communityName.trim(),
           description: communityDesc.trim() || null,
         })
-      updateQuery = groupId ? updateQuery.eq('id', groupId) : updateQuery.eq('name', PROGRAM_NAMES[program])
+      updateQuery = groupId ? updateQuery.eq('id', groupId) : updateQuery.eq('name', programName)
       const { data, error } = await updateQuery.select('name, description').maybeSingle()
       if (error) throw error
       if (!data) throw new Error('Community record was not found.')
@@ -1300,7 +1336,7 @@ export default function WorkspaceCommunity() {
   }
 
   // If community is locked, render blurred content with overlay popup
-  if (!hasProgramAccess && !subscriptionStatus.loading) {
+  if (!hasProgramAccess && !subscriptionStatus.loading && !communityGroupsLoading) {
     return (
       <div className="relative min-h-screen bg-background overflow-hidden">
         {/* Blurred background content */}
