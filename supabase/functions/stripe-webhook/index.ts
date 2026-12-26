@@ -158,7 +158,15 @@ serve(async (req) => {
       const session = event.data.object as Stripe.Checkout.Session;
       const meta = session.metadata || {};
       if (meta.markus_flow === 'true') {
-        try { await activateMarkusMember(supabaseClient, meta as Record<string, string>, session.id, (session.customer as string) || null); }
+        const nameParts = (session.customer_details?.name || '').trim().split(/\s+/).filter(Boolean);
+        const markusMeta = {
+          ...meta,
+          email: meta.email || session.customer_details?.email || session.customer_email || '',
+          first_name: meta.first_name || nameParts[0] || '',
+          last_name: meta.last_name || nameParts.slice(1).join(' ') || '',
+          phone: meta.phone || session.customer_details?.phone || '',
+        } as Record<string, string>;
+        try { await activateMarkusMember(supabaseClient, markusMeta, session.id, (session.customer as string) || null); }
         catch (e) { logStep("Markus activation failed", { error: e instanceof Error ? e.message : String(e) }); }
       }
       // TruHeirs software-only subscription: turn access back on, software only

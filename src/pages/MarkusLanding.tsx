@@ -48,19 +48,19 @@ const PAINS = [
 ]
 
 const STEPS = [
-  { n: '01', title: 'Pick your plan', body: 'Choose Plus or Pro with monthly or annual billing. For hands-on help, apply for Private and book a call.' },
-  { n: '02', title: 'Get your login', body: 'After checkout, sign in with your email and a 6-digit code. Private starts with an application call.' },
+  { n: '01', title: 'Pick your plan', body: 'Choose Plus or Pro with monthly or annual billing. For hands-on help, apply for Invite Only and book a call.' },
+  { n: '02', title: 'Get your login', body: 'After checkout, sign in with your email and a 6-digit code. Invite Only starts with an application call.' },
   { n: '03', title: 'Map and ask', body: 'Add your assets, upload your documents and start asking Markus anything.' },
 ]
 
 const FAQS = [
   { q: 'What is Markus AI exactly?', a: 'Markus AI is a digital AI clone of Markus Turner. It is trained on how he teaches and thinks, so you get his way of protecting family wealth by text, any time. Pro also includes 60 minutes of AI voice calls per month. Want to talk to the real Markus?', link: { href: MARKUS_PRIVATE_URL, label: 'Book a call with him here.' } },
   { q: 'What is the difference between Plus and Pro?', a: 'Plus is $297 per month or $2,970 per year for 1 person, with text chat, a net worth dashboard, an exposure check, a private document vault, community and the iPhone app. Pro is $497 per month or $4,970 per year, with everything in Plus, up to 5 family members, trust and company tracking, 60 minutes of AI voice per month, Books, advisor access, and a family tree and calendar. Annual billing includes 2 months free.' },
-  { q: 'How do I join Private?', a: 'Private is for families who want hands-on help from Markus and his team. Apply, then book a call to see if it is a fit. The call is where you discuss your family and the help you need.', link: { href: MARKUS_PRIVATE_URL, label: 'Apply Now.' } },
+  { q: 'How do I join Invite Only?', a: 'Invite Only is for families who want hands-on help from Markus and his team. Apply, then book a call to see if it is a fit. The call is where you discuss your family and the help you need.', link: { href: MARKUS_PRIVATE_URL, label: 'Apply Now.' } },
   { q: 'Does this include setting up my private trust?', a: 'No. Markus AI is your always-on family office and advisor. Done-with-you private trust setup is part of The Private Estate Accelerator, The Trust Vault and the VIP Weekend.' },
   { q: 'Who is Markus AI built for?', a: 'Families who own real assets, like property, businesses and investments, and want to protect them and pass them down the right way.' },
   { q: 'Is my information private?', a: 'Yes. Your chats, notes and documents are tied to your own account and are not shared with other members.' },
-  { q: 'How fast can I start?', a: 'Plus and Pro begin after checkout, with sign-in using your email and a 6-digit code. Private begins with an application and a call to see if it is a fit.' },
+  { q: 'How fast can I start?', a: 'Plus and Pro begin after checkout, with sign-in using your email and a 6-digit code. Invite Only begins with an application and a call to see if it is a fit.' },
 ]
 
 const DISCLAIMERS = [

@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
-import { markusSessionParams } from "./markus-checkout.ts";
-import { parseMarkusCheckout } from "./markus-checkout-validation.ts";
+import { markusDirectSessionParams, markusSessionParams } from "./markus-checkout.ts";
+import { parseMarkusCheckout, parseMarkusDirectCheckout } from "./markus-checkout-validation.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { ghlUpsertContact, ghlAddNote } from "../_shared/ghl.ts";
 import { MARKUS_CHECKOUT_PLANS } from "../_shared/markus-offer.ts";
@@ -19,6 +19,17 @@ serve(async (req) => {
   try {
     const body = await req.json();
     if (body?.flow === "markus") {
+      if (body?.direct === true) {
+        const parsed = parseMarkusDirectCheckout(body);
+        if (!parsed.success) return new Response(JSON.stringify({ error: "Choose a valid plan.", fields: parsed.error.flatten().fieldErrors }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        const input = parsed.data;
+        const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", { apiVersion: "2025-08-27.basil" });
+        const expected = MARKUS_CHECKOUT_PLANS[input.plan];
+        const price = await stripe.prices.retrieve(expected.priceId);
+        if (!price.active || !price.livemode || price.currency !== "usd" || price.unit_amount !== expected.amount || price.recurring?.interval !== expected.interval || price.recurring?.interval_count !== 1) throw new Error("This plan is unavailable. Please try again later.");
+        const session = await stripe.checkout.sessions.create(markusDirectSessionParams(input));
+        return new Response(JSON.stringify({ url: session.url }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       const parsed = parseMarkusCheckout(body);
       if (!parsed.success) return new Response(JSON.stringify({ error: "Check your name, email, phone and plan.", fields: parsed.error.flatten().fieldErrors }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       const input = parsed.data;

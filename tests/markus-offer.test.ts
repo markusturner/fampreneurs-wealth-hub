@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MARKUS_OFFER, offerPlan, offerPrice, parseOfferPlan } from '../src/lib/markus-offer'
+import { MARKUS_COMPARISON, MARKUS_INVITE_ONLY, MARKUS_OFFER, offerPlan, offerPrice, parseOfferPlan } from '../src/lib/markus-offer'
 
 describe('new Markus sales offer', () => {
   it('Plus is 297 monthly and 2970 yearly, two months free', () => {
@@ -21,5 +21,10 @@ describe('new Markus sales offer', () => {
   it('never interprets an unknown plan as a legacy high-price checkout', () => {
     expect(parseOfferPlan('annual')).toEqual({ tier: 'plus', billing: 'monthly' })
     expect(parseOfferPlan('private')).toEqual({ tier: 'plus', billing: 'monthly' })
+  })
+  it('names the application tier Invite Only and uses included comparison checkmarks', () => {
+    expect(MARKUS_INVITE_ONLY.name).toBe('Invite Only')
+    expect(MARKUS_INVITE_ONLY.features.length).toBeGreaterThan(0)
+    expect(MARKUS_COMPARISON.flat()).not.toContain('Discussed on your call')
   })
 })

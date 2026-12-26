@@ -1,13 +1,45 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { Check, Minus } from 'lucide-react'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { Button } from '@/components/ui/button'
-import { MARKUS_COMPARISON, MARKUS_OFFER, MARKUS_PRIVATE_URL, offerPlan, offerPrice, type MarkusBilling, type MarkusTier } from '@/lib/markus-offer'
+import { useToast } from '@/hooks/use-toast'
+import { supabase } from '@/integrations/supabase/client'
+import { MARKUS_COMPARISON, MARKUS_INVITE_ONLY, MARKUS_OFFER, MARKUS_PRIVATE_URL, offerPlan, offerPrice, type MarkusBilling, type MarkusTier } from '@/lib/markus-offer'
 
 const gold = 'bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground'
 function JoinButton({ tier, billing }: { tier: MarkusTier | 'private'; billing: MarkusBilling }) {
-  return <Button asChild size="lg" className={`w-full h-12 ${tier === 'pro' ? gold : 'bg-foreground text-background hover:bg-accent hover:text-accent-foreground'}`}>
-    {tier === 'private' ? <a href={MARKUS_PRIVATE_URL} target="_blank" rel="noopener noreferrer">Apply Now</a> : <Link to={`/markusturnerai/checkout?plan=${offerPlan(tier, billing)}`}>Start {MARKUS_OFFER[tier].name}</Link>}
+  const [submitting, setSubmitting] = useState(false)
+  const { toast } = useToast()
+
+  if (tier === 'private') return <Button asChild size="lg" className="w-full h-12 bg-foreground text-background hover:bg-accent hover:text-accent-foreground">
+    <a href={MARKUS_PRIVATE_URL} target="_blank" rel="noopener noreferrer">Apply Now</a>
+  </Button>
+
+  const startCheckout = async () => {
+    if (submitting) return
+    setSubmitting(true)
+    try {
+      const { data, error } = await supabase.functions.invoke('signup-create-checkout', { body: { flow: 'markus', direct: true, plan: offerPlan(tier, billing) } })
+      if (error) {
+        let message = error.message
+        if (error instanceof FunctionsHttpError) {
+          const details = await error.context.json().catch(() => null)
+          message = details?.error || message
+        }
+        throw new Error(message)
+      }
+      if (!data?.url) throw new Error('Secure checkout is unavailable. Please try again.')
+      const url = new URL(data.url)
+      if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('Secure checkout is unavailable. Please try again.')
+      window.location.assign(url.href)
+    } catch (error) {
+      toast({ title: 'Could not open Stripe', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' })
+      setSubmitting(false)
+    }
+  }
+
+  return <Button type="button" size="lg" disabled={submitting} aria-busy={submitting} onClick={startCheckout} className={`w-full h-12 ${tier === 'pro' ? gold : 'bg-foreground text-background hover:bg-accent hover:text-accent-foreground'}`}>
+    {submitting ? 'Opening Stripe...' : `Start ${MARKUS_OFFER[tier].name}`}
   </Button>
 }
 function Cell({ value }: { value: string | boolean }) {
@@ -17,7 +49,7 @@ function Cell({ value }: { value: string | boolean }) {
 export default function MarkusOffer() {
   const [billing, setBilling] = useState<MarkusBilling>('monthly')
   const [mobilePlan, setMobilePlan] = useState(2)
-  const columns = ['Generic AI', 'Plus', 'Pro', 'Private']
+  const columns = ['Generic AI', 'Plus', 'Pro', 'Invite Only']
   return <section id="plans" className="relative border-t border-border/60 py-24">
     <div className="mx-auto max-w-6xl px-6">
       <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-secondary">Membership</p>
@@ -38,18 +70,18 @@ export default function MarkusOffer() {
           <ul className="mb-8 mt-6 flex-1 space-y-3 text-sm text-muted-foreground">{MARKUS_OFFER[tier].features.map(feature => <li key={feature} className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />{feature}</li>)}</ul>
           <JoinButton tier={tier} billing={billing} />
         </article>)}
-        <article aria-label="Private plan" className="flex flex-col rounded-3xl border border-border bg-card/50 p-6 sm:p-8">
+        <article aria-label="Invite Only plan" className="flex flex-col rounded-3xl border border-border bg-card/50 p-6 sm:p-8">
           <span className="mb-4 w-fit rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">By application</span>
-          <h3 className="font-montserrat text-xl font-bold">Private</h3>
-          <p className="mt-5 font-montserrat text-2xl font-semibold leading-snug">Work directly with Markus and his team.</p>
-          <p className="mb-8 mt-6 flex-1 text-sm leading-relaxed text-muted-foreground">For families who want hands-on help. Apply, then book a call to see if it is a fit.</p>
+          <h3 className="font-montserrat text-xl font-bold">{MARKUS_INVITE_ONLY.name}</h3>
+          <p className="mt-5 font-montserrat text-2xl font-semibold leading-snug">{MARKUS_INVITE_ONLY.line}</p>
+          <ul className="mb-8 mt-6 flex-1 space-y-3 text-sm text-muted-foreground">{MARKUS_INVITE_ONLY.features.map(feature => <li key={feature} className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />{feature}</li>)}</ul>
           <JoinButton tier="private" billing={billing} />
         </article>
       </div>
       <h2 className="mb-7 mt-16 text-center font-montserrat text-2xl font-bold sm:text-3xl">Why not just use a generic AI?</h2>
       <div className="hidden max-h-[650px] overflow-y-auto rounded-2xl border border-border md:block">
         <table className="w-full table-fixed text-sm">
-          <caption className="sr-only">Compare Generic AI, Plus, Pro and Private</caption>
+          <caption className="sr-only">Compare Generic AI, Plus, Pro and Invite Only</caption>
           <thead className="sticky top-0 z-10 bg-background"><tr><th scope="col" className="w-[28%] p-5 text-left">Feature</th>{columns.map(name => <th key={name} scope="col" className={`p-5 ${name === 'Pro' ? 'bg-secondary/15 text-secondary' : ''}`}>{name}</th>)}</tr></thead>
           <tbody>{MARKUS_COMPARISON.map(row => <tr key={row[0]} className="border-t border-border"><th scope="row" className="p-4 text-left font-medium">{row[0]}</th>{row.slice(1).map((value, i) => <td key={i} className={`p-4 text-center text-muted-foreground ${i === 2 ? 'bg-secondary/10' : ''}`}><Cell value={value} /></td>)}</tr>)}</tbody>
           <tfoot><tr className="border-t border-border"><th scope="row" className="p-4 text-left">Get started</th><td />{(['plus', 'pro', 'private'] as const).map(tier => <td key={tier} className={`p-3 ${tier === 'pro' ? 'bg-secondary/10' : ''}`}><JoinButton tier={tier} billing={billing} /></td>)}</tr></tfoot>

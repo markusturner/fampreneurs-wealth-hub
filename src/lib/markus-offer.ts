@@ -17,6 +17,12 @@ export const MARKUS_OFFER = {
   },
 } as const
 
+export const MARKUS_INVITE_ONLY = {
+  name: 'Invite Only',
+  line: 'Work directly with Markus and his team.',
+  features: ['Everything in Pro', "Hands-on help from Markus's team", 'Direct access to Markus and his team', 'Apply, then book a call to see if it is a fit'],
+} as const
+
 export function offerPlan(tier: MarkusTier, billing: MarkusBilling): MarkusOfferPlan { return `${tier}_${billing}` }
 export function parseOfferPlan(value: string | null): { tier: MarkusTier; billing: MarkusBilling } {
   switch (value) {
@@ -33,16 +39,16 @@ export function offerPrice(tier: MarkusTier, billing: MarkusBilling): string {
 export const MARKUS_COMPARISON = [
   ['Answers general money questions', true, true, true, true],
   ['Trained on how Markus teaches', false, true, true, 'Direct access to his team'],
-  ['Built-in net worth dashboard', false, true, true, 'Discussed on your call'],
-  ['Built-in asset exposure check', false, true, true, 'Discussed on your call'],
-  ['Family document vault', false, true, true, 'Discussed on your call'],
-  ['Private member community', false, true, true, 'Discussed on your call'],
+  ['Built-in net worth dashboard', false, true, true, true],
+  ['Built-in asset exposure check', false, true, true, true],
+  ['Family document vault', false, true, true, true],
+  ['Private member community', false, true, true, true],
   ['People included', '1', '1', 'Up to 5', 'Your family'],
-  ["Calls in Markus's AI voice", false, false, '60 min per month', 'Discussed on your call'],
-  ['Trust and company tracking', false, false, true, 'Discussed on your call'],
-  ['Books: banking, reports, taxes', false, false, true, 'Discussed on your call'],
-  ['Advisor access', false, false, true, 'Discussed on your call'],
-  ['Family tree and calendar', false, false, true, 'Discussed on your call'],
+  ["Calls in Markus's AI voice", false, false, '60 min per month', true],
+  ['Trust and company tracking', false, false, true, true],
+  ['Books: banking, reports, taxes', false, false, true, true],
+  ['Advisor access', false, false, true, true],
+  ['Family tree and calendar', false, false, true, true],
   ["Hands-on help from Markus's team", false, false, false, true],
-  ['How to join', 'Not applicable', 'Start Plus button', 'Start Pro button', 'Apply Now button'],
+  ['How to join', 'Not applicable', 'Start Plus button', 'Start Pro button', 'Apply for an invitation'],
 ] as const
