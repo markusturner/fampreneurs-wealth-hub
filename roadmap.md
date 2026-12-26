@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Markus Turner AI three-tier offer
+- [x] Update the comparison to Other family office software with cautious wording; desktop/phone tabs and pricing checks and five offer tests passed
 - [x] Part 1: Replace sales-page cards, add billing toggle/comparison, and update features/FAQ/checkout presentation
 - [x] Rename the application tier to Invite Only, add matching checklist/comparison checkmarks, and send Plus/Pro directly to Stripe; 27 tests and desktop/phone checks pass, one unpaid live session expired
 - [x] Part 1: Create four live prices and connect checkout; Stripe verified $297/$2,970 Plus and $497/$4,970 Pro in unpaid sessions, all four expired without payment

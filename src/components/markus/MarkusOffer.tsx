@@ -49,7 +49,7 @@ function Cell({ value }: { value: string | boolean }) {
 export default function MarkusOffer() {
   const [billing, setBilling] = useState<MarkusBilling>('monthly')
   const [mobilePlan, setMobilePlan] = useState(2)
-  const columns = ['Generic AI', 'Plus', 'Pro', 'Invite Only']
+  const columns = ['Other family office software', 'Plus', 'Pro', 'Invite Only']
   return <section id="plans" className="relative border-t border-border/60 py-24">
     <div className="mx-auto max-w-6xl px-6">
       <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-secondary">Membership</p>
@@ -78,10 +78,11 @@ export default function MarkusOffer() {
           <JoinButton tier="private" billing={billing} />
         </article>
       </div>
-      <h2 className="mb-7 mt-16 text-center font-montserrat text-2xl font-bold sm:text-3xl">Why not just use a generic AI?</h2>
+      <h2 className="mt-16 text-center font-montserrat text-2xl font-bold sm:text-3xl">How does Markus AI compare?</h2>
+      <p className="mx-auto mb-7 mt-3 max-w-2xl text-center text-sm text-muted-foreground">Other family office software varies by provider and plan. This is a category comparison, not a review of specific products.</p>
       <div className="hidden max-h-[650px] overflow-y-auto rounded-2xl border border-border md:block">
         <table className="w-full table-fixed text-sm">
-          <caption className="sr-only">Compare Generic AI, Plus, Pro and Invite Only</caption>
+          <caption className="sr-only">Compare Other family office software, Plus, Pro and Invite Only</caption>
           <thead className="sticky top-0 z-10 bg-background"><tr><th scope="col" className="w-[28%] p-5 text-left">Feature</th>{columns.map(name => <th key={name} scope="col" className={`p-5 ${name === 'Pro' ? 'bg-secondary/15 text-secondary' : ''}`}>{name}</th>)}</tr></thead>
           <tbody>{MARKUS_COMPARISON.map(row => <tr key={row[0]} className="border-t border-border"><th scope="row" className="p-4 text-left font-medium">{row[0]}</th>{row.slice(1).map((value, i) => <td key={i} className={`p-4 text-center text-muted-foreground ${i === 2 ? 'bg-secondary/10' : ''}`}><Cell value={value} /></td>)}</tr>)}</tbody>
           <tfoot><tr className="border-t border-border"><th scope="row" className="p-4 text-left">Get started</th><td />{(['plus', 'pro', 'private'] as const).map(tier => <td key={tier} className={`p-3 ${tier === 'pro' ? 'bg-secondary/10' : ''}`}><JoinButton tier={tier} billing={billing} /></td>)}</tr></tfoot>
