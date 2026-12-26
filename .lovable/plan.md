@@ -1,29 +1,32 @@
-# Decide whether TruHeirs needs a Chrome extension
+# Compare Markus AI with other family office software
 
-## Goal
-Find a useful member need before committing to an extension. Do not create extension code or change the app during this validation step.
+## Scope
+Update only the comparison section on `/markusturnerai`. Keep the Chrome extension on hold.
 
-## 1. Ask a few members
-The owner can send this question to five members:
+## Comparison wording
+- Replace “Generic AI” with “Other family office software”.
+- Replace “Why not just use a generic AI?” with “How does Markus AI compare?”
+- Replace “Answers general money questions” with “Built-in AI guidance” to make the first row relevant to software rather than general chat.
+- Keep the remaining feature rows and the Plus, Pro, and Invite Only values unchanged.
+- Use “Varies by provider” in the other-software column rather than carrying over the Generic AI checkmarks, missing-feature marks, or one-person limit.
+- Use “Contact provider” for that column’s “How to join” row.
+- Add this short note beneath the heading: “Other family office software varies by provider and plan. This is a category comparison, not a review of specific products.”
 
-“When you’re reading something online about your family’s finances or trusts, would you use a button to ask Markus to explain selected text without leaving that website? What’s one example where that would help?”
+## Presentation
+Keep the existing table style, checkmarks for Markus memberships, Pro highlighting, and phone comparison tabs. Let the longer other-software label wrap cleanly without shrinking the whole table or creating horizontal page scrolling.
 
-Do not send messages automatically. Collect concrete examples, not just general interest.
+## Preserve
+Do not change pricing cards, prices, billing choices, Stripe checkout, the application link, membership access, the main headline, video, footer, or disclaimers. Do not add competitor names, competitor prices, or unsupported claims.
 
-## 2. Choose based on their answers
-- If members describe recurring examples, propose a small “Ask Markus” extension.
-- If their main need is remembering useful information, consider saving selected text and its source link to the Knowledge Base instead.
-- If there is no clear need, defer the extension and keep the focus on TruHeirs.
+## Technical details
+The current comparison rows are in `src/lib/markus-offer.ts`. The heading, column names, desktop caption, and phone tabs are in `src/components/markus/MarkusOffer.tsx`.
 
-## 3. Define a first version only if justified
-The initial concept would let a member select text, deliberately share it with Markus, and read an explanation. Saving information would be optional and require a separate choice.
+Update those presentation values only. The current cell renderer supports text, so “Varies by provider” does not need a new data model or service change.
 
-Avoid automatically reading browsing history, collecting whole pages, accessing financial accounts, or changing membership access.
-
-## Technical details for a later implementation plan
-Before proposing implementation, inspect the existing Markus chat, Knowledge Base, sign-in, and access rules. Confirm how an extension can safely reuse them and which permissions are necessary.
-
-Use Chrome Manifest V3. Public installation would require Chrome Web Store publishing. Define testing, account isolation, permission disclosures, and publishing steps in a separate implementation plan after the owner approves a useful scope.
-
-## Completion
-This validation step is complete when the owner has member examples and decides to proceed or defer. No extension development is approved by this plan.
+## Checks
+- Check desktop and phone views for the new heading, column label, and explanatory note.
+- Confirm the old Generic AI wording is gone from this section, including its accessible caption.
+- Confirm other-software cells do not imply verified missing features.
+- Check all phone comparison tabs and keyboard navigation with the longer label.
+- Confirm monthly and annual prices and the existing checkout/application actions remain unchanged.
+- Read the build results after implementation and run the existing offer tests.
