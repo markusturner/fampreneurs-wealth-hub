@@ -25,6 +25,8 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
+import { supabase } from '@/integrations/supabase/client'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import MarkusOffer from '@/components/markus/MarkusOffer'
 import { MARKUS_OFFER, MARKUS_PRIVATE_URL, offerPlan, offerPrice, parseOfferPlan, type MarkusOfferPlan } from '@/lib/markus-offer'
 
@@ -248,12 +250,31 @@ export function MarkusCheckout() {
   const [plan, setPlan] = useState<MarkusOfferPlan>(offerPlan(initial.tier, initial.billing))
   const selected = parseOfferPlan(plan)
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', assetRange: '', biggestConcern: '' })
+  const [submitting, setSubmitting] = useState(false)
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.assetRange) { toast({ title: 'Pick your asset range', variant: 'destructive' }); return }
-    toast({ title: 'Checkout is not ready yet', description: 'New plan payments are paused until Stripe test-mode checks are complete.' })
+    if (submitting) return
+    setSubmitting(true)
+    try {
+      const { data, error } = await supabase.functions.invoke('signup-create-checkout', { body: { flow: 'markus', plan, ...form } })
+      if (error) {
+        let message = error.message
+        if (error instanceof FunctionsHttpError) {
+          const details = await error.context.json().catch(() => null)
+          message = details?.error || message
+        }
+        throw new Error(message)
+      }
+      const url = new URL(data?.url)
+      if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('Secure checkout is unavailable. Please try again.')
+      window.location.assign(url.href)
+    } catch (error) {
+      toast({ title: 'Could not open payment', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' })
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -286,10 +307,10 @@ export function MarkusCheckout() {
             </div>
           </div>
           <div><Label htmlFor="bc">What is your biggest concern about protecting your family's wealth?</Label><Textarea id="bc" required maxLength={1000} rows={3} value={form.biggestConcern} onChange={set('biggestConcern')} /></div>
-          <Button type="submit" disabled className="w-full bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground">
-            Continue to payment ({offerPrice(selected.tier, selected.billing)} {selected.billing === 'annual' ? 'per year' : 'per month'})
+          <Button type="submit" disabled={submitting} className="w-full bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground">
+            {submitting ? 'Opening secure payment...' : `Continue to payment (${offerPrice(selected.tier, selected.billing)} ${selected.billing === 'annual' ? 'per year' : 'per month'})`}
           </Button>
-          <p role="status" className="text-center text-sm text-muted-foreground">New plan payments are paused while Stripe test-mode checkout is verified. No payment will be taken.</p>
+          <p className="text-center text-sm text-muted-foreground">Secure payment through Stripe. Your plan renews {selected.billing === 'annual' ? 'annually' : 'monthly'} until canceled.</p>
         </form>
       </main>
     </Shell>
