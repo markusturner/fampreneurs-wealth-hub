@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Markus Turner AI three-tier offer
+- [x] Expand Books benefits into bookkeeping, reconciliation guidance, financial reporting and tax strategy; desktop/phone checks and five offer tests passed
+- [x] Switch the comparison to General AI with fair, concrete differences; questions row includes General AI, desktop/phone checks passed
+
 - [x] Replace vague comparison cells with concrete unnamed software-only tasks; desktop/phone tabs and pricing checks and five offer tests passed
 - [x] Update the comparison to Other family office software with cautious wording; desktop/phone tabs and pricing checks and five offer tests passed
 - [x] Part 1: Replace sales-page cards, add billing toggle/comparison, and update features/FAQ/checkout presentation
