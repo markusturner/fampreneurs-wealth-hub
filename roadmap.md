@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Markus Turner AI three-tier offer
+- [x] Use only symbols/numbers for General AI and shorten the four Books comparison labels; desktop/phone one-line checks and five offer tests passed
 - [x] Expand Books benefits into bookkeeping, reconciliation guidance, financial reporting and tax strategy; desktop/phone checks and five offer tests passed
 - [x] Switch the comparison to General AI with fair, concrete differences; questions row includes General AI, desktop/phone checks passed
 
