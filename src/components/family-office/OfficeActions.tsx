@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { ActionChecklistItem } from './ActionChecklistItem'
 import { useAuth } from '@/contexts/AuthContext'
+import { useMarkusPlan } from '@/hooks/useMarkusPlan'
 import {
   ACTIONS_UPDATED_EVENT,
   buildUnifiedActions,
@@ -25,6 +26,7 @@ import { COMMUNITY_OPTIONS, communityAccess } from '@/lib/software-navigation'
 
 export function OfficeActions() {
   const { user, profile } = useAuth()
+  const markusPlan = useMarkusPlan()
   const { subscriptionStatus } = useSubscription()
   const { isAdminOrOwner } = useIsAdminOrOwner()
   // Members are sent to their own community; owners, admins and Markus AI members keep the default step.
@@ -53,6 +55,7 @@ export function OfficeActions() {
     doneMap,
     legacyGettingStartedDone: legacyDone,
     community: memberCommunity,
+    markusPlan,
   })
   const visible = view === 'Done' ? done : todo
   const totalCount = all.length || 1

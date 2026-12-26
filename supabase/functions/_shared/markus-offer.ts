@@ -14,3 +14,13 @@ export function markusPaidPlanLabel(plan: string): string {
   if (Object.hasOwn(MARKUS_CHECKOUT_PLANS, plan)) return MARKUS_CHECKOUT_PLANS[plan as keyof typeof MARKUS_CHECKOUT_PLANS].label;
   return plan === "annual" ? "Markus AI Annual ($8,997/yr)" : "Markus AI Monthly ($1,000/mo)";
 }
+
+// What the member's account records. The older single plan stays "Markus AI" and keeps its access.
+export function markusSubscriptionTier(plan: string): "Markus AI Plus" | "Markus AI Pro" | "Markus AI" {
+  if (!Object.hasOwn(MARKUS_CHECKOUT_PLANS, plan)) return "Markus AI";
+  return MARKUS_CHECKOUT_PLANS[plan as keyof typeof MARKUS_CHECKOUT_PLANS].tier === "plus" ? "Markus AI Plus" : "Markus AI Pro";
+}
+export function markusTierForPrice(priceId?: string | null): "Markus AI Plus" | "Markus AI Pro" | null {
+  const plan = Object.values(MARKUS_CHECKOUT_PLANS).find((p) => p.priceId === priceId);
+  return plan ? (plan.tier === "plus" ? "Markus AI Plus" : "Markus AI Pro") : null;
+}

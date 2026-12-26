@@ -3,7 +3,7 @@ import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { Resend } from "npm:resend@2.0.0";
 import { ghlAddTags, ghlAddNote } from "../_shared/ghl.ts";
-import { markusBillingPeriod, markusPaidPlanLabel } from "../_shared/markus-offer.ts";
+import { markusBillingPeriod, markusPaidPlanLabel, markusSubscriptionTier, markusTierForPrice } from "../_shared/markus-offer.ts";
 
 const MARKUS_PROGRAM = "Markus AI";
 
@@ -55,7 +55,7 @@ async function activateMarkusMember(db: any, meta: Record<string, string>, sessi
     const { data: gm } = await db.from("group_memberships").select("id").eq("user_id", userId).eq("group_id", group.id).maybeSingle();
     if (!gm) await db.from("group_memberships").insert({ user_id: userId, group_id: group.id });
   }
-  await db.from("subscribers").upsert({ email, user_id: userId, stripe_customer_id: customerId, subscribed: true, subscription_tier: "Markus AI", subscription_period: markusBillingPeriod(meta.plan), updated_at: new Date().toISOString() }, { onConflict: "email" });
+  await db.from("subscribers").upsert({ email, user_id: userId, stripe_customer_id: customerId, subscribed: true, subscription_tier: markusSubscriptionTier(meta.plan), subscription_period: markusBillingPeriod(meta.plan), updated_at: new Date().toISOString() }, { onConflict: "email" });
   if (meta.lead_id) await db.from("markus_leads").update({ paid_at: new Date().toISOString(), user_id: userId, stripe_session_id: sessionId }).eq("id", meta.lead_id);
   if (meta.ghl_contact_id) {
     await ghlAddTags(meta.ghl_contact_id, ["markusai-paid"]);
@@ -289,7 +289,9 @@ serve(async (req) => {
       if ((subscription.metadata as any)?.markus_flow === 'true') {
         const live = event.type !== 'customer.subscription.deleted' && ['active', 'trialing'].includes(subscription.status);
         await supabaseClient.from('profiles').update({ truheirs_access: live }).eq('user_id', profile.user_id);
-        await supabaseClient.from('subscribers').update({ subscribed: live, updated_at: new Date().toISOString() }).eq('email', email);
+        // Keep the stored plan in step with the price the member pays, so an upgrade or downgrade changes access.
+        const paidTier = markusTierForPrice(subscription.items?.data?.[0]?.price?.id);
+        await supabaseClient.from('subscribers').update({ subscribed: live, ...(paidTier ? { subscription_tier: paidTier } : {}), updated_at: new Date().toISOString() }).eq('email', email);
         logStep("Markus subscription updated", { email, live });
         return new Response("OK", { status: 200 });
       }

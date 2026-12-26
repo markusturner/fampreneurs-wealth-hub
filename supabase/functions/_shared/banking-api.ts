@@ -1,3 +1,4 @@
+import { markusPlanTier, MARKUS_PRO_ONLY_MESSAGE } from "./markus-plan.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.51.0'
 import { z } from 'https://esm.sh/zod@3.22.4'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2.120.0/cors'
@@ -54,6 +55,7 @@ export async function handleBanking(req:Request,raw:unknown):Promise<Response>{
  const url=Deno.env.get('SUPABASE_URL'),key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');if(!url||!key)return json({error:'Banking is not configured.'},503)
  const db=createClient(url,key)
  const {data:{user},error:authError}=await db.auth.getUser(auth.slice(7));if(authError||!user)return json({error:'Sign in again to connect your accounts.'},401)
+ if(await markusPlanTier(db,user.id)==='plus')return json({error:MARKUS_PRO_ONLY_MESSAGE,code:'markus_pro_only'},403)
  const parsed=bodySchema.safeParse(raw);if(!parsed.success)return json({error:'Check your connection details and try again.'},400)
  const body=parsed.data
  try {

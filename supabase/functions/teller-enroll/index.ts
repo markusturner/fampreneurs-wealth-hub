@@ -1,3 +1,4 @@
+import { markusPlanTier, MARKUS_PRO_ONLY_MESSAGE } from "../_shared/markus-plan.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
@@ -30,6 +31,12 @@ serve(async (req: Request) => {
     if (userError || !user) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    if (await markusPlanTier(sb, user.id) === 'plus') {
+      return new Response(JSON.stringify({ error: MARKUS_PRO_ONLY_MESSAGE, code: 'markus_pro_only' }), {
+        status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }

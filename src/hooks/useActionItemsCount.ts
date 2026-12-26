@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
+import { useMarkusPlan } from '@/hooks/useMarkusPlan'
 import { useDfoDemo } from '@/lib/dfo-demo'
 import { invokeAuthenticatedFunction } from '@/lib/authenticated-function'
 import {
@@ -15,6 +16,9 @@ const ALERT_STORAGE_PREFIX = 'truheirs-action-alert:'
 
 export function useActionItemsCount(enabled = true) {
   const { user, loading: authLoading } = useAuth()
+  const markusPlan = useMarkusPlan()
+  const planRef = useRef(markusPlan)
+  planRef.current = markusPlan
   const demo = useDfoDemo()
   const [count, setCount] = useState(0)
   const [topItems, setTopItems] = useState<UnifiedActionItem[]>([])
@@ -47,6 +51,7 @@ export function useActionItemsCount(enabled = true) {
         records,
         doneMap,
         legacyGettingStartedDone: readLegacyGettingStartedDone(user.id),
+        markusPlan: planRef.current,
       })
       setCount(result.badgeCount)
       setTopItems(result.todo)

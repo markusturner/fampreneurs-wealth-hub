@@ -79,8 +79,8 @@ export default function MarkusOffer() {
         </article>
       </div>
       <h2 className="mt-16 text-center font-montserrat text-2xl font-bold sm:text-3xl">How does Markus AI compare?</h2>
-      <p className="mx-auto mb-7 mt-3 max-w-2xl text-center text-sm text-muted-foreground">General AI can answer trust and money questions, analyze files and offer voice conversations. Markus AI brings Markus's teaching method, your family office records and member support together in one place.</p>
-      <p className="mx-auto mb-7 max-w-2xl text-center text-xs text-muted-foreground">General AI checkmarks reflect capabilities available in some AI tools, not every service or plan. Bookkeeping, reconciliation, reporting and tax strategy include AI guidance and analysis. Voice guidance does not automatically reconcile accounts. Tax guidance does not replace your CPA.</p>
+      <p className="mx-auto mb-7 mt-3 max-w-2xl text-center text-sm text-muted-foreground">General AI can answer trust and money questions, but it does not hold your records or run your family office. Markus AI brings Markus's teaching method, your family office records and member support together in one place.</p>
+      <p className="mx-auto mb-7 max-w-2xl text-center text-xs text-muted-foreground">Bookkeeping, reconciliation, reporting and tax strategy include AI guidance and analysis. Voice guidance does not automatically reconcile accounts. Tax guidance does not replace your CPA.</p>
       <div className="hidden max-h-[650px] overflow-y-auto rounded-2xl border border-border md:block">
         <table className="w-full table-fixed text-sm">
           <caption className="sr-only">Compare General AI, Plus, Pro and Invite Only</caption>

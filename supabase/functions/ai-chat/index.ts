@@ -1,3 +1,4 @@
+import { markusPlanTier, MARKUS_PRO_ONLY_MESSAGE } from "../_shared/markus-plan.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.51.0';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
@@ -657,7 +658,11 @@ serve(async (req) => {
         (globalThis as any).EdgeRuntime?.waitUntil?.(run);
       }
     } catch (e) { console.error('Knowledge schedule check failed', e); }
-    if (body?.mode === 'voice_session') return await handleVoiceSession(supabase, user.id, body);
+    if (body?.mode === 'voice_session') {
+      // Voice calls are a Pro feature; Plus members get text only.
+      if (await markusPlanTier(supabase, user.id) === 'plus') return new Response(JSON.stringify({ error: MARKUS_PRO_ONLY_MESSAGE, code: 'markus_pro_only' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      return await handleVoiceSession(supabase, user.id, body);
+    }
     const validation = RequestSchema.safeParse(body);
     
     if (!validation.success) {

@@ -427,7 +427,7 @@ Deno.serve(async (req) => {
     }
 
     // Markus AI yearly value: annual plan $8,997, monthly plan $1,000 x 12.
-    const { data: markusSubs } = await supabase.from('subscribers').select('user_id, subscription_period').eq('subscription_tier', 'Markus AI')
+    const { data: markusSubs } = await supabase.from('subscribers').select('user_id, subscription_period').ilike('subscription_tier', 'Markus AI%')
     const markusPeriod = new Map((markusSubs ?? []).map((r: any) => [r.user_id, r.subscription_period]))
 
     const results: ClientScore[] = []

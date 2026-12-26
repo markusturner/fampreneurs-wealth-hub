@@ -14,6 +14,9 @@ import { NotificationBell } from "@/components/dashboard/notification-bell"
 import { FamilyToggleBar } from "./FamilyToggleBar"
 import { WebPushPrompt } from "@/components/dashboard/web-push-prompt"
 import { isMarkusMemberProgram, markusPathAllowed } from "@/lib/markus-member"
+import { markusPlusPathAllowed } from "@/lib/markus-plan"
+import { useMarkusPlan } from "@/hooks/useMarkusPlan"
+import { MarkusUpgradeNotice } from "@/components/markus/MarkusUpgradeNotice"
 import { MARKUS_ONBOARDING_PATH, markusOnboardedKey } from "@/lib/markus-onboarding"
 import { canCheckMemberSetup } from '@/lib/onboarding-status'
 
@@ -74,6 +77,9 @@ export function AppLayout({ children }: AppLayoutProps) {
   // VIP Weekend clients get Digital Family Office only (no community or content)
   const isVipWeekend = /vip weekend/i.test(p?.program_name || '')
   const isMarkusMember = isMarkusMemberProgram(p?.program_name) && !isAdminOrOwner && !isOwner
+  const markusPlan = useMarkusPlan()
+  // Plus members see an upgrade screen on Pro-only pages; the server and database enforce the same limits.
+  const plusLocked = isMarkusMember && markusPlan === 'plus' && !markusPlusPathAllowed(location.pathname, location.search)
   const softwareOnly = (p?.software_only === true || isVipWeekend) && !isAdminOrOwner && !isOwner && !isMarkusMember
   useEffect(() => {
     if (isMarkusMember && !markusPathAllowed(location.pathname, location.search)) navigate('/dashboard', { replace: true })
@@ -219,7 +225,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               <FamilyToggleBar />
             </div>
           )}
-          {isTruHeirsRoute && !hasTruHeirsAccess ? (
+          {plusLocked ? <MarkusUpgradeNotice /> : isTruHeirsRoute && !hasTruHeirsAccess ? (
             <LockedPageOverlay locked={true} programFilter="fbu" title="Unlock TruHeirs">
               {children}
             </LockedPageOverlay>

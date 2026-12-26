@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Markus Turner AI three-tier offer
+- [x] General AI column: checkmark only for answering questions
+- [x] Part 2: record Plus or Pro on purchase and lock Pro features for Plus in pages, server and database
+- [ ] Part 2: 60 voice minutes per month cap for Pro (needs call-length tracking); Constitution and Handoff Apply link for new plans
 - [x] Use only symbols/numbers for General AI and shorten the four Books comparison labels; desktop/phone one-line checks and five offer tests passed
 - [x] Expand Books benefits into bookkeeping, reconciliation guidance, financial reporting and tax strategy; desktop/phone checks and five offer tests passed
 - [x] Switch the comparison to General AI with fair, concrete differences; questions row includes General AI, desktop/phone checks passed

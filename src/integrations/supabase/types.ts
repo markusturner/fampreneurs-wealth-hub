@@ -7553,6 +7553,7 @@ export type Database = {
         }
         Returns: string
       }
+      markus_plan_tier: { Args: { p_user: string }; Returns: string }
       mask_sensitive_data: {
         Args: { p_data: string; p_masking_type?: string }
         Returns: string

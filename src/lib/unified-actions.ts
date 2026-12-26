@@ -1,5 +1,6 @@
 import { officeActions, type OfficeAction } from '@/lib/family-office'
 import { MARKUS_GETTING_STARTED_STEPS } from '@/lib/markus-member'
+import { PLUS_HIDDEN_STEPS, type MarkusPlanTier } from '@/lib/markus-plan'
 import type { BankingAccount, BankingRecord, BankingTransaction } from '@/lib/banking'
 
 export const MAX_PRIORITY_ACTIONS = 5
@@ -41,6 +42,7 @@ export function buildUnifiedActions(params: {
   legacyGettingStartedDone?: string[]
   now?: Date
   community?: { label: string; href: string }
+  markusPlan?: MarkusPlanTier | null
 }): {
   all: UnifiedActionItem[]
   todo: UnifiedActionItem[]
@@ -52,7 +54,7 @@ export function buildUnifiedActions(params: {
   const legacyDone = new Set(params.legacyGettingStartedDone || [])
 
   // Merge Getting Started and Family Office actions into one unified list (deduping overlapping course step).
-  const gettingStartedItems: UnifiedActionItem[] = MARKUS_GETTING_STARTED_STEPS.map((step) => {
+  const gettingStartedItems: UnifiedActionItem[] = MARKUS_GETTING_STARTED_STEPS.filter((step) => params.markusPlan !== 'plus' || !PLUS_HIDDEN_STEPS.includes(step.key)).map((step) => {
     const id = `gs:${step.key}`
     return {
       id,
