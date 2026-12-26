@@ -4,6 +4,8 @@
 - [x] Part 1: Replace sales-page cards, add billing toggle/comparison, and update features/FAQ/checkout presentation
 - [ ] Part 1: Create four Stripe prices and test checkout first; blocked until test-mode Stripe access is available, never replace live credentials
 - [x] Confirm saved store key works: Stripe prices read successfully and return live-mode records; no test-mode key is configured
+- [ ] Resolve test-first requirement: existing key rechecked and works for live billing; await separate test access or explicit approval to set up new live plans without a test-mode run
+- [ ] Deploy and verify server-side checkout pause so older Markus plan links cannot create legacy-price sessions during the offer rollout
 - [x] Verify desktop and phone plan selection, comparison tabs and Private application links; 20 focused pricing/member tests pass, preview build OK
 - [ ] Part 2: Await explicit approval before changing app access; first present current access and intended files/tables
 
