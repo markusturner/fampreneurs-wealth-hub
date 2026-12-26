@@ -1,23 +1,29 @@
-# Email-code entry and unified app navigation
+# Decide whether TruHeirs needs a Chrome extension
 
-## Sign in
-- Replace the main sign-in password field with a two-step email code flow.
-- Send a one-time code only for an existing account, then verify the six-digit code.
-- Keep existing sessions, onboarding checks, invitations, paid activation, and access restrictions unchanged.
+## Goal
+Find a useful member need before committing to an extension. Do not create extension code or change the app during this validation step.
 
-## Welcome
-- Keep the current logo, ambient background, welcome message, program badge, and account utilities.
-- Remove Community, Content, Digital Family Office, Markus AI chat, checklist, and last-used choices.
-- Show one minimal Enter button that opens the main software at `/dashboard`; existing guards still send restricted members to their allowed areas.
-- Preserve the existing phone entry behavior and Markus-only member routing.
+## 1. Ask a few members
+The owner can send this question to five members:
 
-## Main layout
-- Render the existing left sidebar on desktop for non-Markus app pages.
-- Keep the current categories and add the working Community picker above Content.
-- Rename Classroom to Content and point it to the original `/classroom` page.
-- Keep the Markus-specific sidebar and mobile bottom navigation intact.
+“When you’re reading something online about your family’s finances or trusts, would you use a button to ask Markus to explain selected text without leaving that website? What’s one example where that would help?”
 
-## Checks
-- Add focused tests for email-code state and community destination rules.
-- Check desktop and phone rendering, Enter navigation, community switching, and build logs.
-- Real email delivery and signed-in account access will be identified separately if sandbox sign-in is unavailable.
+Do not send messages automatically. Collect concrete examples, not just general interest.
+
+## 2. Choose based on their answers
+- If members describe recurring examples, propose a small “Ask Markus” extension.
+- If their main need is remembering useful information, consider saving selected text and its source link to the Knowledge Base instead.
+- If there is no clear need, defer the extension and keep the focus on TruHeirs.
+
+## 3. Define a first version only if justified
+The initial concept would let a member select text, deliberately share it with Markus, and read an explanation. Saving information would be optional and require a separate choice.
+
+Avoid automatically reading browsing history, collecting whole pages, accessing financial accounts, or changing membership access.
+
+## Technical details for a later implementation plan
+Before proposing implementation, inspect the existing Markus chat, Knowledge Base, sign-in, and access rules. Confirm how an extension can safely reuse them and which permissions are necessary.
+
+Use Chrome Manifest V3. Public installation would require Chrome Web Store publishing. Define testing, account isolation, permission disclosures, and publishing steps in a separate implementation plan after the owner approves a useful scope.
+
+## Completion
+This validation step is complete when the owner has member examples and decides to proceed or defer. No extension development is approved by this plan.
