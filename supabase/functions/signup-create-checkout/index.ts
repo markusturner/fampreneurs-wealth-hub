@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
-import { parseMarkusCheckout, markusSessionParams } from "./markus-checkout.ts";
+import { markusSessionParams } from "./markus-checkout.ts";
+import { parseMarkusCheckout } from "./markus-checkout-validation.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { ghlUpsertContact, ghlAddNote } from "../_shared/ghl.ts";
 import { MARKUS_CHECKOUT_PLANS } from "../_shared/markus-offer.ts";

@@ -2,11 +2,13 @@
 
 ## Markus Turner AI three-tier offer
 - [x] Part 1: Replace sales-page cards, add billing toggle/comparison, and update features/FAQ/checkout presentation
-- [ ] Part 1: Connect the four new live Stripe prices and verify checkout sessions without charging a card
+- [x] Part 1: Create four live prices and connect checkout; Stripe verified $297/$2,970 Plus and $497/$4,970 Pro in unpaid sessions, all four expired without payment
 - [x] Confirm saved store key works: Stripe prices read successfully and return live-mode records; no test-mode key is configured
 - [x] Owner approved creating new live plans without a test-mode run; existing subscriptions and live credentials stay untouched
-- [x] Verify rollout pause on deployed checkout; replace it with strictly validated new-plan checkout after live setup approval
-- [x] Verify desktop and phone plan selection, comparison tabs and Private application links; 20 focused pricing/member tests pass, preview build OK
+- [x] Owner confirmed no sales tax, VAT or GST through Stripe Tax; keep existing checkout tax behavior
+- [x] Replace rollout pause with strict new-plan validation; deployed checkout rejects legacy plan requests with 400
+- [x] Verify all four desktop and phone checkout selections with simulated Stripe handoff; 25 pricing/member/checkout tests pass, preview build OK
+- [ ] Verify a completed paid purchase, automatic account activation and actual welcome-email delivery; requires a real purchase, no card was charged in verification
 - [ ] Part 2: Await explicit approval before changing app access; first present current access and intended files/tables
 
 ## Classroom and expanded tutorials
