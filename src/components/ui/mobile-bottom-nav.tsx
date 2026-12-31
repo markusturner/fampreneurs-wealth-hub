@@ -1,5 +1,5 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Calendar, MessageSquare, BookOpen, LayoutGrid, LayoutDashboard, FileText, Users, Shield, ScrollText, Sprout, Settings, LogOut, ChevronRight, HeartPulse, BarChart3, ClipboardList, Bot, Landmark, Calculator, ListChecks, NotebookPen, ScanSearch } from 'lucide-react'
+import { Calendar, MessageSquare, BookOpen, LayoutGrid, LayoutDashboard, FileText, Users, Shield, ScrollText, Sprout, Settings, LogOut, ChevronRight, HeartPulse, BarChart3, ClipboardList, Bot, Landmark, Calculator, ListChecks, ExternalLink, NotebookPen, ScanSearch } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUserRole } from '@/hooks/useUserRole'
@@ -176,7 +176,7 @@ export function MobileBottomNav() {
 
   const boardroomItems = boardroomTools.map(({ tool, name, href }) => ({ name, href, icon: tool === 'stock_finder' ? ScanSearch : NotebookPen }))
 
-  const moreItems = [...workspaceItems, ...truHeirsItems, ...boardroomItems]
+  const moreItems = [...workspaceItems, ...truHeirsItems]
 
   const adminItems = (isAdmin || isOwner) && !isLite ? [
     { name: 'Client Metrics', href: '/client-metrics', icon: BarChart3 },
@@ -364,20 +364,18 @@ export function MobileBottomNav() {
                 {boardroomItems.map((item) => {
                   const Icon = item.icon
                   return (
-                    <button
+                    <a
                       key={item.href}
-                      onClick={() => { navigate(item.href); setMoreOpen(false) }}
-                      className={cn(
-                        "w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-colors",
-                        location.pathname === item.href
-                          ? "bg-accent/10 text-accent"
-                          : "text-foreground hover:bg-muted/50 active:bg-muted"
-                      )}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener"
+                      onClick={() => setMoreOpen(false)}
+                      className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-colors text-foreground hover:bg-muted/50 active:bg-muted"
                     >
                       <Icon className="h-4 w-4 flex-shrink-0" />
                       <span className="flex-1 text-left">{item.name}</span>
-                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
-                    </button>
+                      <ExternalLink aria-hidden className="h-3.5 w-3.5 text-muted-foreground/50" />
+                    </a>
                   )
                 })}
 

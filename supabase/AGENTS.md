@@ -8,3 +8,6 @@
 ## Community access rules
 - Community write policies use the can_access_community_* functions, which reuse current_user_community_programs(); child rows check their parent post. Why: writing must never be wider than reading.
 - Rule changes are tested on tests/community-access (in-memory Postgres with a snapshot of the live rules); refresh baseline.sql when live rules change. Why: the live database is shared by every draft.
+
+## Boardroom tools
+- AI Stock Finder and AI Trade Journal run on their own site with the same accounts and tables; this app keeps only links, redirects and the tool_access switches, and their tables stay. Why: one copy of the tools, and dropping the tables would break the other site.

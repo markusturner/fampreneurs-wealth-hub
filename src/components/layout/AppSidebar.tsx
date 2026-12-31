@@ -27,6 +27,7 @@ import {
   BarChart3,
   PanelLeftClose,
   PanelLeftOpen,
+  ExternalLink,
   NotebookPen,
   ScanSearch,
 } from "lucide-react"
@@ -113,6 +114,19 @@ function NavItem({ label, icon: Icon, href, active, locked, onClick, children, d
         </div>
       )}
     </div>
+  )
+}
+
+/** Opens another site in a new tab. */
+function ExternalNavItem({ label, icon: Icon, href }: { label: string; icon: React.ElementType; href: string }) {
+  return (
+    <Button asChild variant="ghost" className="w-full h-auto flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-normal transition-all duration-200 hover:bg-sidebar-accent/60">
+      <a href={href} target="_blank" rel="noopener">
+        <Icon className="h-4 w-4 flex-shrink-0" />
+        <span className="flex-1 text-left truncate">{label}</span>
+        <ExternalLink aria-hidden className="h-3.5 w-3.5 text-muted-foreground" />
+      </a>
+    </Button>
   )
 }
 
@@ -286,7 +300,7 @@ export function AppSidebar({ className }: { className?: string }) {
         {boardroomTools.length > 0 && <>
           <p className="px-3 py-1.5 mt-5 text-xs font-semibold text-muted-foreground uppercase">Boardroom tools</p>
           <div className="space-y-0.5">
-            {boardroomTools.map(({ tool, name, href }) => <NavItem key={tool} label={name} icon={tool === 'stock_finder' ? ScanSearch : NotebookPen} href={href} active={currentPath === href} />)}
+            {boardroomTools.map(({ tool, name, href }) => <ExternalNavItem key={tool} label={name} icon={tool === 'stock_finder' ? ScanSearch : NotebookPen} href={href} />)}
           </div>
         </>}
       </ScrollArea>

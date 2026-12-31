@@ -340,14 +340,7 @@
 
 
 ## AI Stock Finder and AI Trade Journal
-- [x] Port reference engines, starting universe and unit tests without changing math
-- [x] Add account-saved tool screens, key management, plain-text AI and protected navigation
-- [x] Add Boardroom tools access switches in Admin Settings
-- [x] Prepare additive-only SQL and check permissions and transactional restore on a throwaway local database
-- [x] Finish desktop/390px interaction checks, including imports, downloads, failed-save recovery, read-only access and 2300 events
-- [x] Finish final typecheck and production build; 297 app tests and two simulated server-function suites pass
-- [ ] Apply prepared SQL from the main project, not this draft
-- [ ] Deploy only the two new edge functions after approval from the main project and verify real services
+- [x] Replace the built-in copies with links and redirects to their own site, keeping the access switches and tables
 
 ## Heirs & Shares Boardroom community
 - [x] Place it directly before The Legacy InnerCircle in navigation, Classroom and course pickers

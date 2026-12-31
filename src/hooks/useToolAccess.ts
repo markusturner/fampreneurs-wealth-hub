@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/integrations/supabase/client'
 import { BOARDROOM_TOOLS, type BoardroomTool } from '@/lib/boardroom-tools'
 
-/** Which Boardroom tools this person can open. The database and server check again on every save. */
+/** Which Boardroom tools this person can open. The tools' own site checks again. */
 export function useBoardroomAccess() {
   const { user } = useAuth()
   return useQuery({
