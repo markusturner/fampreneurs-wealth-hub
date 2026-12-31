@@ -58,6 +58,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { ChevronDown } from 'lucide-react'
+import { programMembershipChanges } from '@/lib/community-groups'
 
 // Map program_name -> community_groups.name (matches DB trigger logic)
 const PROGRAM_TO_COMMUNITY_NAME: Record<string, string> = {
@@ -622,30 +623,17 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
       // Auto-sync community memberships based on the selected programs.
       // Each selected program grants access to its matching community group.
       try {
-        const desiredCommunityNames = programsArray.map(programToCommunityName)
-        const desiredGroupIds = new Set(
-          allCommunityGroups
-            .filter(g => desiredCommunityNames.includes(g.name))
-            .map(g => g.id)
-        )
-        // Identify which existing memberships are program-managed (i.e. correspond to
-        // any known program community). Only those will be removed when a program is
-        // unselected — leaves untouched any non-program groups (e.g. "Community").
-        const programManagedGroupIds = new Set(
-          allCommunityGroups
-            .filter(g => Object.values(PROGRAM_TO_COMMUNITY_NAME).includes(g.name))
-            .map(g => g.id)
-        )
-
         const { data: existing } = await supabase
           .from('group_memberships' as any)
           .select('group_id')
           .eq('user_id', editingUser.user_id)
-        const existingIds = new Set((existing || []).map((m: any) => m.group_id))
-
-        const toAdd = [...desiredGroupIds].filter(id => !existingIds.has(id))
-        const toRemove = [...existingIds].filter(
-          id => programManagedGroupIds.has(id) && !desiredGroupIds.has(id)
+        // Only communities that belong to a program are removed when it is unselected.
+        // Custom communities are managed in Admin Settings and stay untouched here.
+        const { toAdd, toRemove } = programMembershipChanges(
+          allCommunityGroups,
+          Object.values(PROGRAM_TO_COMMUNITY_NAME),
+          programsArray.map(programToCommunityName),
+          (existing || []).map((m: any) => m.group_id),
         )
 
         if (toAdd.length > 0) {
@@ -663,7 +651,6 @@ export function AdminAllUsersManagement({ focusUserId = null, focusEmail = null,
             .eq('user_id', editingUser.user_id)
             .in('group_id', toRemove)
         }
-        console.log(`Synced ${desiredGroupIds.size} program-based community memberships`)
       } catch (commErr) {
         console.error('Community membership sync error:', commErr)
       }

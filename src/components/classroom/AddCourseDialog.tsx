@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/hooks/use-toast'
 import { X, ImageIcon } from 'lucide-react'
+import { placeHeirsAndShares } from '@/lib/community-groups'
 
 interface CommunityGroup {
   id: string
@@ -40,7 +41,7 @@ export function AddCourseDialog({ open, onOpenChange, onCreated, defaultCommunit
     if (open) {
       supabase.from('community_groups').select('id, name').order('name').then(({ data }) => {
         if (!data) return
-        const list = data
+        const list = placeHeirsAndShares(data, group => group.id)
         setCommunities(list)
         if (defaultCommunityNames?.length) setSelectedCommunityIds(list.filter(c => defaultCommunityNames.includes(c.name)).map(c => c.id))
       })

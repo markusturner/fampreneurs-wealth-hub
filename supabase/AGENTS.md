@@ -4,3 +4,7 @@
 
 ## Markus plans
 - Markus plan limits come from one database function, markus_plan_tier, fed by subscribers.subscription_tier set in stripe-webhook; edge functions call _shared/markus-plan.ts and pages use useMarkusPlan. Why: a purchase must unlock only its own plan, and page checks alone can be bypassed.
+
+## Community access rules
+- Community write policies use the can_access_community_* functions, which reuse current_user_community_programs(); child rows check their parent post. Why: writing must never be wider than reading.
+- Rule changes are tested on tests/community-access (in-memory Postgres with a snapshot of the live rules); refresh baseline.sql when live rules change. Why: the live database is shared by every draft.

@@ -29,7 +29,7 @@ import {
   rectSortingStrategy,
 } from '@dnd-kit/sortable'
 import { SortableCourseCard } from '@/components/classroom/SortableCourseCard'
-import { customCommunityCourseSections, isCustomCommunityGroup, type CommunityGroupSummary } from '@/lib/community-groups'
+import { customCommunityCourseSections, isCustomCommunityGroup, LEGACY_INNER_CIRCLE_COMMUNITY_ID, placeHeirsAndShares, type CommunityGroupSummary } from '@/lib/community-groups'
 
 interface Course {
   id: string
@@ -165,7 +165,7 @@ export default function Classroom() {
     else toast({ title: 'Error', description: 'Failed to delete course', variant: 'destructive' })
   }
 
-  const SUCCESSION_SOCIETY_ID = '3948275b-06bf-4731-a89f-e0850e26f0e4'
+  const SUCCESSION_SOCIETY_ID = LEGACY_INNER_CIRCLE_COMMUNITY_ID
   const customCommunityGroups = communityGroups.filter(isCustomCommunityGroup)
   const customCommunityIds = customCommunityGroups.map(group => group.id)
   const allSuccessionCourses = courses.filter(c => (c.community_ids || []).includes(SUCCESSION_SOCIETY_ID))
@@ -180,11 +180,11 @@ export default function Classroom() {
     courses: communityCourses,
     defaultCommunityNames: [group.name],
   }))
-  const courseSections = [
+  const courseSections = placeHeirsAndShares([
     { key: 'trust', title: 'Trust Creation', Icon: Shield, accent: 'text-[#290a52]', courses: trustCourses, defaultCommunityNames: [] as string[] },
     { key: 'succession', title: 'The Legacy InnerCircle', Icon: Users, accent: 'text-[#ffb500]', courses: successionCourses, defaultCommunityNames: ['The Legacy InnerCircle'] },
     ...customCourseSections,
-  ]
+  ], section => section.key === 'succession' ? SUCCESSION_SOCIETY_ID : section.key)
 
   const toolTabs = [
     ...(canSeeTrust ? [{ key: 'trust' as const, label: 'Trust Creation', icon: Shield }] : []),

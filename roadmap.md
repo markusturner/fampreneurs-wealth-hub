@@ -4,6 +4,8 @@
 - [x] Add The Deal Boardroom and move Business Acquisition into it while preserving current member access
 - [x] Build classroom sections and desktop/mobile community navigation from community groups
 - [x] Support custom community posts, events, members, mentions, notifications, and settings
+- [x] Community members screen in Admin Settings; tests and desktop/320px checks pass
+- [ ] Owner to approve and run, in order: community-access-precheck.sql, community-access-hardening.sql, heirs-and-shares-community.sql (all in .lovable/reviews), then publish
 - [ ] Verify signed-in screens; user-managed authentication prevents a sandbox test session
 
 ## Markus Turner AI three-tier offer
@@ -346,3 +348,7 @@
 - [x] Finish final typecheck and production build; 297 app tests and two simulated server-function suites pass
 - [ ] Apply prepared SQL from the main project, not this draft
 - [ ] Deploy only the two new edge functions after approval from the main project and verify real services
+
+## Heirs & Shares Boardroom community
+- [x] Place it directly before The Legacy InnerCircle in navigation, Classroom and course pickers
+- [ ] Create the community from `.lovable/reviews/heirs-and-shares-community.sql`; waits on owner approval in the main project

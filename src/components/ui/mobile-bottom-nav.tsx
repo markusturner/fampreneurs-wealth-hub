@@ -12,7 +12,7 @@ import { isMarkusMemberProgram } from '@/lib/markus-member'
 import { useActionItemsCount } from '@/hooks/useActionItemsCount'
 import { useCommunityGroups } from '@/hooks/useCommunityGroups'
 import { useBoardroomMenu } from '@/hooks/useToolAccess'
-import { communityProgramHref, isCustomCommunityGroup } from '@/lib/community-groups'
+import { communityProgramHref, isCustomCommunityGroup, placeHeirsAndShares } from '@/lib/community-groups'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -26,7 +26,7 @@ const PROGRAM_SLUGS: Record<string, { slug: string; label: string }> = {
   'The Legacy InnerCircle': { slug: 'tffm', label: 'The Legacy InnerCircle' },
 }
 
-const ALL_COMMUNITIES = [
+const ALL_COMMUNITIES: { id?: string; slug: string; label: string }[] = [
   { slug: 'tfv', label: 'The Trust Vault' },
   { slug: 'tfba', label: 'The Private Estate Accelerator' },
   { slug: 'tffm', label: 'The Legacy InnerCircle' },
@@ -43,7 +43,7 @@ export function MobileBottomNav() {
   const [communityPickerOpen, setCommunityPickerOpen] = useState(false)
   const { groups: communityGroups } = useCommunityGroups()
   const boardroomTools = useBoardroomMenu()
-  const customCommunities = communityGroups.filter(isCustomCommunityGroup).map(group => ({ slug: group.name, label: group.name }))
+  const customCommunities = communityGroups.filter(isCustomCommunityGroup).map(group => ({ id: group.id, slug: group.name, label: group.name }))
 
   // Radix can leave the page unclickable for a moment after a sheet closes; clear it immediately.
   useEffect(() => {
@@ -97,7 +97,9 @@ export function MobileBottomNav() {
     return [...ALL_COMMUNITIES.filter(c => accessible.has(c.slug)).slice(0, 1), ...customCommunities]
   }
 
+  // Unplaced order decides the default community; the picker shows the placed order.
   const userCommunities = getUserCommunities()
+  const pickerCommunities = placeHeirsAndShares(userCommunities, c => c.id ?? c.slug, userCommunities.filter(c => !c.id).length)
 
   const handleCommunityClick = (e?: React.MouseEvent) => {
     if (userCommunities.length > 1) {
@@ -439,7 +441,7 @@ export function MobileBottomNav() {
           </div>
           <h3 className="text-sm font-semibold text-foreground px-3 mb-3">Choose Community</h3>
           <div className="space-y-1 overflow-y-auto flex-1">
-            {userCommunities.map((community) => {
+            {pickerCommunities.map((community) => {
               const isCurrentCommunity = location.pathname === '/workspace-community' && new URLSearchParams(location.search).get('program') === community.slug
               return (
                 <button

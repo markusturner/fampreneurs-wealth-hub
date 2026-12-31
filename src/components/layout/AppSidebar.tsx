@@ -52,7 +52,7 @@ import { useActionItemsCount } from "@/hooks/useActionItemsCount"
 import { useLegacyInnerCircle } from "@/hooks/useLegacyInnerCircle"
 import { useBoardroomMenu } from "@/hooks/useToolAccess"
 import { useCommunityGroups } from "@/hooks/useCommunityGroups"
-import { communityProgramHref, isCustomCommunityGroup } from "@/lib/community-groups"
+import { communityProgramHref, isCustomCommunityGroup, placeHeirsAndShares } from "@/lib/community-groups"
 
 interface NavItemProps {
   label: string
@@ -191,6 +191,10 @@ export function AppSidebar({ className }: { className?: string }) {
     isAdmin || isOwner,
   )
   const customCommunities = communityGroups.filter(isCustomCommunityGroup)
+  const communityNavItems = placeHeirsAndShares([
+    ...entitledCommunities.map(community => ({ key: community.code as string, label: community.label, program: community.code as string })),
+    ...customCommunities.map(community => ({ key: community.id, label: community.name, program: community.name })),
+  ], community => community.key, entitledCommunities.length)
   const activeCommunityProgram = new URLSearchParams(location.search).get('program')
   const hasCommunityPicker = canPickCommunity || canSeeMarkusCommunity || customCommunities.length > 0
   const communityHomeHref = entitledCommunities.length === 0 && customCommunities.length > 0
@@ -253,8 +257,7 @@ export function AppSidebar({ className }: { className?: string }) {
             </>}
             {!isMarkusMember && (hasCommunityPicker ? <NavItem label="Community" icon={MessageSquare} defaultOpen={currentPath.includes('/workspace-community')}>
               {canSeeMarkusCommunity && <SubNavItem label="Markus AI" href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} />}
-              {entitledCommunities.map(community => <SubNavItem key={community.code} label={community.label} href={communityProgramHref(community.code)} active={currentPath === '/workspace-community' && activeCommunityProgram === community.code} />)}
-              {customCommunities.map(community => <SubNavItem key={community.id} label={community.name} href={communityProgramHref(community.name)} active={currentPath === '/workspace-community' && activeCommunityProgram === community.name} />)}
+              {communityNavItems.map(community => <SubNavItem key={community.key} label={community.label} href={communityProgramHref(community.program)} active={currentPath === '/workspace-community' && activeCommunityProgram === community.program} />)}
             </NavItem> : <NavItem label="Community" icon={MessageSquare} href={communityHomeHref} active={currentPath === '/workspace-community'} />)}
             {isMarkusMember && <NavItem label="Community" icon={MessageSquare} defaultOpen><SubNavItem label="Markus AI" href="/workspace-community?program=markusai" active={currentPath === '/workspace-community' && location.search.includes('program=markusai')} /></NavItem>}
             <NavItem label="Classroom" icon={BookOpen} href={isMarkusMember ? '/classroom?tab=markus' : CONTENT_PATH} active={currentPath === CONTENT_PATH || currentPath.startsWith(`${CONTENT_PATH}/`)} />

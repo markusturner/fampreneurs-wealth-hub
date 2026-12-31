@@ -9,6 +9,7 @@ import { AdminVideoManager } from '@/components/dashboard/admin-tutorial-video-m
 
 import { RolePermissionsManager } from '@/components/dashboard/role-permissions-manager'
 import { CommunityManagerAdmin } from '@/components/dashboard/community-manager-admin'
+import { CommunityMembersManager } from '@/components/dashboard/community-members-manager'
 import { MarkusKnowledgeAdmin } from '@/components/dashboard/markus-knowledge-admin'
 import { AdminCompliance } from '@/components/dashboard/admin-compliance'
 import { Badge } from '@/components/ui/badge'
@@ -93,6 +94,7 @@ export function AdminSettings() {
 
         {(isAdmin || isOwner) && (
           <TabsContent value="community" className="space-y-6">
+            <CommunityMembersManager />
             <AdminBoardroomTools />
             <CommunityManagerAdmin />
             <AdminMassNotification />

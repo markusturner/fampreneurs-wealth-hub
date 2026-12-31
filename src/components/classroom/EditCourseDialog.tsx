@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/contexts/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { Trash2, X, ImageIcon } from 'lucide-react'
+import { placeHeirsAndShares } from '@/lib/community-groups'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -79,7 +80,7 @@ export function EditCourseDialog({ course, open, onOpenChange, onUpdated, onDele
   useEffect(() => {
     if (open) {
       supabase.from('community_groups').select('id, name').order('name').then(({ data }) => {
-        setCommunityGroups(data || [])
+        setCommunityGroups(placeHeirsAndShares(data || [], group => group.id))
       })
     }
   }, [open])

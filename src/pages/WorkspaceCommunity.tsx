@@ -35,7 +35,7 @@ import {
   MoreHorizontal, Settings, Filter, Users, Wifi, Camera, X,
   Mic, MicOff, Lock, Calendar, CreditCard, Play, Pencil, Check, Pin, PinOff, ListChecks, Plus, Trash2, RotateCcw, ChevronUp, ChevronDown
 } from 'lucide-react'
-import { useSearchParams, useNavigate } from 'react-router-dom'
+import { useLocation, useSearchParams, useNavigate } from 'react-router-dom'
 import { MessageSquare, CalendarDays, Trophy } from 'lucide-react'
 import {
   DropdownMenu,
@@ -68,7 +68,7 @@ import { BookOpen, ArrowUp, ArrowUpRight, ChevronRight, Flag, UserX } from 'luci
 import { ReportContentDialog, type ReportTarget } from '@/components/legal/ReportContentDialog'
 import { useUserBlocks } from '@/hooks/useUserBlocks'
 import { useCommunityGroups } from '@/hooks/useCommunityGroups'
-import { isCustomCommunityGroup } from '@/lib/community-groups'
+import { communityProgramFromSearch, isCustomCommunityGroup } from '@/lib/community-groups'
 
 
 interface Post {
@@ -177,13 +177,25 @@ export default function WorkspaceCommunity() {
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
-  const program = searchParams.get('program') || ''
+  const { search } = useLocation()
+  const program = communityProgramFromSearch(search)
   const postParam = searchParams.get('post') || ''
   const programName = PROGRAM_NAMES[program] || program || 'Community'
   const programDesc = PROGRAM_DESCRIPTIONS[program] || ''
   const { groups: communityGroups, loading: communityGroupsLoading } = useCommunityGroups()
   const customCommunityNames = communityGroups.filter(isCustomCommunityGroup).map(group => group.name)
   const [communityView, setCommunityView] = useCommunityView()
+
+  // Rewrite links whose community name held an unescaped "&" so navigation reads the full name.
+  useEffect(() => {
+    if (program === (searchParams.get('program') || '')) return
+    const next = new URLSearchParams({ program })
+    for (const key of ['post', 'view', 'category']) {
+      const value = searchParams.get(key)
+      if (value) next.set(key, value)
+    }
+    setSearchParams(next, { replace: true })
+  }, [program, searchParams])
 
   // If we have a post param but no program, look up the post's program and redirect
   useEffect(() => {
