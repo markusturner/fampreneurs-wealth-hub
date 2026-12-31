@@ -448,6 +448,33 @@ export type Database = {
         }
         Relationships: []
       }
+      boardroom_ai_usage: {
+        Row: {
+          day: string
+          requests: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          requests?: number
+          user_id: string
+        }
+        Update: {
+          day?: string
+          requests?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boardroom_ai_usage_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       business_goals: {
         Row: {
           created_at: string
@@ -4237,6 +4264,90 @@ export type Database = {
         }
         Relationships: []
       }
+      journal_events: {
+        Row: {
+          date: string
+          expiration: string | null
+          fees: number
+          id: string
+          price: number
+          quantity: number
+          seq: number
+          source: string | null
+          strike: number | null
+          symbol: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          date: string
+          expiration?: string | null
+          fees?: number
+          id: string
+          price?: number
+          quantity: number
+          seq?: number
+          source?: string | null
+          strike?: number | null
+          symbol: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          date?: string
+          expiration?: string | null
+          fees?: number
+          id?: string
+          price?: number
+          quantity?: number
+          seq?: number
+          source?: string | null
+          strike?: number | null
+          symbol?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      journal_state: {
+        Row: {
+          notes: NonNullable<Json>
+          prices: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          notes?: NonNullable<Json>
+          prices?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          notes?: NonNullable<Json>
+          prices?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_state_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       legacy_meeting_uploads: {
         Row: {
           category: string
@@ -4399,6 +4510,33 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "course_videos"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      market_data_keys: {
+        Row: {
+          api_key: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          api_key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          api_key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_data_keys_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -6234,6 +6372,33 @@ export type Database = {
         }
         Relationships: []
       }
+      stock_finder_state: {
+        Row: {
+          state: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          state?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          state?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_finder_state_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       stories: {
         Row: {
           caption: string | null
@@ -6538,6 +6703,48 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      tool_access: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          expires_at: string | null
+          granted_by: string | null
+          id: string
+          tool: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          expires_at?: string | null
+          granted_by?: string | null
+          id?: string
+          tool: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          expires_at?: string | null
+          granted_by?: string | null
+          id?: string
+          tool?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tool_access_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       transaction_categories: {
         Row: {
@@ -7326,6 +7533,22 @@ export type Database = {
         Args: { target_user_id: string }
         Returns: number
       }
+      can_access_community_comment: {
+        Args: { p_comment_id: string }
+        Returns: boolean
+      }
+      can_access_community_poll: {
+        Args: { p_poll_id: string }
+        Returns: boolean
+      }
+      can_access_community_post: {
+        Args: { p_post_id: string }
+        Returns: boolean
+      }
+      can_access_community_program: {
+        Args: { p_program: string }
+        Returns: boolean
+      }
       can_access_course: { Args: { _course_id: string }; Returns: boolean }
       can_access_family_data: {
         Args: { p_record_id: string; p_table_name: string }
@@ -7337,6 +7560,10 @@ export type Database = {
       }
       can_join_group: {
         Args: { group_id: string; user_id: string }
+        Returns: boolean
+      }
+      can_self_join_community: {
+        Args: { p_group_id: string }
         Returns: boolean
       }
       can_view_profile: { Args: { target_user_id: string }; Returns: boolean }
@@ -7359,6 +7586,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      community_builtin_program: { Args: { p_name: string }; Returns: string }
       community_has_everyone: { Args: { p_content: string }; Returns: boolean }
       community_mentions_name: {
         Args: { p_content: string; p_name: string }
@@ -7495,11 +7723,19 @@ export type Database = {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["member_role"][]
       }
+      has_any_community_access: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["member_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      has_tool_access: {
+        Args: { _tool: string; _user_id: string }
         Returns: boolean
       }
       is_current_user_accountability_partner: {
@@ -7589,6 +7825,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      replace_trade_journal: {
+        Args: { _events: Json; _notes: Json; _prices: Json }
+        Returns: number
+      }
       search_markus_knowledge: {
         Args: { search_text: string }
         Returns: {
@@ -7606,6 +7846,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      use_boardroom_ai_request: { Args: { _user_id: string }; Returns: boolean }
       user_has_premium_subscription: {
         Args: { user_id: string }
         Returns: boolean
