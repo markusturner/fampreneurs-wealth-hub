@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { emailCodeErrorMessage, isCompleteEmailCode, normalizeEmailCode, requestEmailCode, verifyEmailCode } from '@/lib/email-code-auth'
+import { afterSignInPath } from '@/lib/boardroom-tools'
 
 type Stage = 'enter' | 'email' | 'code'
 
@@ -21,7 +22,7 @@ export default function Auth() {
   const codeRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (!loading && session) window.location.replace('/dashboard')
+    if (!loading && session) window.location.replace(afterSignInPath(window.location.search))
   }, [loading, session])
 
   const [blockReason] = useState<string | null>(() => {
@@ -108,7 +109,7 @@ export default function Auth() {
       }
       if (data.user || data.session) {
         toast({ title: 'Welcome back!', description: 'Your email code was accepted.' })
-        window.location.replace('/dashboard')
+        window.location.replace(afterSignInPath(window.location.search))
       }
     } catch (error) {
       toast({

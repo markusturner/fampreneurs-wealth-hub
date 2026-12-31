@@ -14,7 +14,7 @@ export function isMarkusMemberProgram(programName?: string | null): boolean {
   return names.length > 0 && names.every((n) => /^markus ai$/i.test(n))
 }
 
-const ALLOWED_PREFIXES = ['/dashboard', '/digital-family-office', '/documents', '/family-constitution', '/calendar', '/members', '/investments', '/profile-settings', '/handoff']
+const ALLOWED_PREFIXES = ['/dashboard', '/digital-family-office', '/documents', '/family-constitution', '/calendar', '/members', '/investments', '/profile-settings', '/handoff', '/stock-finder', '/trade-journal', '/contact']
 
 export function markusPathAllowed(pathname: string, search: string): boolean {
   if (pathname === '/workspace-community') return new URLSearchParams(search).get('program') === MARKUS_COMMUNITY

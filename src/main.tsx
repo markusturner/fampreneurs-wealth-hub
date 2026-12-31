@@ -30,6 +30,8 @@ import Documents from "./pages/Documents";
 import Members from "./pages/Members";
 import Calendar from "./pages/Calendar";
 import Investments from "./pages/Investments";
+import StockFinder from "./pages/StockFinder";
+import TradeJournal from "./pages/TradeJournal";
 import WorkspaceCommunity from "./pages/WorkspaceCommunity";
 import Classroom from "./pages/Classroom";
 import CourseDetail from "./pages/CourseDetail";
@@ -188,6 +190,8 @@ function AppWithNotifications() {
         <Route path="/handoff" element={<WithLayout><Dashboard /></WithLayout>} />
 
         <Route path="/investments" element={<WithLayout><Investments /></WithLayout>} />
+        <Route path="/stock-finder" element={<WithLayout><StockFinder /></WithLayout>} />
+        <Route path="/trade-journal" element={<WithLayout><TradeJournal /></WithLayout>} />
         <Route path="/profile-settings" element={<WithLayout><ProfileSettings /></WithLayout>} />
         <Route path="/admin-settings" element={<WithLayout><AdminSettings /></WithLayout>} />
         <Route path="/client-metrics" element={<WithLayout><ClientMetrics /></WithLayout>} />

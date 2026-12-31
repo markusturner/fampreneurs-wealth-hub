@@ -27,6 +27,8 @@ import {
   BarChart3,
   PanelLeftClose,
   PanelLeftOpen,
+  NotebookPen,
+  ScanSearch,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -48,6 +50,7 @@ import type { ProgramId } from "@/lib/stripe-programs"
 import { CONTENT_PATH, communityAccess } from "@/lib/software-navigation"
 import { useActionItemsCount } from "@/hooks/useActionItemsCount"
 import { useLegacyInnerCircle } from "@/hooks/useLegacyInnerCircle"
+import { useBoardroomMenu } from "@/hooks/useToolAccess"
 import { useCommunityGroups } from "@/hooks/useCommunityGroups"
 import { communityProgramHref, isCustomCommunityGroup } from "@/lib/community-groups"
 
@@ -161,6 +164,7 @@ export function AppSidebar({ className }: { className?: string }) {
   const { isOwner } = useOwnerRole(user?.id ?? null)
   const { subscriptionStatus } = useSubscription()
   const isInnerCircle = useLegacyInnerCircle()
+  const boardroomTools = useBoardroomMenu()
   const currentPath = location.pathname
   const officeView = new URLSearchParams(location.search).get('view') || 'banking'
   const isBooksPage = currentPath === '/digital-family-office' || (currentPath === '/dashboard' && new URLSearchParams(location.search).get('tab') === 'office')
@@ -276,6 +280,12 @@ export function AppSidebar({ className }: { className?: string }) {
           </div>
         </>}
 
+        {boardroomTools.length > 0 && <>
+          <p className="px-3 py-1.5 mt-5 text-xs font-semibold text-muted-foreground uppercase">Boardroom tools</p>
+          <div className="space-y-0.5">
+            {boardroomTools.map(({ tool, name, href }) => <NavItem key={tool} label={name} icon={tool === 'stock_finder' ? ScanSearch : NotebookPen} href={href} active={currentPath === href} />)}
+          </div>
+        </>}
       </ScrollArea>
 
 

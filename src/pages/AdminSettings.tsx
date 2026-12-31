@@ -2,6 +2,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AdminMassNotification } from '@/components/dashboard/admin-mass-notification'
 import { AdminPushTest } from '@/components/dashboard/admin-push-test'
+import { AdminBoardroomTools } from '@/components/dashboard/admin-boardroom-tools'
 import { ZapierIntegration } from '@/components/dashboard/zapier-integration'
 import { ApiKeyManager } from '@/components/dashboard/api-key-manager'
 import { AdminVideoManager } from '@/components/dashboard/admin-tutorial-video-manager'
@@ -92,6 +93,7 @@ export function AdminSettings() {
 
         {(isAdmin || isOwner) && (
           <TabsContent value="community" className="space-y-6">
+            <AdminBoardroomTools />
             <CommunityManagerAdmin />
             <AdminMassNotification />
             <AdminPushTest />

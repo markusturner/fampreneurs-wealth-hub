@@ -19,6 +19,7 @@ import { useMarkusPlan } from "@/hooks/useMarkusPlan"
 import { MarkusUpgradeNotice } from "@/components/markus/MarkusUpgradeNotice"
 import { MARKUS_ONBOARDING_PATH, markusOnboardedKey } from "@/lib/markus-onboarding"
 import { canCheckMemberSetup } from '@/lib/onboarding-status'
+import { signInPath } from '@/lib/boardroom-tools'
 
 
 const FAMILY_TOGGLE_ROUTES = ['/digital-family-office', '/family-constitution', '/calendar', '/members', '/handoff']
@@ -119,9 +120,9 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate("/auth")
+      navigate(signInPath(location.pathname))
     }
-  }, [user, loading, navigate])
+  }, [user, loading, navigate, location.pathname])
 
   // Users granted free access skip the whole onboarding funnel
   const skipOnboarding = (profile as any)?.skip_onboarding === true

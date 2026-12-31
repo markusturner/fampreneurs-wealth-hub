@@ -1,5 +1,5 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Calendar, MessageSquare, BookOpen, LayoutGrid, LayoutDashboard, FileText, Users, Shield, ScrollText, Sprout, Settings, LogOut, ChevronRight, HeartPulse, BarChart3, ClipboardList, Bot, Landmark, Calculator, ListChecks } from 'lucide-react'
+import { Calendar, MessageSquare, BookOpen, LayoutGrid, LayoutDashboard, FileText, Users, Shield, ScrollText, Sprout, Settings, LogOut, ChevronRight, HeartPulse, BarChart3, ClipboardList, Bot, Landmark, Calculator, ListChecks, NotebookPen, ScanSearch } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUserRole } from '@/hooks/useUserRole'
@@ -11,6 +11,7 @@ import { isVipWeekendProgram } from '@/lib/workbook'
 import { isMarkusMemberProgram } from '@/lib/markus-member'
 import { useActionItemsCount } from '@/hooks/useActionItemsCount'
 import { useCommunityGroups } from '@/hooks/useCommunityGroups'
+import { useBoardroomMenu } from '@/hooks/useToolAccess'
 import { communityProgramHref, isCustomCommunityGroup } from '@/lib/community-groups'
 import { Button } from '@/components/ui/button'
 import {
@@ -41,6 +42,7 @@ export function MobileBottomNav() {
   const [moreOpen, setMoreOpen] = useState(false)
   const [communityPickerOpen, setCommunityPickerOpen] = useState(false)
   const { groups: communityGroups } = useCommunityGroups()
+  const boardroomTools = useBoardroomMenu()
   const customCommunities = communityGroups.filter(isCustomCommunityGroup).map(group => ({ slug: group.name, label: group.name }))
 
   // Radix can leave the page unclickable for a moment after a sheet closes; clear it immediately.
@@ -170,7 +172,9 @@ export function MobileBottomNav() {
     { name: 'Giving & budget', href: '/dashboard?tab=office&view=giving', icon: HeartPulse },
   ]
 
-  const moreItems = [...workspaceItems, ...truHeirsItems]
+  const boardroomItems = boardroomTools.map(({ tool, name, href }) => ({ name, href, icon: tool === 'stock_finder' ? ScanSearch : NotebookPen }))
+
+  const moreItems = [...workspaceItems, ...truHeirsItems, ...boardroomItems]
 
   const adminItems = (isAdmin || isOwner) && !isLite ? [
     { name: 'Client Metrics', href: '/client-metrics', icon: BarChart3 },
@@ -347,6 +351,29 @@ export function MobileBottomNav() {
                           {actionCount}
                         </span>
                       )}
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                    </button>
+                  )
+                })}
+
+                {boardroomItems.length > 0 && <div className="pt-2 pb-1 px-3">
+                  <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Boardroom tools</p>
+                </div>}
+                {boardroomItems.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <button
+                      key={item.href}
+                      onClick={() => { navigate(item.href); setMoreOpen(false) }}
+                      className={cn(
+                        "w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-colors",
+                        location.pathname === item.href
+                          ? "bg-accent/10 text-accent"
+                          : "text-foreground hover:bg-muted/50 active:bg-muted"
+                      )}
+                    >
+                      <Icon className="h-4 w-4 flex-shrink-0" />
+                      <span className="flex-1 text-left">{item.name}</span>
                       <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
                     </button>
                   )
