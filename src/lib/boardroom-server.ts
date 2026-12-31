@@ -33,8 +33,9 @@ export function createMarketFetcher(invoke: Invoke): MarketFetcher {
     delete params.token
     const request = invoke({ action: 'get', path: target.pathname.replace('/api/v1/', ''), params })
     const { data, error } = await new Promise<{ data: any; error: any }>((resolve, reject) => {
-      signal?.addEventListener('abort', () => reject(stopped()), { once: true })
-      request.then(resolve, reject)
+      const abort = () => reject(stopped())
+      signal?.addEventListener('abort', abort, { once: true })
+      request.then(resolve, reject).finally(() => signal?.removeEventListener('abort', abort))
     })
     if (error) throw new Error(await serverMessage(error, OFFLINE_MESSAGE))
     if (data?.code === 'no_key') throw new KeyError(NO_KEY_MESSAGE)

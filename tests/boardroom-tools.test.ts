@@ -26,7 +26,6 @@ describe('autosave', () => {
     const saved: string[] = [], states: SaveState[] = []
     let fail = true
     const saver = createAutosaver<string>(async v => { if (fail) throw new Error('offline'); saved.push(v) }, state => states.push(state), 5)
-    console.error = () => {}
     saver.schedule('a')
     saver.schedule('ab')
     expect(await saver.flush()).toBe(false)

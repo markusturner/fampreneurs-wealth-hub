@@ -1,7 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { streamResponse, GatewayError } from 'npm:@lovable.dev/ai-gateway@0.1.21'
-import type {} from '../_shared/ai-gateway/models.d.ts'
+import { streamResponse, GatewayError } from 'npm:@lovable.dev/ai-gateway@0.4.1'
+import type {} from './generated/models.d.ts'
 import { getSignedInUserId } from '../_shared/caller-auth.ts'
 import { MAX_BODY, readAiRequest, safeAiText } from './prompts.ts'
 
@@ -33,13 +33,18 @@ export async function handler(req: Request): Promise<Response> {
     if (usage.data !== true) return json({ error: 'You\u2019ve used all 30 AI requests for today. Try again tomorrow.', code: 'daily_limit' }, 429)
 
     let output = ''
+    let completed = false
+    let refused = false
     const stream = await streamResponse({
       model: 'openai/gpt-6-astra', reasoning: { effort: 'low' },
       input: [{ role: 'system', content: job.system }, { role: 'user', content: job.input }],
     })
     for await (const event of stream) {
       if (event.type === 'response.output_text.delta') output += event.delta
+      if (event.type === 'response.completed') completed = event.response.status === 'completed'
+      if (event.type === 'response.refusal.delta') refused = true
     }
+    if (!completed || refused) return json({ error: 'AI couldn\u2019t finish that answer. The facts on your page are still here.' }, 502)
     const text = safeAiText(output)
     if (!text) return json({ error: 'AI couldn\u2019t give a clear answer this time. Try again.' }, 502)
     return json({ text })

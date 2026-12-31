@@ -335,3 +335,14 @@
 - [x] Allow members to enter an already received code without requesting a replacement
 - [x] Check expired/invalid-code recovery on desktop and phone for both sign-in screens; five sign-in tests pass
 - [ ] Confirm Lamartine can sign in with a fresh code; needs member retry and live email/auth settings inspection unavailable here
+
+
+## AI Stock Finder and AI Trade Journal
+- [x] Port reference engines, starting universe and unit tests without changing math
+- [x] Add account-saved tool screens, key management, plain-text AI and protected navigation
+- [x] Add Boardroom tools access switches in Admin Settings
+- [x] Prepare additive-only SQL and check permissions and transactional restore on a throwaway local database
+- [x] Finish desktop/390px interaction checks, including imports, downloads, failed-save recovery, read-only access and 2300 events
+- [x] Finish final typecheck and production build; 297 app tests and two simulated server-function suites pass
+- [ ] Apply prepared SQL from the main project, not this draft
+- [ ] Deploy only the two new edge functions after approval from the main project and verify real services

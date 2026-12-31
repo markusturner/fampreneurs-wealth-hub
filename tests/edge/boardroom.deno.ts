@@ -9,7 +9,7 @@ Deno.env.set('LOVABLE_API_KEY', 'ai-test')
 const { handler: market } = await import('../../supabase/functions/market-data/handler.ts')
 const { handler: ai } = await import('../../supabase/functions/boardroom-ai/handler.ts')
 
-const state = { tools: ['stock_finder'], key: 'finnhub-secret-1' as string | null, finnhub: 200, ai: 200, aiText: 'KO made money last year. What would you do if it dropped?', left: 30 }
+const state = { tools: ['stock_finder'], key: 'finnhub-secret-1' as string | null, finnhub: 200, ai: 200, aiText: 'KO made money last year. What would you do if it dropped?', left: 30, complete: true, refused: false }
 const calls: { url: string; headers: Headers; body: string }[] = []
 const logs: string[] = []
 console.error = (...a: unknown[]) => { logs.push(a.join(' ')) }
@@ -27,7 +27,7 @@ globalThis.fetch = (async (input: Request | URL | string, init?: RequestInit) =>
   }
   if (url.startsWith('https://finnhub.io/')) return reply({ c: 71.5 }, state.finnhub)
   if (state.ai !== 200) return reply({ type: 'error', message: 'no', error: { message: 'no' } }, state.ai)
-  const events = [{ type: 'response.output_text.delta', delta: state.aiText, sequence_number: 1 }, { type: 'response.completed', sequence_number: 2, response: { id: 'r', status: 'completed', output: [] } }]
+  const events = [{ type: state.refused ? 'response.refusal.delta' : 'response.output_text.delta', delta: state.aiText, sequence_number: 1 }, ...(state.complete ? [{ type: 'response.completed', sequence_number: 2, response: { id: 'r', status: 'completed', output: [] } }] : [])]
   return new Response(events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''), { headers: { 'Content-Type': 'text/event-stream' } })
 }) as typeof fetch
 const send = async (fn: typeof market, body: unknown, token = 'member-token') => {
@@ -73,10 +73,18 @@ Deno.test('boardroom AI', async () => {
   assert.deepEqual(await send(ai, stock), { status: 200, body: { text: state.aiText } })
   state.tools.push('trade_journal')
   assert.equal((await send(ai, journal)).status, 200)
+  state.complete = false
+  assert.equal((await send(ai, stock)).status, 502)
+  state.complete = true
+  state.refused = true
+  assert.equal((await send(ai, stock)).status, 502)
+  state.refused = false
   state.aiText = 'You should buy more KO now.'
   assert.equal((await send(ai, stock)).status, 502)
   state.ai = 402
   assert.deepEqual((await send(ai, stock)).body.code, 'ai_credits')
+  state.ai = 429
+  assert.deepEqual((await send(ai, stock)).body.code, 'ai_busy')
   state.left = 0
   const used = calls.length
   assert.deepEqual((await send(ai, stock)).body.code, 'daily_limit')
