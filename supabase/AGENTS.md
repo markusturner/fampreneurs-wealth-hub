@@ -10,4 +10,4 @@
 - Rule changes are tested on tests/community-access (in-memory Postgres with a snapshot of the live rules); refresh baseline.sql when live rules change. Why: the live database is shared by every draft.
 
 ## Boardroom tools
-- AI Stock Finder and AI Trade Journal run on their own site with the same accounts and tables; this app keeps only links, redirects and the tool_access switches, and their tables stay. Why: one copy of the tools, and dropping the tables would break the other site.
+- AI Trade Journal runs on its own site with the same accounts and tables; this app keeps only its link, redirect and tool_access switch, and all Boardroom tables stay. AI Stock Finder is removed from this app and must not be rebuilt or relinked. Why: one copy of the remaining tool, and dropping the tables would break the other site.

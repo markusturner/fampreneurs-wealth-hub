@@ -1,5 +1,5 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Calendar, MessageSquare, BookOpen, LayoutGrid, LayoutDashboard, FileText, Users, Shield, ScrollText, Sprout, Settings, LogOut, ChevronRight, HeartPulse, BarChart3, ClipboardList, Bot, Landmark, Calculator, ListChecks, ExternalLink, NotebookPen, ScanSearch } from 'lucide-react'
+import { Calendar, MessageSquare, BookOpen, LayoutGrid, LayoutDashboard, FileText, Users, Shield, ScrollText, Sprout, Settings, LogOut, ChevronRight, HeartPulse, BarChart3, ClipboardList, Bot, Landmark, Calculator, ListChecks, ExternalLink, NotebookPen } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUserRole } from '@/hooks/useUserRole'
@@ -174,7 +174,7 @@ export function MobileBottomNav() {
     { name: 'Giving & budget', href: '/dashboard?tab=office&view=giving', icon: HeartPulse },
   ]
 
-  const boardroomItems = boardroomTools.map(({ tool, name, href }) => ({ name, href, icon: tool === 'stock_finder' ? ScanSearch : NotebookPen }))
+  const boardroomItems = boardroomTools.map(({ name, href }) => ({ name, href, icon: NotebookPen }))
 
   const moreItems = [...workspaceItems, ...truHeirsItems]
 

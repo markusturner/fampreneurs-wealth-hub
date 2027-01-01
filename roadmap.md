@@ -339,8 +339,9 @@
 - [ ] Confirm Lamartine can sign in with a fresh code; needs member retry and live email/auth settings inspection unavailable here
 
 
-## AI Stock Finder and AI Trade Journal
-- [x] Replace the built-in copies with links and redirects to their own site, keeping the access switches and tables
+## AI Trade Journal
+- [x] Replace the built-in copy with a link and redirect to its own site, keeping the access switch and tables
+- [x] Remove AI Stock Finder links, redirect and admin switch; its database records stay untouched
 
 ## Heirs & Shares Boardroom community
 - [x] Place it directly before The Legacy InnerCircle in navigation, Classroom and course pickers

@@ -29,7 +29,6 @@ import {
   PanelLeftOpen,
   ExternalLink,
   NotebookPen,
-  ScanSearch,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -300,7 +299,7 @@ export function AppSidebar({ className }: { className?: string }) {
         {boardroomTools.length > 0 && <>
           <p className="px-3 py-1.5 mt-5 text-xs font-semibold text-muted-foreground uppercase">Boardroom tools</p>
           <div className="space-y-0.5">
-            {boardroomTools.map(({ tool, name, href }) => <ExternalNavItem key={tool} label={name} icon={tool === 'stock_finder' ? ScanSearch : NotebookPen} href={href} />)}
+            {boardroomTools.map(({ name, href }) => <ExternalNavItem key={href} label={name} icon={NotebookPen} href={href} />)}
           </div>
         </>}
       </ScrollArea>

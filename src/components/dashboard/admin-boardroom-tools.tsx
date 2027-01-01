@@ -22,7 +22,7 @@ async function findMembers(search: string): Promise<Member[]> {
   const ids = people.map(p => p.user_id)
   if (!ids.length) return []
   const [access, roles] = await Promise.all([
-    supabase.from('tool_access' as any).select('user_id, tool, enabled, expires_at').in('user_id', ids),
+    supabase.from('tool_access' as any).select('user_id, tool, enabled, expires_at').in('user_id', ids).eq('tool', 'trade_journal'),
     supabase.from('user_roles').select('user_id').in('user_id', ids).in('role', ['admin', 'owner']),
   ])
   if (access.error) throw access.error
@@ -44,7 +44,7 @@ export function AdminBoardroomTools() {
     <Card>
       <CardHeader>
         <CardTitle>Boardroom tools</CardTitle>
-        <CardDescription>Choose who can use AI Stock Finder and AI Trade Journal. Both are off until you turn them on. Admins and owners always have them.</CardDescription>
+        <CardDescription>Choose who can use AI Trade Journal. It is off until you turn it on. Admins and owners always have access.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="relative max-w-md">
@@ -62,7 +62,7 @@ export function AdminBoardroomTools() {
 
 function MemberTools({ member }: { member: Member }) {
   return (
-    <div role="group" aria-label={member.name} className="grid gap-4 py-4 lg:grid-cols-[1fr_1fr_1fr] lg:items-start">
+    <div role="group" aria-label={member.name} className="grid gap-4 py-4 lg:grid-cols-[1fr_1fr] lg:items-start">
       <div className="min-w-0"><p className="font-medium">{member.name}</p><p className="break-all text-sm text-muted-foreground">{member.email}</p>{member.staff && <p className="text-sm">Always has access</p>}</div>
       {!member.staff && BOARDROOM_TOOLS.map(({ tool, name }) => <ToolSwitch key={tool} userId={member.user_id} tool={tool} name={name} row={member.access[tool]} />)}
     </div>

@@ -189,7 +189,6 @@ function AppWithNotifications() {
         <Route path="/handoff" element={<WithLayout><Dashboard /></WithLayout>} />
 
         <Route path="/investments" element={<WithLayout><Investments /></WithLayout>} />
-        <Route path="/stock-finder" element={<BoardroomRedirect tool="stock_finder" />} />
         <Route path="/trade-journal" element={<BoardroomRedirect tool="trade_journal" />} />
         <Route path="/profile-settings" element={<WithLayout><ProfileSettings /></WithLayout>} />
         <Route path="/admin-settings" element={<WithLayout><AdminSettings /></WithLayout>} />

@@ -1,8 +1,7 @@
-export type BoardroomTool = 'stock_finder' | 'trade_journal'
+export type BoardroomTool = 'trade_journal'
 
-/** Both tools run on their own site with the same TruHeirs accounts and tables. */
+/** AI Trade Journal runs on its own site with the same TruHeirs accounts and tables. */
 export const BOARDROOM_TOOLS: { tool: BoardroomTool; name: string; href: string }[] = [
-  { tool: 'stock_finder', name: 'AI Stock Finder', href: 'https://heirs-shares-boardroom.vercel.app/stock-finder' },
   { tool: 'trade_journal', name: 'AI Trade Journal', href: 'https://heirs-shares-boardroom.vercel.app/trade-journal' },
 ]
 
