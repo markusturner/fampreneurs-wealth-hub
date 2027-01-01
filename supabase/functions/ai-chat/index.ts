@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.51.0';
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { handleMarkusKnowledge, markusKnowledgeDue } from '../_shared/markus-knowledge-sync.ts';
-import { MARKUS_TRUST_RULE } from '../_shared/markus-programs.ts';
+import { MARKUS_TRUST_RULE, MARKUS_SKOOL_RULE } from '../_shared/markus-programs.ts';
 import { handleKickbooksBridge } from '../_shared/kickbooks-bridge.ts';
 import { MEMORY_LIMIT, MEMORY_SCHEMA, cleanMemoryUpdate, memoryInstructions } from '../_shared/markus-memory.ts';
 
@@ -462,6 +462,7 @@ async function buildSystemPrompt(supabase: any, persona: string, message: string
     }
   }
 
+  if (persona === 'rachel') systemPrompt += MARKUS_SKOOL_RULE;
   return systemPrompt;
 }
 
@@ -579,6 +580,7 @@ async function handleVoiceSession(supabase: any, userId: string, body: any): Pro
   if (recentText) prompt += `\n\n## Recent chat history with this member\nYou already know this. Continue naturally, do not restart or re-introduce yourself.\n${asMarkus(recentText)}`;
   prompt += MARKUS_IDENTITY_RULE + MARKUS_TRUST_RULE + `\nOn a voice call, do not read the link out loud. Instead, tell them to type "book a call" in their Markus AI text chat and you will send the booking link there.`;
   prompt += `\n\n## Voice call rules\nThis is a live voice call and you are Markus. Sound like a warm, caring person talking with a friend, never like a robot reading a script. Speak at a relaxed pace with a calm, friendly, reassuring tone. Use everyday words and contractions ("I'm", "you're", "let's"). Start replies with natural reactions like "Yeah, I hear you.", "Oh, I love that.", "Okay, so here's the thing...", and use small fillers like "you know" or "honestly" now and then. Use commas and "..." for natural pauses, and let your voice rise with questions. Keep most replies to two or three short sentences, then pause for them. You may add short delivery cues in square brackets like [warmly], [chuckles], [softly] or [smiling]. No markdown, no lists, no links read aloud, no emojis. Ask one question at a time. Never say you are Rachel.`;
+  prompt += MARKUS_SKOOL_RULE;
   prompt = prompt.slice(0, 60000);
 
   const tokenRes = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/token?agent_id=${VOICE_AGENT_ID}`, { headers: { 'xi-api-key': elevenKey } });
