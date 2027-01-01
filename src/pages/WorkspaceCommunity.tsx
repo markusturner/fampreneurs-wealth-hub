@@ -6,6 +6,7 @@ import { EmojiButton, GifButton, PollDraftEditor } from '@/components/community/
 import { PollDisplay } from '@/components/community/PollDisplay'
 import { CommunityViewToggle, useCommunityView } from '@/components/community/CommunityViewToggle'
 import { CommunityEventsSection } from '@/components/community/CommunityEventsSection'
+import { CommunityPhoto } from '@/components/community/CommunityPhoto'
 import { CommunityLeaderboardSection } from '@/components/community/CommunityLeaderboardSection'
 import { PostRichEditor } from '@/components/community/PostRichEditor'
 import { chronologicalMessages } from '@/lib/community-message-order'
@@ -1533,7 +1534,7 @@ export default function WorkspaceCommunity() {
                           {(post.user_id === user?.id || isAdmin || isOwner) && <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" aria-label={`Delete reply from ${post.author_name}`} onClick={async () => { const { error } = await supabase.from('community_comments').delete().eq('id', post.id); if (error) { toast({ title: 'Could not delete reply', variant: 'destructive' }); return } await fetchPosts() }}><X className="h-3 w-3" /></Button>}
                         </div>
                         {post.content && <div className="text-sm whitespace-pre-wrap break-words leading-relaxed">{renderMessageContent(post.content, post.author_name)}</div>}
-                        {post.image_url && <img src={post.image_url} alt="Reply attachment" className="mt-2 max-h-60 rounded object-contain" />}
+                        {post.image_url && <CommunityPhoto src={post.image_url} alt={`Photo shared by ${post.author_name}`} label={`Enlarge photo shared by ${post.author_name}`} className="mt-2" imageClassName="max-h-60 rounded object-contain" />}
                         {post.video_url && <video src={post.video_url} controls className="mt-2 max-h-60 w-full rounded" />}
                         {post.audio_url && <audio src={post.audio_url} controls className="mt-2 w-full" />}
                         <CommentReactions commentId={post.id} userId={user?.id} />
@@ -1702,7 +1703,13 @@ export default function WorkspaceCommunity() {
                           )}
                           
                           {post.image_url && (
-                            <img src={post.image_url} alt="" className="rounded-lg mt-3 max-h-80 object-cover w-full" />
+                            <CommunityPhoto
+                              src={post.image_url}
+                              alt={`Photo shared by ${post.author_name}`}
+                              label={`Enlarge photo shared by ${post.author_name}`}
+                              className="mt-3 w-full"
+                              imageClassName="max-h-80 w-full rounded-lg object-cover"
+                            />
                           )}
                           {post.gif_url && (
                             <img src={post.gif_url} alt="GIF" className="rounded-lg mt-3 max-h-80 object-contain" />
