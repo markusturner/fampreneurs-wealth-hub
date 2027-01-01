@@ -408,7 +408,7 @@ The mastermind will include:
 
 12-months of Monthly 1-on-1 meetings with our Family Success Coach
 
-FREE Private Access to 'The Legacy InnerCircle' Skool Community
+FREE Private Access to 'The Legacy InnerCircle' Community
 
 One (1) Offshore Trust selected from our Global Partners Portfolio, subject to full program payment and the client's responsibility to satisfy any additional setup fees, required minimum deposits, ongoing banking requirements, or other conditions imposed by the trustee, private bank, or financial institution associated with the selected jurisdiction.
 
