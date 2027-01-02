@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import type { PGlite } from '@electric-sql/pglite'
 import {
-  attempt, become, createDatabase, DEAL, GROUPS, hardeningSql, HEIRS, heirsSql, matrix, ownPost, PEOPLE, postIn,
-  precheckSql, rollbackSql, snapshot, type Person,
+  attempt, become, commentIn, createDatabase, DEAL, GROUPS, hardeningSql, HEIRS, heirsSql, matrix, ownPost, PEOPLE, postIn,
+  precheckSql, rollbackSql, snapshot, monitoringFixSql, type Person,
 } from './community-access/db'
 
 // Runs the review SQL on a private in-memory database with made-up people. Nothing here talks to the live one.
@@ -106,6 +106,24 @@ describe('community names', () => {
     expect(await rename(GROUPS.deal, DEAL)).toBe(true)
     expect(await rename(GROUPS.tfv, 'Vault', 'The Trust Vault')).toBe(true)
   })
+  test('renaming a custom community keeps its posts and replies visible to members', async () => {
+    const renamed = 'The Deal Boardroom Renamed'
+    await db.exec('BEGIN')
+    try {
+      await db.exec(monitoringFixSql)
+      await become(db, 'admin')
+      await db.exec(`UPDATE community_groups SET name = '${renamed}' WHERE id = '${GROUPS.deal}'`)
+      await db.exec(`INSERT INTO group_memberships (group_id, user_id) VALUES ('${GROUPS.deal}', '${PEOPLE.heirs.id}')`)
+      await become(db, 'heirs')
+      const posts = await db.query(`SELECT id, program FROM community_posts WHERE id = '${postIn(DEAL)}'`)
+      const comments = await db.query(`SELECT id FROM community_comments WHERE id = '${commentIn(DEAL)}'`)
+      expect(posts.rows).toEqual([{ id: postIn(DEAL), program: renamed }])
+      expect(comments.rows).toEqual([{ id: commentIn(DEAL) }])
+    } finally {
+      await db.exec('ROLLBACK')
+    }
+  })
+
   test('an existing duplicate can still be edited', async () => {
     const twin = '00000000-0000-4000-8006-000000000009'
     await db.exec(`SET session_replication_role = replica; INSERT INTO community_groups (id, name, created_by) VALUES ('${twin}', '${DEAL}', '${PEOPLE.admin.id}'); SET session_replication_role = origin;`)

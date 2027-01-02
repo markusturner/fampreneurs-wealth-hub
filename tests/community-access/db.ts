@@ -6,6 +6,7 @@ export const hardeningSql = read('../../.lovable/reviews/community-access-harden
 export const rollbackSql = read('../../.lovable/reviews/community-access-rollback.sql')
 export const precheckSql = read('../../.lovable/reviews/community-access-precheck.sql')
 export const heirsSql = read('../../.lovable/reviews/heirs-and-shares-community.sql')
+export const monitoringFixSql = read('../../supabase/migrations/20270102010017_14ac2b90-f182-45df-9701-2ce09ed4c37a.sql')
 const baselineSql = read('./baseline.sql')
 
 export const GROUPS = {
